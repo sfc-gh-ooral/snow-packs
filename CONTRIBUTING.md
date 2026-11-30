@@ -22,17 +22,7 @@ A pack has three parts: a **GitHub Pages guide** (its landing page), an **app** 
 - **Should:** Turn on **Settings > Template repository** so readers get a **Use this template** button. A documented fork/clone path is acceptable.
 - **Should:** Add a short repository description and topics (e.g., `snowflake`, `financial-services`, `compliance`).
 
-Suggested layout:
-
-```text
-README.md                 Setup, prerequisites, customization, owner, review date
-LICENSE                   Apache 2.0
-index.html  (+ css/js)    The GitHub Pages guide
-app/                      The app (local web app or Streamlit), with a mock-data mode
-sql/<topic>.sql           Snowflake setup: objects, synthetic data, and cleanup
-data/                     Synthetic data or captured sample results
-docs/images/              App screenshots for the guide and the catalog card
-```
+- **Should:** Follow the layout and outlines in [TEMPLATE.md](TEMPLATE.md). It shows which file each topic lives in, so the README, build guide, and data notes don't repeat each other.
 
 ## 3. The landing page
 
@@ -126,7 +116,11 @@ Then ask CoCo to run the app, click through the workflow, and capture the screen
 - **Must not:** Reference deals, internal programs, internal-only projects, or non-public roadmap features.
 - **Must:** Use generally available features or clearly labeled preview features.
 
-## 8. The README: deploy and adapt
+## 8. The README and build guide: deploy and adapt
+
+The README is how to run the pack; `BUILD-GUIDE.md` is how it works and how to adapt it. [TEMPLATE.md](TEMPLATE.md) has the outline of each.
+
+In the README:
 
 - **Must:** Prerequisites: edition, role, features, tested versions, and regions if relevant.
 - **Must:** Step-by-step run instructions and a list of what gets created; a table of objects works well.
@@ -136,8 +130,14 @@ Then ask CoCo to run the app, click through the workflow, and capture the screen
   - "Explain this pack's data model and map it to my schema without changing any objects."
   - "Replace the synthetic data with my development tables. Propose least-privilege access and a validation plan first."
   - "Adjust the alert thresholds for my volumes and explain the trade-offs."
-- **Must:** An **owner** and **last-reviewed date**, e.g., `Owner: Jane Doe · Last reviewed: November 2026`.
+- **Must:** An **owner** and **last-reviewed date**, e.g., `Owner: Jane Doe · Last reviewed: November 2026`. Add `· Reviewed by: <name>` once someone other than the owner has checked the domain logic.
 - **Must:** The license and an as-is disclaimer: an illustrative example, not an official Snowflake product, and not supported by Snowflake Support.
+
+In `BUILD-GUIDE.md`, in the repository root:
+
+- **Must** for new packs, **Should** for packs listed before December 2026: a build guide with the architecture (a diagram and the Snowflake capabilities used), a KPI table with the formulas the code uses, a phased **Build it with CoCo** walkthrough, a data-mapping worksheet, and validation steps.
+- **Must:** KPI formulas and values match the code and the synthetic data.
+- **Should:** Link to the README for commands, objects, and limitations instead of copying them.
 
 ## 9. Claims and wording
 
@@ -154,6 +154,7 @@ Then ask CoCo to run the app, click through the workflow, and capture the screen
 - [ ] Searched files and history for secrets and real names (e.g., `git log -p | grep -iE "password|token|secret|account"`).
 - [ ] `LICENSE`, owner, and review date are present.
 - [ ] The **Customize with Cortex Code** section is present.
+- [ ] `BUILD-GUIDE.md` is present, and no topic is written in full in both it and the README (see [TEMPLATE.md](TEMPLATE.md#one-home-for-each-topic)).
 - [ ] The app runs in no-account mode from a fresh clone using only the README quick start.
 - [ ] Landing page shows captioned screenshots of the running app.
 - [ ] Reviewed every screenshot for real data, account URLs, user names, and secrets.
