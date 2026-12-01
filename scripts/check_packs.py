@@ -6,9 +6,11 @@ are warnings only. Uses only the standard library; set GITHUB_TOKEN to avoid API
     python scripts/check_packs.py
 """
 
+import http.client
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -20,19 +22,26 @@ IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
 
 
 def status(url):
-    """HTTP status after redirects, or 0 if the request failed."""
-    for method in ("HEAD", "GET"):  # some hosts reject HEAD
-        request = urllib.request.Request(url, method=method, headers={"User-Agent": "snow-packs-check"})
-        try:
-            with urllib.request.urlopen(request, timeout=20) as response:
-                return response.status
-        except urllib.error.HTTPError as error:
-            if method == "GET" or error.code not in (403, 405):
-                return error.code
-        except (urllib.error.URLError, TimeoutError):
-            if method == "GET":
-                return 0
-    return 0
+    """HTTP status after redirects, or 0 if the request failed. Retries 429, 5xx and dropped connections."""
+    code = 0
+    for attempt in range(3):
+        if attempt:
+            time.sleep(2 * attempt)
+        code = 0
+        for method in ("HEAD", "GET"):  # some hosts reject HEAD or rate-limit it
+            request = urllib.request.Request(url, method=method, headers={"User-Agent": "snow-packs-check"})
+            try:
+                with urllib.request.urlopen(request, timeout=20) as response:
+                    return response.status
+            except urllib.error.HTTPError as error:
+                code = error.code
+                if method == "GET" or error.code not in (403, 405, 429) and error.code < 500:
+                    break
+            except (OSError, http.client.HTTPException):
+                code = 0
+        if code and code != 429 and code < 500:
+            return code
+    return code
 
 
 def repo_files(repo_url):
@@ -45,7 +54,7 @@ def repo_files(repo_url):
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
             return {item["name"] for item in json.load(response)}
-    except (urllib.error.URLError, TimeoutError, ValueError):
+    except (OSError, http.client.HTTPException, ValueError):
         return None
 
 

@@ -34,11 +34,15 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class LocalServer(http.server.ThreadingHTTPServer):
+    request_queue_size = 128
+
+
 class CatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         handler = functools.partial(QuietHandler, directory=str(ROOT))
-        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        cls.server = LocalServer(("127.0.0.1", 0), handler)
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
         cls.url = f"http://127.0.0.1:{cls.server.server_port}/"
