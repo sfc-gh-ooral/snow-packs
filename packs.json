@@ -1411,7 +1411,7 @@
     "industry": "Asset Management",
     "function": "Investments",
     "outcome": "serve-clients",
-    "features": ["Row Access Policies", "Dynamic Tables", "Secure Data Sharing (provider side)", "Secure Views", "Cortex AI_COMPLETE", "Semantic Views", "Cortex Analyst", "Cortex Agents"],
+    "features": ["Row Access Policies", "Dynamic Tables", "Secure Data Sharing", "Secure Views", "Cortex AI_COMPLETE", "Semantic Views", "Cortex Analyst", "Cortex Agents"],
     "tags": ["client reporting", "performance attribution", "pension", "endowment", "insurer", "quarterly letter", "fee billing", "investment guidelines", "mandates"],
     "setup": "local",
     "images": [
