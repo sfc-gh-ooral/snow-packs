@@ -1403,5 +1403,47 @@
     "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-regulatory-change-tracker",
     "author": "Oz Oral",
     "updated": "2026-11"
+  },
+  {
+    "id": "exam-ready-data-governance",
+    "title": "Exam-Ready Data Governance",
+    "summary": "Show an examiner, in minutes, where sensitive data lives, who can see it, where every reported number came from, and that quality checks ran on it.",
+    "industry": "Banking",
+    "function": "Compliance",
+    "outcome": "prove-compliance",
+    "features": ["Sensitive Data Classification", "Object Tagging", "Tag-based Masking", "Row Access Policies", "Data Lineage", "Access History", "Data Metric Functions", "Cortex AI_COMPLETE"],
+    "tags": ["data governance", "examination", "PII", "data quality", "lineage", "masking", "audit evidence", "regulatory reporting"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/exam-ready-data-governance-1.jpg",
+        "alt": "Inventory: 9 sensitive columns, 8 masked by tag-based masking, 1 unprotected, 3 of 10 tables with a row access policy, 3 of 4 roles matching policy, and four open findings from classification, role checks and filing checks"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-2.jpg",
+        "alt": "Who sees what: the same query under the credit risk analyst role, with masked tax IDs, and the marketing analyst role, with unmasked values highlighted and an over-granted stamp, plus a Revoke inherited role button"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-3.jpg",
+        "alt": "Lineage: Varnell Holdings net exposure of $176.3M, 14.69% of Tier 1 and above 10%, traced with GET_LINEAGE from the report column to the curated table to raw balance and collateral columns, with collateral flagged 36.25% null"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-4.jpg",
+        "alt": "Evidence pack: 6 of 9 data metric expectations met, 3 violations, 2 of 4 filings flagged, 8 of 9 columns masked, and the expectations table with feed_on_time and collateral_null_under_2pct violated"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-5.jpg",
+        "alt": "One-page examiner summary drafted with AI_COMPLETE and labeled Sample AI response: scope, controls in place, four numbered findings and remediation steps, with Print and Download Markdown buttons"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-6.jpg",
+        "alt": "Column drawer for RAW.RAW_ACCOUNTS.LEGACY_REF: unprotected, classified TAX_IDENTIFIER with no PII_TYPE tag, and a sample SYSTEM$CLASSIFY result listing LEGACY_REF as TAX_IDENTIFIER with high confidence"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-exam-ready-data-governance/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-exam-ready-data-governance/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-exam-ready-data-governance",
+    "author": "Oz Oral",
+    "updated": "2026-12"
   }
 ]
