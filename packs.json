@@ -1489,6 +1489,132 @@
     "updated": "2026-12"
   },
   {
+    "id": "reconciliation-exceptions-agent",
+    "title": "Reconciliation and Exceptions Agent",
+    "summary": "Match ledger, bank and custodian records automatically, explain every break from the supporting documents, and route what remains to the right team with a suggested fix.",
+    "industry": "Financial Services",
+    "function": "Operations",
+    "outcome": "manage-risk",
+    "features": ["Dynamic Tables", "JAROWINKLER_SIMILARITY", "Cortex AI_EXTRACT", "Cortex AI_CLASSIFY", "Cortex AI_COMPLETE", "Tasks", "Semantic Views", "Cortex Agents"],
+    "tags": ["reconciliation", "breaks", "exceptions", "matching", "settlements", "custody", "bank statements", "trade confirmations"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-1.jpg",
+        "alt": "Overview: 98.5% match rate, 49 pairs matched beyond the exact pass, 58 open breaks worth $4.51M, matches by day from the Dynamic Tables, breaks by age, planted stories and AI_CLASSIFY break types"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-2.jpg",
+        "alt": "Matching after a rerun with tolerance 1.00, a one-day window and name threshold 80: tolerance pairs 32, fuzzy pairs 23 and open breaks down by 6 to 52, replayed as a Sample run"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-3.jpg",
+        "alt": "Exception queue: open breaks for four teams with SLA breaches and value, an ask-the-queue box powered by a Cortex Agent, and a sortable list of breaks with type, age and SLA status"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-4.jpg",
+        "alt": "Break for trade T7004418: ledger 1,248,600.00 EUR against statement and AI_EXTRACT confirm net 1,246,850.00, with a Sample AI response root cause suggesting GL_CORRECTED_TO_CONFIRM"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-5.jpg",
+        "alt": "An 18,400.00 USD incoming wire with no ledger entry: audit trail of five reassignments between Cash Operations and Securities Settlements, and a Sample AI response suggesting ESCALATE_SINGLE_OWNER"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-6.jpg",
+        "alt": "Name-mismatch break for Brennick Ridge Capital: same amount and date on both sides, statement text BRNCK RDG CAPITAL MGT scoring 86 on JAROWINKLER_SIMILARITY against a threshold of 90"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-reconciliation-exceptions-agent/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-reconciliation-exceptions-agent/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-reconciliation-exceptions-agent",
+    "author": "Oz Oral",
+    "updated": "2026-11"
+  },
+  {
+    "id": "data-product-publisher",
+    "title": "Data Product Publisher",
+    "summary": "Turn a proprietary dataset into a governed data product: package it in tiers, publish a listing with sample questions, and see which consumers use what so you can price and upsell.",
+    "industry": "Capital Markets",
+    "function": "Sales",
+    "outcome": "serve-clients",
+    "features": ["Secure Data Sharing", "Secure Views", "Dynamic Data Masking", "Semantic Views", "Cortex Analyst", "Cortex Agents", "Cortex AI_COMPLETE"],
+    "tags": ["data products", "data monetization", "data provider", "tiers", "entitlements", "private listing", "upsell", "renewal", "usage analytics", "ESG data", "fundamentals"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/data-product-publisher-1.jpg",
+        "alt": "Product catalog with four KPI tiles, Basic, Standard and Premium tier cards showing list price, table and column counts, share and database role, and the first dataset freshness cards"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-2.jpg",
+        "alt": "Consumer preview as a Premium subscriber: Cortex Analyst ranks five Energy issuers by carbon intensity, labeled Sample AI response, with the results table"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-3.jpg",
+        "alt": "Masking preview of ESG scores as Basic and Standard: Dynamic Data Masking hides the pillar scores and carbon intensity for Basic and only carbon intensity for Standard"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-4.jpg",
+        "alt": "Usage and revenue with reads, contract value, upsell potential and renewal at risk, and signal cards for two upsells, a churn risk, an unused table and APAC concentration"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-5.jpg",
+        "alt": "Subscriber drill-down for Torvane Partners: weekly reads falling sharply from late September, most-read columns, and a renewal-risk note with 49 days to renewal"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-6.jpg",
+        "alt": "Consumer preview as a Basic subscriber: the agent explains carbon intensity is not included in the tier instead of ranking issuers"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-data-product-publisher/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-data-product-publisher/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-data-product-publisher",
+    "author": "Oz Oral",
+    "updated": "2026-12"
+  },
+  {
+    "id": "exam-ready-data-governance",
+    "title": "Exam-Ready Data Governance",
+    "summary": "Show an examiner, in minutes, where sensitive data lives, who can see it, where every reported number came from, and that quality checks ran on it.",
+    "industry": "Banking",
+    "function": "Compliance",
+    "outcome": "prove-compliance",
+    "features": ["Sensitive Data Classification", "Object Tagging", "Tag-based Masking", "Row Access Policies", "Data Lineage", "Access History", "Data Metric Functions", "Cortex AI_COMPLETE"],
+    "tags": ["data governance", "examination", "PII", "data quality", "lineage", "masking", "audit evidence", "regulatory reporting"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/exam-ready-data-governance-1.jpg",
+        "alt": "Inventory: 9 sensitive columns, 8 masked by tag-based masking, 1 unprotected, 3 of 10 tables with a row access policy, 3 of 4 roles matching policy, and four open findings from classification, role checks and filing checks"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-2.jpg",
+        "alt": "Who sees what: the same query under the credit risk analyst role, with masked tax IDs, and the marketing analyst role, with unmasked values highlighted and an over-granted stamp, plus a Revoke inherited role button"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-3.jpg",
+        "alt": "Lineage: Varnell Holdings net exposure of $176.3M, 14.69% of Tier 1 and above 10%, traced with GET_LINEAGE from the report column to the curated table to raw balance and collateral columns, with collateral flagged 36.25% null"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-4.jpg",
+        "alt": "Evidence pack: 6 of 9 data metric expectations met, 3 violations, 2 of 4 filings flagged, 8 of 9 columns masked, and the expectations table with feed_on_time and collateral_null_under_2pct violated"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-5.jpg",
+        "alt": "One-page examiner summary drafted with AI_COMPLETE and labeled Sample AI response: scope, controls in place, four numbered findings and remediation steps, with Print and Download Markdown buttons"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-6.jpg",
+        "alt": "Column drawer for RAW.RAW_ACCOUNTS.LEGACY_REF: unprotected, classified TAX_IDENTIFIER with no PII_TYPE tag, and a sample SYSTEM$CLASSIFY result listing LEGACY_REF as TAX_IDENTIFIER with high confidence"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-exam-ready-data-governance/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-exam-ready-data-governance/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-exam-ready-data-governance",
+    "author": "Oz Oral",
+    "updated": "2026-12"
+  },
+  {
     "id": "partner-data-clean-room",
     "title": "Partner Data Clean Room",
     "summary": "Measure audience overlap and campaign lift with a merchant or co-brand partner without either side seeing the other's customer records.",
