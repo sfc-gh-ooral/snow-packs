@@ -1529,5 +1529,43 @@
     "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-reconciliation-exceptions-agent",
     "author": "Oz Oral",
     "updated": "2026-11"
+  },
+  {
+    "id": "private-markets-deal-room",
+    "title": "Private Markets Deal Room",
+    "summary": "Give private-markets teams one workspace for deal flow and portfolio monitoring: read terms and KPIs from deal documents and company reports, flag covenant breaches and missed plans, and ask questions across every file.",
+    "industry": "Asset Management",
+    "function": "Investments",
+    "outcome": "manage-risk",
+    "features": ["Cortex AI_PARSE_DOCUMENT", "Cortex AI_EXTRACT", "Directory Tables", "Cortex Search", "Semantic Views", "Cortex Analyst", "Cortex Agents", "Snowflake SQL"],
+    "tags": ["private equity", "private markets", "deal pipeline", "portfolio monitoring", "covenants", "term sheets", "IC memos", "fund metrics", "IRR", "TVPI", "sector concentration"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/private-markets-deal-room-1.jpg",
+        "alt": "Funds and pipeline: a Needs attention banner with 1 covenant breach, 1 holding that missed EBITDA plan twice and Healthcare Services at 39% of Fund III, $2,250M commitments and $1,665M NAV, net IRR, TVPI and DPI for three funds, and sector concentration against a 35% limit"
+      },
+      {
+        "src": "assets/packs/private-markets-deal-room-2.jpg",
+        "alt": "Project Wren at IC review: $410M enterprise value, $185M equity check and 47.2% Healthcare Services if closed, memo fields from AI_EXTRACT, and Cortex Search ranking Project Marlow first among similar past deals, written down and exited at 0.32x"
+      },
+      {
+        "src": "assets/packs/private-markets-deal-room-3.jpg",
+        "alt": "Document intake: the Brenvale Dental Partners Q3 2026 report beside the fields AI_EXTRACT read from it, with adjusted EBITDA of 9.8 highlighted on the page by its citation box (Preview)"
+      },
+      {
+        "src": "assets/packs/private-markets-deal-room-4.jpg",
+        "alt": "Portfolio monitoring: 1 covenant breach, 1 holding that missed plan twice, 28 of 28 reports extracted exactly, and holdings led by Ostrem Packaging Solutions at 5.29x net leverage against a 5.00x maximum"
+      },
+      {
+        "src": "assets/packs/private-markets-deal-room-5.jpg",
+        "alt": "Ask the deal room: a Cortex Agent answer, labeled Sample AI response, using Cortex Analyst on DEAL_ROOM_SV and Cortex Search to explain why Brenvale Dental Partners missed EBITDA plan by 14.5% and 18.3%, citing the quarterly report PDFs"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-private-markets-deal-room/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-private-markets-deal-room/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-private-markets-deal-room",
+    "author": "Oz Oral",
+    "updated": "2026-12"
   }
 ]
