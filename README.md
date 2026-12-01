@@ -118,6 +118,8 @@ python3 -m unittest discover -s tests -v
 
 The optional tests start their own localhost server and cover filters, search, links in rendered cards, error recovery, input safety, mobile overflow, color schemes, and basic keyboard access. They are not required to serve or deploy the site.
 
+GitHub Actions runs these checks and the browser tests on every pull request and push to `main` (`.github/workflows/ci.yml`). Every Monday, `.github/workflows/pack-check.yml` runs `python3 scripts/check_packs.py`. It fails if any pack's page, example, or repository link is broken, and warns when a pack repository has no `LICENSE`, `README.md`, or `BUILD-GUIDE.md`. You can also start it from the Actions tab or run the script locally.
+
 ### GitHub Pages
 
 In **Settings > Pages**, choose **Deploy from a branch**, branch **main**, folder **/ (root)**. `.nojekyll` is included. The [live catalog](https://sfc-gh-ooral.github.io/snow-packs/) updates after GitHub finishes publishing a push to `main`.
