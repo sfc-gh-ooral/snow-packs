@@ -80,6 +80,10 @@ h1 { font-size: clamp(3.5rem, 6.7vw, 5.7rem); margin-bottom: 20px; letter-spacin
 .wall-tile { margin: 0; position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--card); box-shadow: 0 16px 34px rgba(6, 30, 50, .16); }
 .wall-tile img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
 .wall-tile figcaption { position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(6, 30, 50, .78); color: #fff; font-size: .6rem; font-weight: 700; letter-spacing: .02em; }
+.hero-art.wall-paused .wall-track { animation-play-state: paused; }
+.hero { position: relative; }
+.wall-pause { position: absolute; right: 0; bottom: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font: inherit; font-size: .75rem; cursor: pointer; }
+@media (max-width: 700px) { .wall-pause { bottom: 2px; } }
 @keyframes wall-up { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 8px)); } }
 @keyframes wall-down { from { transform: translateY(calc(-50% - 8px)); } to { transform: translateY(0); } }
 .problem-band { background: var(--surface); border-block: 1px solid var(--line); }

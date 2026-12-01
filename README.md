@@ -103,7 +103,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8000`. Opening `index.html` directly with `file://` does not support loading the JSON catalog reliably.
 
-The published site is four static files: `index.html`, `styles.css`, `app.js`, and `packs.json`, plus a favicon, link-preview image, and pack preview screenshots (`assets/packs/`, loaded only when someone opens a preview) in `assets/`. There is no build step, framework, npm dependency, analytics, remote font, or third-party script. Search stays in the browser; the only catalog data request is same-origin `packs.json`.
+The published site is four static files: `index.html`, `styles.css`, `app.js`, and `packs.json`, plus a favicon, link-preview image, and pack preview screenshots (`assets/packs/`; the hero wall loads at most 24 of them, lazily, and the rest load only when someone opens a preview) in `assets/`. There is no build step, framework, npm dependency, analytics, remote font, or third-party script. Search stays in the browser; the only catalog data request is same-origin `packs.json`.
 
 To update the link-preview image, edit `assets/social-card.html` and screenshot it at 1200×630 to `assets/social-card.png` (e.g., with Playwright). Slack and other apps cache previews, so links already shared may keep the old image.
 
@@ -126,6 +126,10 @@ In **Settings > Pages**, choose **Deploy from a branch**, branch **main**, folde
 
 The hub is licensed under [Apache 2.0](LICENSE). Linked packs retain their own licenses and access restrictions.
 
-Snow Packs are illustrative examples provided as-is, not official Snowflake products, and are not supported by Snowflake Support. They contain no customer data. Review and test before any production use.
+Snow Packs are illustrative examples provided as-is, not official Snowflake products, and are not supported by Snowflake Support. They contain no customer data; examples use synthetic or publicly available data. Review and test before any production use.
 
-Site and initial catalog metadata reviewed: **October 26, 2026**. Deployment readiness is a separate review.
+Nothing here is legal, regulatory, compliance, or financial advice. AI-generated output can be inaccurate; validate it before relying on it. Running a pack in your account uses Snowflake credits and storage that you pay for.
+
+Snowflake, Cortex, Snowpark, and Streamlit are trademarks of Snowflake Inc. Other names are fictional or belong to their owners.
+
+Site and catalog metadata reviewed: **December 1, 2026**. Deployment readiness is a separate review.

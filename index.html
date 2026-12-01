@@ -23,7 +23,7 @@
   <meta name="twitter:image" content="https://sfc-gh-ooral.github.io/snow-packs/assets/social-card.png">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
-  <script type="application/json" id="snowflake-report-metadata">{"generated":"2026-10-26","intent":"Customer-facing catalog of illustrative Snowflake industry use cases","dataSources":[{"type":"file","path":"packs.json"}],"sections":[{"id":"catalog","title":"Explore the packs","producerNotes":"Client-rendered from same-origin packs.json. Work-in-progress entries are planned FSI concepts, not implemented packs; they have no capability claims or destination links. Packs are showcases and starting points, not deployment certifications."}]}</script>
+  <script type="application/json" id="snowflake-report-metadata">{"generated":"2026-12-01","intent":"Customer-facing catalog of illustrative Snowflake industry use cases","dataSources":[{"type":"file","path":"packs.json"}],"sections":[{"id":"catalog","title":"Explore the packs","producerNotes":"Client-rendered from same-origin packs.json. Packs are showcases and starting points, not deployment certifications."}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -49,6 +49,7 @@
         <span class="art-caption">FROM BUSINESS QUESTION TO WORKING SOLUTION</span>
         </div>
       </div>
+      <button type="button" id="wall-pause" class="wall-pause" aria-pressed="false" hidden>Pause animation</button>
     </section>
     <section class="problem-band" aria-label="Why Snow Packs"><div class="wrap problem-inner"><span class="eyebrow">A BETTER STARTING POINT</span><p>Shared industry challenges. Possibilities for your business.<br><strong>Explore practical ways to turn your data into better decisions.</strong></p></div></section>
     <section class="section wrap" aria-labelledby="how-title">
@@ -78,7 +79,7 @@
         <div id="empty-state" class="message-box empty-state" hidden><span class="empty-symbol" aria-hidden="true">⌕</span><h3>No packs in this corner. Yet.</h3><p>Try a broader search or reset your filters to see the full collection.</p><button id="reset-empty" type="button" class="button secondary">Show all packs</button></div>
         <div id="pack-grid" class="pack-grid"></div>
         <section id="contributors" class="contributors" aria-labelledby="contributors-title" hidden><h3 id="contributors-title">Built by</h3><p>The people behind the published packs.</p><ul></ul></section>
-        <p class="catalog-note">These examples are starting points, not production-ready solutions. Check each pack's setup and customization instructions. Packs marked Work in progress are planned concepts; examples and code are not yet available.</p>
+        <p class="catalog-note">These examples are starting points, not production-ready solutions. Check each pack's setup and customization instructions.<span id="wip-note" hidden> Packs marked Work in progress are planned concepts; examples and code are not yet available.</span></p>
       </div>
     </section>
   </main>
@@ -89,6 +90,6 @@
     </div>
   </dialog>
   <p id="copy-status" class="sr-only" role="status" aria-live="polite"></p>
-  <footer class="site-footer"><div class="wrap footer-inner"><div><a href="#" class="wordmark"><span class="mark" aria-hidden="true"></span>Snow Packs</a><p class="disclaimer">Snow Packs are illustrative examples provided as-is, not official Snowflake products, and are not supported by Snowflake Support. They contain no customer data. Review and test before any production use.</p></div><div class="footer-meta"><a href="LICENSE">Apache 2.0 license</a><span>Site updated <time datetime="2026-10-26">October 26, 2026</time></span></div></div></footer>
+  <footer class="site-footer"><div class="wrap footer-inner"><div><a href="#" class="wordmark"><span class="mark" aria-hidden="true"></span>Snow Packs</a><p class="disclaimer">Snow Packs are illustrative examples provided as-is, not official Snowflake products, and are not supported by Snowflake Support. They contain no customer data; examples use synthetic or publicly available data. Review and test before any production use.</p><p class="disclaimer">Nothing here is legal, regulatory, compliance, or financial advice. AI-generated output can be inaccurate; validate it before relying on it. Running a pack in your account uses Snowflake credits and storage that you pay for.</p><p class="disclaimer">Snowflake, Cortex, Snowpark, and Streamlit are trademarks of Snowflake Inc. Other names are fictional or belong to their owners.</p></div><div class="footer-meta"><a href="LICENSE">Catalog site: Apache 2.0</a><span>Each pack has its own license</span><span>Site updated <time datetime="2026-12-01">December 1, 2026</time></span></div></div></footer>
 </body>
 </html>

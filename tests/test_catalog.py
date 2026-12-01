@@ -29,6 +29,15 @@ PLACEHOLDER = {
 }
 
 
+def in_industry(pack, value):
+    """Mirror app.js: Financial Services packs also appear under every specific industry."""
+    return not value or pack["industry"] == value or pack["industry"] == "Financial Services"
+
+
+def matches(pack, field, value):
+    return in_industry(pack, value) if field == "industry" else not value or pack[field] == value
+
+
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *_args):
         pass
@@ -105,13 +114,13 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(values, [""] + sorted({pack[field] for pack in self.catalog}))
             for value in values:
                 select.select_option(value)
-                expected = len([pack for pack in self.catalog if not value or pack[field] == value])
+                expected = len([pack for pack in self.catalog if matches(pack, field, value)])
                 self.count(expected)
                 if value:
                     self.assertIn(f"{value} ({expected})", select.locator("option:checked").inner_text())
             select.select_option("")
         self.page.get_by_label("Industry", exact=True).select_option("Insurance")
-        self.page.get_by_label("Function", exact=True).select_option("Operations")
+        self.page.get_by_label("Function", exact=True).select_option("Investments")
         self.count(0)
         self.assertTrue(self.page.locator("#empty-state").is_visible())
         self.assertEqual(self.page.locator(".pack-card").count(), 0)
@@ -154,7 +163,7 @@ class CatalogTests(unittest.TestCase):
         select = self.page.get_by_label("Industry", exact=True)
         select.focus()
         select.select_option("Insurance")
-        self.count(sum(pack["industry"] == "Insurance" for pack in self.catalog))
+        self.count(sum(in_industry(pack, "Insurance") for pack in self.catalog))
         self.assertEqual(select.input_value(), "Insurance")
         self.assertEqual(self.page.locator("#results-status").get_attribute("aria-live"), "polite")
 
@@ -191,7 +200,7 @@ class CatalogTests(unittest.TestCase):
         self.count(len(self.catalog) + 1)
         self.assertEqual(self.page.locator("#pack-grid img:not(.preview-frame img)").count(), 0)
         self.page.get_by_label("Industry", exact=True).select_option("Retail")
-        self.count(1)
+        self.count(1 + sum(pack["industry"] == "Financial Services" for pack in self.catalog))  # plus cross-industry packs
         self.assertEqual(self.page.get_by_role("link", name="Try <img src=x onerror=alert(1)> (opens in a new tab)", exact=True).get_attribute("href"), new_pack["demoUrl"])
         self.page.get_by_role("searchbox").fill("testkeyword")
         self.count(1)
@@ -268,7 +277,7 @@ class CatalogTests(unittest.TestCase):
             self.assertGreater(planned.locator(".wip-label").bounding_box()["width"], planned.bounding_box()["width"] * .7)
             self.assertEqual(planned.locator("a, button").count(), 0)
         self.page.get_by_label("Industry", exact=True).select_option("Insurance")
-        insurance = [pack for pack in self.catalog if pack["industry"] == "Insurance" and not pack.get("workInProgress")]
+        insurance = [pack for pack in self.catalog if in_industry(pack, "Insurance") and not pack.get("workInProgress")]
         first_insurance = min(insurance, key=lambda pack: pack.get("featured", 10**6))["id"]  # a featured match leads
         self.assertEqual(self.page.locator(".pack-card").first.get_attribute("data-pack-id"), first_insurance)
 
@@ -338,8 +347,9 @@ class CatalogTests(unittest.TestCase):
         art, wall = self.page.locator(".hero-art"), self.page.locator("#hero-wall")
         opacity = lambda selector: self.page.locator(selector).evaluate("node => getComputedStyle(node).opacity")
         self.assertEqual(art.get_attribute("aria-hidden"), "true")
-        shots = sum(len(pack.get("images", [])) for pack in self.catalog if not pack.get("workInProgress"))
-        self.assertEqual(wall.locator("img").count(), shots * 2)  # each column repeats once for the loop
+        shots = min(24, sum(len(pack.get("images", [])) for pack in self.catalog if not pack.get("workInProgress")))
+        self.assertEqual(wall.locator("img").count(), shots * 2)  # capped, and each column repeats once for the loop
+        self.assertEqual(wall.locator("img[loading=lazy]").count(), shots * 2)
         captions = wall.locator(".wall-track-1 figcaption").all_text_contents()[:4]
         self.assertEqual(len(set(captions)), 4)  # neighbouring tiles come from different packs
         self.assertEqual(opacity(".hero-fallback"), "1")  # card art first
@@ -347,6 +357,50 @@ class CatalogTests(unittest.TestCase):
         self.page.wait_for_function("document.querySelector('.hero-art').classList.contains('show-wall')", timeout=5000)
         self.page.wait_for_function("getComputedStyle(document.querySelector('#hero-wall')).opacity === '1'")
         self.page.wait_for_function("!document.querySelector('.hero-art').classList.contains('show-wall')", timeout=17000)
+
+    def test_hero_wall_can_be_paused(self):
+        self.open()
+        art, pause = self.page.locator(".hero-art"), self.page.get_by_role("button", name="Pause animation")
+        self.page.wait_for_function("document.querySelector('.hero-art').classList.contains('show-wall')", timeout=5000)
+        pause.click()
+        play = self.page.get_by_role("button", name="Play animation")
+        self.assertEqual(play.get_attribute("aria-pressed"), "true")
+        self.assertEqual(self.page.locator(".wall-track-1").evaluate("node => getComputedStyle(node).animationPlayState"), "paused")
+        self.page.wait_for_timeout(15000)  # longer than one wall round: the crossfade stopped too
+        self.assertIn("show-wall", art.get_attribute("class"))
+        play.click()
+        self.assertEqual(pause.get_attribute("aria-pressed"), "false")
+        self.assertEqual(self.page.locator(".wall-track-1").evaluate("node => getComputedStyle(node).animationPlayState"), "running")
+
+    def test_cross_industry_packs_show_under_every_industry(self):
+        self.open()
+        cross = {pack["id"] for pack in self.catalog if pack["industry"] == "Financial Services"}
+        self.assertTrue(cross)
+        for industry in ["Banking", "Insurance", "Payments"]:
+            self.page.get_by_label("Industry", exact=True).select_option(industry)
+            shown = set(self.page.locator("[data-pack-id]").evaluate_all("nodes => nodes.map(n => n.dataset.packId)"))
+            self.assertTrue(cross <= shown, industry)
+            self.assertEqual(len(shown), sum(in_industry(pack, industry) for pack in self.catalog))
+
+    def test_wip_wording_only_when_catalog_has_wip(self):
+        self.page.route("**/packs.json", lambda route: route.fulfill(json=self.published))
+        self.open()
+        self.assertNotIn("work in progress", self.page.locator("#results-status").inner_text())
+        self.assertTrue(self.page.locator("#wip-note").is_hidden())
+        self.page.unroute("**/packs.json")
+        self.open()
+        self.assertIn("1 work in progress", self.page.locator("#results-status").inner_text())
+        self.assertTrue(self.page.locator("#wip-note").is_visible())
+
+    def test_footer_disclaimers_and_site_date(self):
+        self.open()
+        footer = self.page.locator(".site-footer").inner_text()
+        for text in ["synthetic or publicly available data", "Nothing here is legal, regulatory, compliance, or financial advice",
+                     "AI-generated output can be inaccurate", "credits and storage", "trademarks of Snowflake Inc.",
+                     "Each pack has its own license"]:
+            self.assertIn(text, footer)
+        newest = max(pack["updated"] for pack in self.published)
+        self.assertGreaterEqual(self.page.locator(".site-footer time").get_attribute("datetime")[:7], newest)
 
     def test_hero_keeps_card_art_with_reduced_motion_or_without_screenshots(self):
         self.page.emulate_media(reduced_motion="reduce")
@@ -392,7 +446,7 @@ class CatalogTests(unittest.TestCase):
         # Filters keep the same rules: featured matches still lead.
         self.page.get_by_label("Industry", exact=True).select_option("Banking")
         filtered = self.page.locator("#pack-grid [data-pack-id]").evaluate_all("nodes => nodes.map(n => n.dataset.packId)")
-        banking_featured = [i for i in featured if by_id[i]["industry"] == "Banking"]
+        banking_featured = [i for i in featured if in_industry(by_id[i], "Banking")]
         self.assertEqual(filtered[:len(banking_featured)], banking_featured)
 
     def test_invalid_featured_rejected(self):
@@ -430,10 +484,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(crime.get_attribute("aria-pressed"), "true")
         self.count(len(expected))
         self.page.get_by_label("Industry", exact=True).select_option("Capital Markets")
-        self.count(sum(pack["industry"] == "Capital Markets" for pack in expected))
+        self.count(sum(in_industry(pack, "Capital Markets") for pack in expected))
         crime.click()  # clicking the active tile clears it
         self.assertEqual(crime.get_attribute("aria-pressed"), "false")
-        self.count(sum(pack["industry"] == "Capital Markets" for pack in self.catalog))
+        self.count(sum(in_industry(pack, "Capital Markets") for pack in self.catalog))
         self.page.get_by_role("button", name="Reset filters").click()
         self.count(len(self.catalog))
         self.page.get_by_role("searchbox").fill("prove compliance")  # outcome titles are searchable

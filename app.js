@@ -175,6 +175,7 @@
   const WALL_FIRST_MS = 2500;  // card art on arrival
   const WALL_SHOW_MS = 14000;  // screenshot wall
   const WALL_ART_MS = 8000;    // card art between rounds
+  const WALL_MAX_SHOTS = 24;   // one screenshot per pack, capped to keep the first load light
 
   function buildHeroWall() {
     const wall = document.querySelector("#hero-wall");
@@ -182,11 +183,11 @@
     const sources = packs.filter(pack => !pack.workInProgress && pack.images)
       .sort((a, b) => b.images.length - a.images.length);
     const shots = [];
-    for (let i = 0; i < Math.max(0, ...sources.map(pack => pack.images.length)); i++) {
-      for (const pack of sources) if (pack.images[i]) shots.push({ ...pack.images[i], title: pack.title });
+    for (let i = 0; i < Math.max(0, ...sources.map(pack => pack.images.length)) && shots.length < WALL_MAX_SHOTS; i++) {
+      for (const pack of sources) if (pack.images[i] && shots.length < WALL_MAX_SHOTS) shots.push({ ...pack.images[i], title: pack.title });
     }
-    // With reduced motion the card art stays put.
-    if (shots.length < 4 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // With reduced motion or Data Saver the card art stays put.
+    if (shots.length < 4 || matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.connection?.saveData) {
       wall.hidden = true;
       return;
     }
@@ -202,6 +203,8 @@
         img.width = 960;
         img.height = 600;
         img.decoding = "async";
+        img.loading = "lazy";
+        img.fetchPriority = "low";
         tile.append(img, element("figcaption", "", shot.title));
         track.append(tile);
       }
@@ -212,12 +215,22 @@
     wall.hidden = false;
     const art = wall.parentElement;
     art.classList.add("has-wall");
-    // Card art first, then the wall, alternating with a crossfade.
+    // Card art first, then the wall, alternating with a crossfade. The pause button stops both.
+    const pause = document.querySelector("#wall-pause");
+    let timer;
     const cycle = showWall => {
       art.classList.toggle("show-wall", showWall);
-      setTimeout(() => cycle(!showWall), showWall ? WALL_SHOW_MS : WALL_ART_MS);
+      timer = setTimeout(() => cycle(!showWall), showWall ? WALL_SHOW_MS : WALL_ART_MS);
     };
-    setTimeout(() => cycle(true), WALL_FIRST_MS);
+    timer = setTimeout(() => cycle(true), WALL_FIRST_MS);
+    pause.hidden = false;
+    pause.addEventListener("click", () => {
+      const paused = art.classList.toggle("wall-paused");
+      pause.setAttribute("aria-pressed", String(paused));
+      pause.textContent = paused ? "Play animation" : "Pause animation";
+      clearTimeout(timer);
+      if (!paused) timer = setTimeout(() => cycle(!art.classList.contains("show-wall")), WALL_ART_MS);
+    });
   }
 
   // ---------- Outcome tiles and filters ----------
@@ -252,7 +265,7 @@
       const choices = [...new Set(packs.map(pack => pack[key]))].sort();
       select.append(new Option(all, ""));
       for (const value of choices) {
-        const count = packs.filter(pack => pack[key] === value).length;
+        const count = packs.filter(pack => matchesFilter(pack, key, value)).length;
         select.append(new Option(`${value} (${count})`, value));
       }
       select.value = selection[key];
@@ -669,17 +682,26 @@
     return [...featured, ...mixed, ...planned];
   }
 
+  // Packs filed under the cross-industry label apply to every financial services firm, so they
+  // also appear under each specific industry.
+  const CROSS_INDUSTRY = "Financial Services";
+
+  function matchesFilter(pack, key, value) {
+    return !value || pack[key] === value || (key === "industry" && pack.industry === CROSS_INDUSTRY);
+  }
+
   function render() {
     const terms = search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
     const matches = packs.filter(pack => {
       const outcome = OUTCOMES.find(item => item.id === pack.outcome);
       const content = [pack.title, pack.summary, pack.industry, pack.function, outcome?.title || "", ...pack.features, ...(pack.tags || [])].join(" ").toLocaleLowerCase();
-      return terms.every(term => content.includes(term)) && Object.entries(selection).every(([key, value]) => !value || pack[key] === value);
+      return terms.every(term => content.includes(term)) && Object.entries(selection).every(([key, value]) => matchesFilter(pack, key, value));
     });
     grid.replaceChildren(...catalogOrder(matches).map(packCard));
     empty.hidden = matches.length !== 0;
     const planned = matches.filter(pack => pack.workInProgress).length;
-    status.textContent = `${matches.length} ${matches.length === 1 ? "pack" : "packs"} shown · ${packs.length} in the collection · ${planned} work in progress`;
+    status.textContent = `${matches.length} ${matches.length === 1 ? "pack" : "packs"} shown · ${packs.length} in the collection${planned ? ` · ${planned} work in progress` : ""}`;
+    document.querySelector("#wip-note").hidden = !packs.some(pack => pack.workInProgress);
     syncUrl();
   }
 
