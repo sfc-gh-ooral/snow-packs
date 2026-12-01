@@ -1649,5 +1649,68 @@
     "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-cfo-intelligence",
     "author": "Oz Oral",
     "updated": "2026-12"
+  },
+  {
+    "id": "customer-360-next-best-action",
+    "title": "Customer 360 and Next Best Action",
+    "summary": "Give relationship and marketing teams one view of every customer and household across deposits, cards, loans and digital activity, with churn and propensity scores and a ranked next best offer for each.",
+    "industry": "Banking",
+    "function": "Sales",
+    "outcome": "serve-clients",
+    "features": ["Dynamic Tables", "Feature Store", "Model Registry", "Model Explainability (Preview)", "Cortex AI_CLASSIFY", "Cortex AI_COMPLETE", "Dynamic Data Masking", "Semantic Views", "Cortex Analyst", "Cortex Agents"],
+    "tags": ["customer 360", "household", "next best action", "propensity", "churn", "attrition", "cross-sell", "campaign fatigue", "relationship banking", "marketing"],
+    "setup": "local",
+    "images": [
+      { "src": "assets/packs/customer-360-next-best-action-1.jpg", "alt": "Portfolio: 3,683 active households, $147.2M deposits, 7.9% attrition and 200 at-risk households, with spotlights on falling balances, hidden value, offer fatigue and an untargeted life event, built on Dynamic Tables" },
+      { "src": "assets/packs/customer-360-next-best-action-2.jpg", "alt": "Household view of a household leaving for an outside brokerage: deposits down 50%, a 0.99 churn score with SHAP drivers from the Model Registry, and an AI_COMPLETE relationship summary labeled as a sample" },
+      { "src": "assets/packs/customer-360-next-best-action-3.jpg", "alt": "Hidden value: one member loses $133 a year at account level while the household earns $5,859 and sits in the top profit decile" },
+      { "src": "assets/packs/customer-360-next-best-action-4.jpg", "alt": "Next best action queue: households ranked by expected value of their best eligible offer, with reason, channel and assign, suppress and export actions" },
+      { "src": "assets/packs/customer-360-next-best-action-5.jpg", "alt": "Campaign insight: 1,120 premium card emails to one segment with none accepted, 9 life-event households no campaign targets, and a response heatmap by segment and offer" },
+      { "src": "assets/packs/customer-360-next-best-action-6.jpg", "alt": "A Cortex Agent over a semantic view answers which households with falling balances should get a CD offer, labeled as a sample response" },
+      { "src": "assets/packs/customer-360-next-best-action-7.jpg", "alt": "The same household view as a marketing analyst: Dynamic Data Masking reduces names to initials and hides email, phone and birth date" }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-customer-360-next-best-action/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-customer-360-next-best-action/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-customer-360-next-best-action",
+    "author": "Oz Oral",
+    "updated": "2026-11"
+  },
+  {
+    "id": "private-markets-deal-room",
+    "title": "Private Markets Deal Room",
+    "summary": "Give private-markets teams one workspace for deal flow and portfolio monitoring: read terms and KPIs from deal documents and company reports, flag covenant breaches and missed plans, and ask questions across every file.",
+    "industry": "Asset Management",
+    "function": "Investments",
+    "outcome": "manage-risk",
+    "features": ["Cortex AI_PARSE_DOCUMENT", "Cortex AI_EXTRACT", "Directory Tables", "Cortex Search", "Semantic Views", "Cortex Analyst", "Cortex Agents", "Snowflake SQL"],
+    "tags": ["private equity", "private markets", "deal pipeline", "portfolio monitoring", "covenants", "term sheets", "IC memos", "fund metrics", "IRR", "TVPI", "sector concentration"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/private-markets-deal-room-1.jpg",
+        "alt": "Funds and pipeline: a Needs attention banner with 1 covenant breach, 1 holding that missed EBITDA plan twice and Healthcare Services at 39% of Fund III, $2,250M commitments and $1,665M NAV, net IRR, TVPI and DPI for three funds, and sector concentration against a 35% limit"
+      },
+      {
+        "src": "assets/packs/private-markets-deal-room-2.jpg",
+        "alt": "Project Wren at IC review: $410M enterprise value, $185M equity check and 47.2% Healthcare Services if closed, memo fields from AI_EXTRACT, and Cortex Search ranking Project Marlow first among similar past deals, written down and exited at 0.32x"
+      },
+      {
+        "src": "assets/packs/private-markets-deal-room-3.jpg",
+        "alt": "Document intake: the Brenvale Dental Partners Q3 2026 report beside the fields AI_EXTRACT read from it, with adjusted EBITDA of 9.8 highlighted on the page by its citation box (Preview)"
+      },
+      {
+        "src": "assets/packs/private-markets-deal-room-4.jpg",
+        "alt": "Portfolio monitoring: 1 covenant breach, 1 holding that missed plan twice, 28 of 28 reports extracted exactly, and holdings led by Ostrem Packaging Solutions at 5.29x net leverage against a 5.00x maximum"
+      },
+      {
+        "src": "assets/packs/private-markets-deal-room-5.jpg",
+        "alt": "Ask the deal room: a Cortex Agent answer, labeled Sample AI response, using Cortex Analyst on DEAL_ROOM_SV and Cortex Search to explain why Brenvale Dental Partners missed EBITDA plan by 14.5% and 18.3%, citing the quarterly report PDFs"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-private-markets-deal-room/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-private-markets-deal-room/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-private-markets-deal-room",
+    "author": "Oz Oral",
+    "updated": "2026-12"
   }
 ]
