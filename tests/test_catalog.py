@@ -74,7 +74,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_search_title_summary_feature_case_and_whitespace(self):
         self.open()
-        for term, expected in [("loss triangle", 1), ("escalations", 1), ("  CORTEX   ANALYST  ", 26), ("Cortex", 39), ("MATCH_RECOGNIZE", 2), ("time travel", 3), ("structuring", 1), ("aggregation policies", 2), ("", len(self.catalog)), ("due diligence", 1)]:
+        for term, expected in [("loss triangle", 1), ("escalations", 1), ("  CORTEX   ANALYST  ", 26), ("Cortex", 39), ("MATCH_RECOGNIZE", 2), ("time travel", 3), ("structuring", 1), ("aggregation policies", 3), ("", len(self.catalog)), ("due diligence", 1)]:
             self.page.get_by_role("searchbox").fill(term)
             self.count(expected)
 
