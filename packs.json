@@ -1487,5 +1487,47 @@
     "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-real-time-payments-lakehouse",
     "author": "Oz Oral",
     "updated": "2026-12"
+  },
+  {
+    "id": "partner-data-clean-room",
+    "title": "Partner Data Clean Room",
+    "summary": "Measure audience overlap and campaign lift with a merchant or co-brand partner without either side seeing the other's customer records.",
+    "industry": "Banking",
+    "function": "Sales",
+    "outcome": "serve-clients",
+    "features": ["Aggregation Policies", "Projection Policies", "Secure Views", "Secure Data Sharing (provider side)", "Stored Procedures", "Cortex AI_COMPLETE"],
+    "tags": ["clean room", "data collaboration", "co-brand card", "merchant partner", "audience overlap", "campaign lift", "holdout", "minimum group size", "activation", "privacy"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/partner-data-clean-room-1.jpg",
+        "alt": "Overlap: 60,000 bank cardholders, 40,000 partner customers and 18,000 shared, a note that Premier is 4.0% of shared customers but 23.7% of their home and garden spend, and a segment by region grid where the Private client row is hatched below 50 by an aggregation policy"
+      },
+      {
+        "src": "assets/packs/partner-data-clean-room-2.jpg",
+        "alt": "Lift for Spring Home Refresh by region: overall +9.9%, 13,557 exposed and 4,443 control customers, and a bar chart with 95% intervals where only the West (+32.9%) is significant; the partner's aggregation policy applies to both arms"
+      },
+      {
+        "src": "assets/packs/partner-data-clean-room-3.jpg",
+        "alt": "Queries the room stops, run as the bank: selecting the match key is refused by a projection policy, reading joined rows is refused with aggregation required, and a Private client breakdown returns one remainder row with a NULL region"
+      },
+      {
+        "src": "assets/packs/partner-data-clean-room-4.jpg",
+        "alt": "Activation acting as the bank: the R-103 export blocked below the minimum group size of 50, and R-101 Premier overlap approved by both parties and exported, with the bank seeing a count of 722 and the partner receiving its own 722 customer ids"
+      },
+      {
+        "src": "assets/packs/partner-data-clean-room-5.jpg",
+        "alt": "Setup: the bank and partner side by side with their row counts, each registered secure view with its join-only match key, allowed and withheld columns, and the aggregation and projection policies Snowflake reports on it"
+      },
+      {
+        "src": "assets/packs/partner-data-clean-room-6.jpg",
+        "alt": "AI explanation labeled Sample AI response from Cortex AI_COMPLETE, with a check that all 27 figures match the results, summarizing where the campaign lift is concentrated and which results are not significant"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-partner-data-clean-room/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-partner-data-clean-room/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room",
+    "author": "Oz Oral",
+    "updated": "2026-12"
   }
 ]
