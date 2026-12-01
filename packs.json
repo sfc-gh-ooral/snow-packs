@@ -1403,5 +1403,47 @@
     "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-regulatory-change-tracker",
     "author": "Oz Oral",
     "updated": "2026-11"
+  },
+  {
+    "id": "data-product-publisher",
+    "title": "Data Product Publisher",
+    "summary": "Turn a proprietary dataset into a governed data product: package it in tiers, publish a listing with sample questions, and see which consumers use what so you can price and upsell.",
+    "industry": "Capital Markets",
+    "function": "Sales",
+    "outcome": "serve-clients",
+    "features": ["Secure Data Sharing", "Secure Views", "Dynamic Data Masking", "Semantic Views", "Cortex Analyst", "Cortex Agents", "Cortex AI_COMPLETE"],
+    "tags": ["data products", "data monetization", "data provider", "tiers", "entitlements", "private listing", "upsell", "renewal", "usage analytics", "ESG data", "fundamentals"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/data-product-publisher-1.jpg",
+        "alt": "Product catalog with four KPI tiles, Basic, Standard and Premium tier cards showing list price, table and column counts, share and database role, and the first dataset freshness cards"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-2.jpg",
+        "alt": "Consumer preview as a Premium subscriber: Cortex Analyst ranks five Energy issuers by carbon intensity, labeled Sample AI response, with the results table"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-3.jpg",
+        "alt": "Masking preview of ESG scores as Basic and Standard: Dynamic Data Masking hides the pillar scores and carbon intensity for Basic and only carbon intensity for Standard"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-4.jpg",
+        "alt": "Usage and revenue with reads, contract value, upsell potential and renewal at risk, and signal cards for two upsells, a churn risk, an unused table and APAC concentration"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-5.jpg",
+        "alt": "Subscriber drill-down for Torvane Partners: weekly reads falling sharply from late September, most-read columns, and a renewal-risk note with 49 days to renewal"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-6.jpg",
+        "alt": "Consumer preview as a Basic subscriber: the agent explains carbon intensity is not included in the tier instead of ranking issuers"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-data-product-publisher/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-data-product-publisher/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-data-product-publisher",
+    "author": "Oz Oral",
+    "updated": "2026-12"
   }
 ]
