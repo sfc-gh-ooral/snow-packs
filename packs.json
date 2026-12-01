@@ -1531,6 +1531,132 @@
     "updated": "2026-11"
   },
   {
+    "id": "data-product-publisher",
+    "title": "Data Product Publisher",
+    "summary": "Turn a proprietary dataset into a governed data product: package it in tiers, publish a listing with sample questions, and see which consumers use what so you can price and upsell.",
+    "industry": "Capital Markets",
+    "function": "Sales",
+    "outcome": "serve-clients",
+    "features": ["Secure Data Sharing", "Secure Views", "Dynamic Data Masking", "Semantic Views", "Cortex Analyst", "Cortex Agents", "Cortex AI_COMPLETE"],
+    "tags": ["data products", "data monetization", "data provider", "tiers", "entitlements", "private listing", "upsell", "renewal", "usage analytics", "ESG data", "fundamentals"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/data-product-publisher-1.jpg",
+        "alt": "Product catalog with four KPI tiles, Basic, Standard and Premium tier cards showing list price, table and column counts, share and database role, and the first dataset freshness cards"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-2.jpg",
+        "alt": "Consumer preview as a Premium subscriber: Cortex Analyst ranks five Energy issuers by carbon intensity, labeled Sample AI response, with the results table"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-3.jpg",
+        "alt": "Masking preview of ESG scores as Basic and Standard: Dynamic Data Masking hides the pillar scores and carbon intensity for Basic and only carbon intensity for Standard"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-4.jpg",
+        "alt": "Usage and revenue with reads, contract value, upsell potential and renewal at risk, and signal cards for two upsells, a churn risk, an unused table and APAC concentration"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-5.jpg",
+        "alt": "Subscriber drill-down for Torvane Partners: weekly reads falling sharply from late September, most-read columns, and a renewal-risk note with 49 days to renewal"
+      },
+      {
+        "src": "assets/packs/data-product-publisher-6.jpg",
+        "alt": "Consumer preview as a Basic subscriber: the agent explains carbon intensity is not included in the tier instead of ranking issuers"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-data-product-publisher/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-data-product-publisher/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-data-product-publisher",
+    "author": "Oz Oral",
+    "updated": "2026-12"
+  },
+  {
+    "id": "exam-ready-data-governance",
+    "title": "Exam-Ready Data Governance",
+    "summary": "Show an examiner, in minutes, where sensitive data lives, who can see it, where every reported number came from, and that quality checks ran on it.",
+    "industry": "Banking",
+    "function": "Compliance",
+    "outcome": "prove-compliance",
+    "features": ["Sensitive Data Classification", "Object Tagging", "Tag-based Masking", "Row Access Policies", "Data Lineage", "Access History", "Data Metric Functions", "Cortex AI_COMPLETE"],
+    "tags": ["data governance", "examination", "PII", "data quality", "lineage", "masking", "audit evidence", "regulatory reporting"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/exam-ready-data-governance-1.jpg",
+        "alt": "Inventory: 9 sensitive columns, 8 masked by tag-based masking, 1 unprotected, 3 of 10 tables with a row access policy, 3 of 4 roles matching policy, and four open findings from classification, role checks and filing checks"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-2.jpg",
+        "alt": "Who sees what: the same query under the credit risk analyst role, with masked tax IDs, and the marketing analyst role, with unmasked values highlighted and an over-granted stamp, plus a Revoke inherited role button"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-3.jpg",
+        "alt": "Lineage: Varnell Holdings net exposure of $176.3M, 14.69% of Tier 1 and above 10%, traced with GET_LINEAGE from the report column to the curated table to raw balance and collateral columns, with collateral flagged 36.25% null"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-4.jpg",
+        "alt": "Evidence pack: 6 of 9 data metric expectations met, 3 violations, 2 of 4 filings flagged, 8 of 9 columns masked, and the expectations table with feed_on_time and collateral_null_under_2pct violated"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-5.jpg",
+        "alt": "One-page examiner summary drafted with AI_COMPLETE and labeled Sample AI response: scope, controls in place, four numbered findings and remediation steps, with Print and Download Markdown buttons"
+      },
+      {
+        "src": "assets/packs/exam-ready-data-governance-6.jpg",
+        "alt": "Column drawer for RAW.RAW_ACCOUNTS.LEGACY_REF: unprotected, classified TAX_IDENTIFIER with no PII_TYPE tag, and a sample SYSTEM$CLASSIFY result listing LEGACY_REF as TAX_IDENTIFIER with high confidence"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-exam-ready-data-governance/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-exam-ready-data-governance/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-exam-ready-data-governance",
+    "author": "Oz Oral",
+    "updated": "2026-12"
+  },
+  {
+    "id": "partner-data-clean-room",
+    "title": "Partner Data Clean Room",
+    "summary": "Measure audience overlap and campaign lift with a merchant or co-brand partner without either side seeing the other's customer records.",
+    "industry": "Banking",
+    "function": "Sales",
+    "outcome": "serve-clients",
+    "features": ["Aggregation Policies", "Projection Policies", "Secure Views", "Secure Data Sharing", "Stored Procedures", "Cortex AI_COMPLETE"],
+    "tags": ["clean room", "data collaboration", "co-brand card", "merchant partner", "audience overlap", "campaign lift", "holdout", "minimum group size", "activation", "privacy"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/partner-data-clean-room-1.jpg",
+        "alt": "Overlap: 60,000 bank cardholders, 40,000 partner customers and 18,000 shared, a note that Premier is 4.0% of shared customers but 23.7% of their home and garden spend, and a segment by region grid where the Private client row is hatched below 50 by an aggregation policy"
+      },
+      {
+        "src": "assets/packs/partner-data-clean-room-2.jpg",
+        "alt": "Lift for Spring Home Refresh by region: overall +9.9%, 13,557 exposed and 4,443 control customers, and a bar chart with 95% intervals where only the West (+32.9%) is significant; the partner's aggregation policy applies to both arms"
+      },
+      {
+        "src": "assets/packs/partner-data-clean-room-3.jpg",
+        "alt": "Queries the room stops, run as the bank: selecting the match key is refused by a projection policy, reading joined rows is refused with aggregation required, and a Private client breakdown returns one remainder row with a NULL region"
+      },
+      {
+        "src": "assets/packs/partner-data-clean-room-4.jpg",
+        "alt": "Activation acting as the bank: the R-103 export blocked below the minimum group size of 50, and R-101 Premier overlap approved by both parties and exported, with the bank seeing a count of 722 and the partner receiving its own 722 customer ids"
+      },
+      {
+        "src": "assets/packs/partner-data-clean-room-5.jpg",
+        "alt": "Setup: the bank and partner side by side with their row counts, each registered secure view with its join-only match key, allowed and withheld columns, and the aggregation and projection policies Snowflake reports on it"
+      },
+      {
+        "src": "assets/packs/partner-data-clean-room-6.jpg",
+        "alt": "AI explanation labeled Sample AI response from Cortex AI_COMPLETE, with a check that all 27 figures match the results, summarizing where the campaign lift is concentrated and which results are not significant"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-partner-data-clean-room/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-partner-data-clean-room/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-partner-data-clean-room",
+    "author": "Oz Oral",
+    "updated": "2026-12"
+  },
+  {
     "id": "cfo-intelligence",
     "title": "CFO Intelligence",
     "summary": "Give finance one source of truth for P&L, balance sheet and budget versus actual across entities, with AI-drafted variance commentary and a chat for the CFO's questions.",
