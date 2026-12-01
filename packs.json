@@ -1403,5 +1403,47 @@
     "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-regulatory-change-tracker",
     "author": "Oz Oral",
     "updated": "2026-11"
+  },
+  {
+    "id": "real-time-payments-lakehouse",
+    "title": "Real-Time Payments Lakehouse",
+    "summary": "Stream payment events into Snowflake in seconds, keep them in open Iceberg tables other engines can read, and monitor volumes, failures and unusual spikes live.",
+    "industry": "Payments",
+    "function": "Operations",
+    "outcome": "manage-risk",
+    "features": ["Snowpipe Streaming", "Apache Iceberg Tables", "Dynamic Tables", "Alerts", "Cortex Agents", "Cortex Analyst", "Semantic Views"],
+    "tags": ["streaming", "lakehouse", "open table format", "payment rails", "processor outage", "decline rate", "settlement latency", "returns", "card testing", "incidents"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-1.jpg",
+        "alt": "Live monitor: events per second, approval and decline rate KPIs and five rail tiles, with the digital wallet tile flagged as a breach at 40% declines, above a 60-minute events chart; Dynamic Tables over a streamed Iceberg table"
+      },
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-2.jpg",
+        "alt": "Live monitor charts: decline rate by rail over 24 hours with the wallet spike above the 15% threshold, settlement latency with instant credit climbing past 8 seconds, and the merchants with the most declines in the last hour"
+      },
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-3.jpg",
+        "alt": "Pipeline: producer, Snowpipe Streaming pipe, Snowflake-managed Iceberg table, Dynamic Tables and Alert as a flow, with ingest freshness, Dynamic Table lag, and the Iceberg catalog, storage and metadata version"
+      },
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-4.jpg",
+        "alt": "Incidents: five incidents opened by a Snowflake Alert, with the ACH AC01 return spike selected, its hourly returns chart above the threshold, top merchants, and the payee validation change logged just before it"
+      },
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-5.jpg",
+        "alt": "Run alert now: a sample run result above a wallet decline-rate incident opened by the scheduled Alert from streamed events, with its 5-minute decline-rate chart and the merchants affected"
+      },
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-6.jpg",
+        "alt": "Ask payments: a Cortex Agent answer, labeled Sample AI response, naming Quillmarsh Digital as the merchant with the most authorizations under $5 today, with a results table from Cortex Analyst"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-real-time-payments-lakehouse/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-real-time-payments-lakehouse/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-real-time-payments-lakehouse",
+    "author": "Oz Oral",
+    "updated": "2026-12"
   }
 ]
