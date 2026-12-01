@@ -1403,5 +1403,47 @@
     "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-regulatory-change-tracker",
     "author": "Oz Oral",
     "updated": "2026-11"
+  },
+  {
+    "id": "reconciliation-exceptions-agent",
+    "title": "Reconciliation and Exceptions Agent",
+    "summary": "Match ledger, bank and custodian records automatically, explain every break from the supporting documents, and route what remains to the right team with a suggested fix.",
+    "industry": "Financial Services",
+    "function": "Operations",
+    "outcome": "manage-risk",
+    "features": ["Dynamic Tables", "JAROWINKLER_SIMILARITY", "Cortex AI_EXTRACT", "Cortex AI_CLASSIFY", "Cortex AI_COMPLETE", "Tasks", "Semantic Views", "Cortex Agents"],
+    "tags": ["reconciliation", "breaks", "exceptions", "matching", "settlements", "custody", "bank statements", "trade confirmations"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-1.jpg",
+        "alt": "Overview: 98.5% match rate, 49 pairs matched beyond the exact pass, 58 open breaks worth $4.51M, matches by day from the Dynamic Tables, breaks by age, planted stories and AI_CLASSIFY break types"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-2.jpg",
+        "alt": "Matching after a rerun with tolerance 1.00, a one-day window and name threshold 80: tolerance pairs 32, fuzzy pairs 23 and open breaks down by 6 to 52, replayed as a Sample run"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-3.jpg",
+        "alt": "Exception queue: open breaks for four teams with SLA breaches and value, an ask-the-queue box powered by a Cortex Agent, and a sortable list of breaks with type, age and SLA status"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-4.jpg",
+        "alt": "Break for trade T7004418: ledger 1,248,600.00 EUR against statement and AI_EXTRACT confirm net 1,246,850.00, with a Sample AI response root cause suggesting GL_CORRECTED_TO_CONFIRM"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-5.jpg",
+        "alt": "An 18,400.00 USD incoming wire with no ledger entry: audit trail of five reassignments between Cash Operations and Securities Settlements, and a Sample AI response suggesting ESCALATE_SINGLE_OWNER"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-6.jpg",
+        "alt": "Name-mismatch break for Brennick Ridge Capital: same amount and date on both sides, statement text BRNCK RDG CAPITAL MGT scoring 86 on JAROWINKLER_SIMILARITY against a threshold of 90"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-reconciliation-exceptions-agent/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-reconciliation-exceptions-agent/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-reconciliation-exceptions-agent",
+    "author": "Oz Oral",
+    "updated": "2026-11"
   }
 ]
