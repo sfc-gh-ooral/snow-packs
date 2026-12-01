@@ -1529,5 +1529,31 @@
     "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-reconciliation-exceptions-agent",
     "author": "Oz Oral",
     "updated": "2026-11"
+  },
+  {
+    "id": "cfo-intelligence",
+    "title": "CFO Intelligence",
+    "summary": "Give finance one source of truth for P&L, balance sheet and budget versus actual across entities, with AI-drafted variance commentary and a chat for the CFO's questions.",
+    "industry": "Banking",
+    "function": "Finance",
+    "outcome": "manage-risk",
+    "features": ["Dynamic Tables", "Row Access Policies", "Snowpark", "Cortex AI_COMPLETE", "Semantic Views", "Cortex Agents", "Cortex Analyst"],
+    "tags": ["FP&A", "consolidation", "budget versus actual", "variance commentary", "eliminations", "intercompany", "FX translation", "net interest income", "forecast", "month-end close"],
+    "setup": "local",
+    "images": [
+      { "src": "assets/packs/cfo-intelligence-1.jpg", "alt": "Consolidated results for Q3 2026 from Dynamic Tables: revenue, NII, non-interest expense (-$18.2M vs budget), pre-tax income and efficiency ratio, an alert that $1.8M of intercompany revenue is not eliminated, and the P&L by entity, eliminations and group" },
+      { "src": "assets/packs/cfo-intelligence-2.jpg", "alt": "Budget versus actual filtered to non-interest expense: variance bridge by P&L line, NII rate versus volume by entity, and the ranked list led by Card Processing Vendor Services at -$8.9M" },
+      { "src": "assets/packs/cfo-intelligence-3.jpg", "alt": "US bank drill-down: cost centers ranked by variance, the outsourced Card Processing Vendor Services line first at -$8.9M with no staff (0 of 0 FTE)" },
+      { "src": "assets/packs/cfo-intelligence-4.jpg", "alt": "Euro entity drill-down: revenue -$0.2M vs budget as reported but -$8.4M at budget FX rates, with a callout that FX translation added $8.3M and is masking a miss" },
+      { "src": "assets/packs/cfo-intelligence-5.jpg", "alt": "Intercompany matches: Q3 Shared Services billings all matched except ICB-202609-UK, billed $4.22M and booked $2.42M, leaving a $1.80M unreconciled difference" },
+      { "src": "assets/packs/cfo-intelligence-6.jpg", "alt": "Variance commentary: an editable AI_COMPLETE draft for Q3 2026, labeled Sample AI response, with a figure check showing all 42 dollar figures match the fact pack" },
+      { "src": "assets/packs/cfo-intelligence-7.jpg", "alt": "Ask finance: a Cortex Agent explains why non-interest expense missed plan in Q3, with supporting rows by entity and cost center from Cortex Analyst" },
+      { "src": "assets/packs/cfo-intelligence-8.jpg", "alt": "Full-year outlook: January to October actuals plus a Snowpark driver-based forecast for November and December against FY budget by P&L line, with a Run forecast button" }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-cfo-intelligence/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-cfo-intelligence/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-cfo-intelligence",
+    "author": "Oz Oral",
+    "updated": "2026-12"
   }
 ]
