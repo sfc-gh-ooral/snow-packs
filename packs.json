@@ -1495,7 +1495,7 @@
     "industry": "Banking",
     "function": "Sales",
     "outcome": "serve-clients",
-    "features": ["Aggregation Policies", "Projection Policies", "Secure Views", "Secure Data Sharing (provider side)", "Stored Procedures", "Cortex AI_COMPLETE"],
+    "features": ["Aggregation Policies", "Projection Policies", "Secure Views", "Secure Data Sharing", "Stored Procedures", "Cortex AI_COMPLETE"],
     "tags": ["clean room", "data collaboration", "co-brand card", "merchant partner", "audience overlap", "campaign lift", "holdout", "minimum group size", "activation", "privacy"],
     "setup": "local",
     "images": [
