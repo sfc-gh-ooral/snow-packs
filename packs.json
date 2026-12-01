@@ -1403,5 +1403,30 @@
     "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-regulatory-change-tracker",
     "author": "Oz Oral",
     "updated": "2026-11"
+  },
+  {
+    "id": "customer-360-next-best-action",
+    "title": "Customer 360 and Next Best Action",
+    "summary": "Give relationship and marketing teams one view of every customer and household across deposits, cards, loans and digital activity, with churn and propensity scores and a ranked next best offer for each.",
+    "industry": "Banking",
+    "function": "Sales",
+    "outcome": "serve-clients",
+    "features": ["Dynamic Tables", "Feature Store", "Model Registry", "Model Explainability (Preview)", "Cortex AI_CLASSIFY", "Cortex AI_COMPLETE", "Dynamic Data Masking", "Semantic Views", "Cortex Analyst", "Cortex Agents"],
+    "tags": ["customer 360", "household", "next best action", "propensity", "churn", "attrition", "cross-sell", "campaign fatigue", "relationship banking", "marketing"],
+    "setup": "local",
+    "images": [
+      { "src": "assets/packs/customer-360-next-best-action-1.jpg", "alt": "Portfolio: 3,683 active households, $147.2M deposits, 7.9% attrition and 200 at-risk households, with spotlights on falling balances, hidden value, offer fatigue and an untargeted life event, built on Dynamic Tables" },
+      { "src": "assets/packs/customer-360-next-best-action-2.jpg", "alt": "Household view of a household leaving for an outside brokerage: deposits down 50%, a 0.99 churn score with SHAP drivers from the Model Registry, and an AI_COMPLETE relationship summary labeled as a sample" },
+      { "src": "assets/packs/customer-360-next-best-action-3.jpg", "alt": "Hidden value: one member loses $133 a year at account level while the household earns $5,859 and sits in the top profit decile" },
+      { "src": "assets/packs/customer-360-next-best-action-4.jpg", "alt": "Next best action queue: households ranked by expected value of their best eligible offer, with reason, channel and assign, suppress and export actions" },
+      { "src": "assets/packs/customer-360-next-best-action-5.jpg", "alt": "Campaign insight: 1,120 premium card emails to one segment with none accepted, 9 life-event households no campaign targets, and a response heatmap by segment and offer" },
+      { "src": "assets/packs/customer-360-next-best-action-6.jpg", "alt": "A Cortex Agent over a semantic view answers which households with falling balances should get a CD offer, labeled as a sample response" },
+      { "src": "assets/packs/customer-360-next-best-action-7.jpg", "alt": "The same household view as a marketing analyst: Dynamic Data Masking reduces names to initials and hides email, phone and birth date" }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-customer-360-next-best-action/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-customer-360-next-best-action/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-customer-360-next-best-action",
+    "author": "Oz Oral",
+    "updated": "2026-11"
   }
 ]
