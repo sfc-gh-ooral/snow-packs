@@ -1405,6 +1405,132 @@
     "updated": "2026-11"
   },
   {
+    "id": "institutional-client-reporting",
+    "title": "Institutional Client Reporting",
+    "summary": "Give each institutional client performance, holdings and fee reporting from one governed source, with an AI-drafted quarterly letter, and deliver the same data to them as a Snowflake share.",
+    "industry": "Asset Management",
+    "function": "Investments",
+    "outcome": "serve-clients",
+    "features": ["Row Access Policies", "Dynamic Tables", "Secure Data Sharing", "Secure Views", "Cortex AI_COMPLETE", "Semantic Views", "Cortex Analyst", "Cortex Agents"],
+    "tags": ["client reporting", "performance attribution", "pension", "endowment", "insurer", "quarterly letter", "fee billing", "investment guidelines", "mandates"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/institutional-client-reporting-1.jpg",
+        "alt": "Firm view: $2.39B AUM across 8 mandates, 4 of 8 ahead of benchmark, one guideline breach, one fee exception and one report past SLA, above the mandate table with Q3 returns versus benchmarks from Dynamic Tables"
+      },
+      {
+        "src": "assets/packs/institutional-client-reporting-2.jpg",
+        "alt": "Client view Q3 attribution, queried as the client role under a row access policy: Tessavane Biologics contributed +1.08 pp of +1.14 pp active return (95%), with sector allocation and selection bars and a top-contributor table"
+      },
+      {
+        "src": "assets/packs/institutional-client-reporting-3.jpg",
+        "alt": "Mandate drill-down for Fenwarren US Growth Equity: Q3 return +12.99% versus +11.75%, and guideline checks with Technology at 33.26% flagged as a breach of its 30% limit"
+      },
+      {
+        "src": "assets/packs/institutional-client-reporting-4.jpg",
+        "alt": "Quarterly letter drafted with Cortex AI_COMPLETE for Halvestone Foundation, labeled Sample AI response, with the report stage bar, a figure check showing 14 of 14 figures matching, and the fact pack"
+      },
+      {
+        "src": "assets/packs/institutional-client-reporting-5.jpg",
+        "alt": "Deliver as a share: ICR_C02_SHARE with 10 secure views, 411 rows for the client of 2,740 across all clients, rows per view counted as firm and as client, and the share's grants"
+      },
+      {
+        "src": "assets/packs/institutional-client-reporting-6.jpg",
+        "alt": "Client question answered by a Cortex Agent with Cortex Analyst as the client role: the three holdings that contributed most to Q3 excess return, with a result table, labeled Sample AI response"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-institutional-client-reporting/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-institutional-client-reporting/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-institutional-client-reporting",
+    "author": "Oz Oral",
+    "updated": "2026-12"
+  },
+  {
+    "id": "real-time-payments-lakehouse",
+    "title": "Real-Time Payments Lakehouse",
+    "summary": "Stream payment events into Snowflake in seconds, keep them in open Iceberg tables other engines can read, and monitor volumes, failures and unusual spikes live.",
+    "industry": "Payments",
+    "function": "Operations",
+    "outcome": "manage-risk",
+    "features": ["Snowpipe Streaming", "Apache Iceberg Tables", "Dynamic Tables", "Alerts", "Cortex Agents", "Cortex Analyst", "Semantic Views"],
+    "tags": ["streaming", "lakehouse", "open table format", "payment rails", "processor outage", "decline rate", "settlement latency", "returns", "card testing", "incidents"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-1.jpg",
+        "alt": "Live monitor: events per second, approval and decline rate KPIs and five rail tiles, with the digital wallet tile flagged as a breach at 40% declines, above a 60-minute events chart; Dynamic Tables over a streamed Iceberg table"
+      },
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-2.jpg",
+        "alt": "Live monitor charts: decline rate by rail over 24 hours with the wallet spike above the 15% threshold, settlement latency with instant credit climbing past 8 seconds, and the merchants with the most declines in the last hour"
+      },
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-3.jpg",
+        "alt": "Pipeline: producer, Snowpipe Streaming pipe, Snowflake-managed Iceberg table, Dynamic Tables and Alert as a flow, with ingest freshness, Dynamic Table lag, and the Iceberg catalog, storage and metadata version"
+      },
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-4.jpg",
+        "alt": "Incidents: five incidents opened by a Snowflake Alert, with the ACH AC01 return spike selected, its hourly returns chart above the threshold, top merchants, and the payee validation change logged just before it"
+      },
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-5.jpg",
+        "alt": "Run alert now: a sample run result above a wallet decline-rate incident opened by the scheduled Alert from streamed events, with its 5-minute decline-rate chart and the merchants affected"
+      },
+      {
+        "src": "assets/packs/real-time-payments-lakehouse-6.jpg",
+        "alt": "Ask payments: a Cortex Agent answer, labeled Sample AI response, naming Quillmarsh Digital as the merchant with the most authorizations under $5 today, with a results table from Cortex Analyst"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-real-time-payments-lakehouse/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-real-time-payments-lakehouse/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-real-time-payments-lakehouse",
+    "author": "Oz Oral",
+    "updated": "2026-12"
+  },
+  {
+    "id": "reconciliation-exceptions-agent",
+    "title": "Reconciliation and Exceptions Agent",
+    "summary": "Match ledger, bank and custodian records automatically, explain every break from the supporting documents, and route what remains to the right team with a suggested fix.",
+    "industry": "Financial Services",
+    "function": "Operations",
+    "outcome": "manage-risk",
+    "features": ["Dynamic Tables", "JAROWINKLER_SIMILARITY", "Cortex AI_EXTRACT", "Cortex AI_CLASSIFY", "Cortex AI_COMPLETE", "Tasks", "Semantic Views", "Cortex Agents"],
+    "tags": ["reconciliation", "breaks", "exceptions", "matching", "settlements", "custody", "bank statements", "trade confirmations"],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-1.jpg",
+        "alt": "Overview: 98.5% match rate, 49 pairs matched beyond the exact pass, 58 open breaks worth $4.51M, matches by day from the Dynamic Tables, breaks by age, planted stories and AI_CLASSIFY break types"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-2.jpg",
+        "alt": "Matching after a rerun with tolerance 1.00, a one-day window and name threshold 80: tolerance pairs 32, fuzzy pairs 23 and open breaks down by 6 to 52, replayed as a Sample run"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-3.jpg",
+        "alt": "Exception queue: open breaks for four teams with SLA breaches and value, an ask-the-queue box powered by a Cortex Agent, and a sortable list of breaks with type, age and SLA status"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-4.jpg",
+        "alt": "Break for trade T7004418: ledger 1,248,600.00 EUR against statement and AI_EXTRACT confirm net 1,246,850.00, with a Sample AI response root cause suggesting GL_CORRECTED_TO_CONFIRM"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-5.jpg",
+        "alt": "An 18,400.00 USD incoming wire with no ledger entry: audit trail of five reassignments between Cash Operations and Securities Settlements, and a Sample AI response suggesting ESCALATE_SINGLE_OWNER"
+      },
+      {
+        "src": "assets/packs/reconciliation-exceptions-agent-6.jpg",
+        "alt": "Name-mismatch break for Brennick Ridge Capital: same amount and date on both sides, statement text BRNCK RDG CAPITAL MGT scoring 86 on JAROWINKLER_SIMILARITY against a threshold of 90"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-reconciliation-exceptions-agent/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-reconciliation-exceptions-agent/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-reconciliation-exceptions-agent",
+    "author": "Oz Oral",
+    "updated": "2026-11"
+  },
+  {
     "id": "data-product-publisher",
     "title": "Data Product Publisher",
     "summary": "Turn a proprietary dataset into a governed data product: package it in tiers, publish a listing with sample questions, and see which consumers use what so you can price and upsell.",
