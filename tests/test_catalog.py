@@ -10,6 +10,23 @@ import unittest
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+# packs.json has no work-in-progress entries; this synthetic one keeps placeholder rendering covered.
+PLACEHOLDER = {
+    "id": "example-planned-pack",
+    "title": "Example Planned Pack",
+    "summary": "A planned concept used only by the test suite to cover work-in-progress cards.",
+    "industry": "Banking",
+    "function": "Finance",
+    "outcome": "manage-risk",
+    "workInProgress": True,
+    "features": [],
+    "tags": ["planned"],
+    "pagesUrl": "",
+    "demoUrl": "",
+    "repoUrl": "",
+    "author": "Snow Packs",
+    "updated": "2026-12",
+}
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -27,7 +44,8 @@ class CatalogTests(unittest.TestCase):
         cls.url = f"http://127.0.0.1:{cls.server.server_port}/"
         cls.playwright = sync_playwright().start()
         cls.browser = cls.playwright.chromium.launch()
-        cls.catalog = json.loads((ROOT / "packs.json").read_text())
+        cls.published = json.loads((ROOT / "packs.json").read_text())
+        cls.catalog = cls.published + [PLACEHOLDER]
 
     @classmethod
     def tearDownClass(cls):
@@ -39,6 +57,7 @@ class CatalogTests(unittest.TestCase):
 
     def setUp(self):
         self.context = self.browser.new_context(viewport={"width": 1440, "height": 1000}, color_scheme="light")
+        self.context.route("**/packs.json", lambda route: route.fulfill(json=self.catalog))
         self.page = self.context.new_page()
         self.errors = []
         self.requests = []
@@ -210,19 +229,20 @@ class CatalogTests(unittest.TestCase):
             self.assertNotIn("maturity", pack)
 
     def test_placeholder_catalog_and_search(self):
-        self.assertEqual(len(self.catalog), 46)
+        self.assertEqual(len(self.published), 44)
+        self.assertEqual([pack for pack in self.published if pack.get("workInProgress")], [])
         placeholders = [pack for pack in self.catalog if pack.get("workInProgress")]
-        self.assertEqual(len(placeholders), 2)
+        self.assertEqual(len(placeholders), 1)
         for pack in placeholders:
             self.assertEqual(pack["features"], [])
             self.assertTrue(all(pack[key] == "" for key in ["pagesUrl", "repoUrl", "demoUrl"]))
         self.open()
-        self.assertEqual(self.page.locator(".pack-card").count(), 46)
-        self.assertEqual(self.page.locator(".wip-label").count(), 2)
-        self.assertIn("2 work in progress", self.page.locator("#results-status").inner_text())
-        self.page.get_by_role("searchbox").fill("investment research workbench")
+        self.assertEqual(self.page.locator(".pack-card").count(), 45)
+        self.assertEqual(self.page.locator(".wip-label").count(), 1)
+        self.assertIn("1 work in progress", self.page.locator("#results-status").inner_text())
+        self.page.get_by_role("searchbox").fill("example planned pack")
         self.count(1)
-        self.assertTrue(self.page.get_by_role("heading", name="Investment Research Workbench").is_visible())
+        self.assertTrue(self.page.get_by_role("heading", name="Example Planned Pack").is_visible())
         self.assertEqual(self.page.locator("#pack-grid a").count(), 0)
 
     def test_available_packs_stand_out_and_sort_first(self):
@@ -589,7 +609,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_readme_catalog_matches_json(self):
         readme = (ROOT / "README.md").read_text()
-        for pack in self.catalog:
+        for pack in self.published:
             rows = [line for line in readme.splitlines() if line.startswith("|") and f'**{pack["title"]}' in line]
             self.assertEqual(len(rows), 1)
             for field in ["industry", "function", "pagesUrl", "repoUrl"]:

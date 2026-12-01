@@ -167,22 +167,6 @@
     "updated": "2026-11"
   },
   {
-    "id": "liquidity-and-cash-flow",
-    "title": "Liquidity & Cash Flow",
-    "summary": "A planned view of cash positions, funding needs, and liquidity scenarios to help treasury teams explore potential shortfalls.",
-    "industry": "Banking",
-    "function": "Finance",
-    "outcome": "manage-risk",
-    "workInProgress": true,
-    "features": [],
-    "tags": ["treasury", "funding", "deposits"],
-    "pagesUrl": "",
-    "demoUrl": "",
-    "repoUrl": "",
-    "author": "Snow Packs",
-    "updated": "2026-10"
-  },
-  {
     "id": "aml-transaction-monitoring",
     "title": "AML Transaction Monitoring",
     "summary": "Help investigators spot structuring, rapid movement, funnel accounts, and high-risk geographies in transaction data, with a risk-scored alert queue and a draft case summary behind each alert.",
@@ -435,22 +419,6 @@
     "repoUrl": "https://github.com/sfc-gh-siprasad/sfguide-cyber-risk-copilot",
     "author": "Siddharth Prasad",
     "updated": "2026-11"
-  },
-  {
-    "id": "investment-research-workbench",
-    "title": "Investment Research Workbench",
-    "summary": "A planned workspace for organizing company filings, research notes, and supporting evidence to help analysts compare investment themes.",
-    "industry": "Asset Management",
-    "function": "Investments",
-    "outcome": "serve-clients",
-    "workInProgress": true,
-    "features": [],
-    "tags": ["research", "filings", "investment analysis"],
-    "pagesUrl": "",
-    "demoUrl": "",
-    "repoUrl": "",
-    "author": "Snow Packs",
-    "updated": "2026-10"
   },
   {
     "id": "cyber-remediation-prioritization",
