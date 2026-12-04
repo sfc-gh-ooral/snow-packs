@@ -1,0 +1,52 @@
+name: Weekly design check
+
+# Advisory only: runs the Impeccable detector against each pack's hosted example at desktop
+# and phone width and lists findings in the run summary. It never fails the run.
+# Impeccable is Apache 2.0; the engine binary is downloaded by its CLI and verified against
+# the checksum manifest in the pinned commit. No login, hooks, or telemetry.
+on:
+  schedule:
+    - cron: "0 14 * * 1"  # Mondays 14:00 UTC
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/design-check.yml
+
+permissions:
+  contents: read
+
+env:
+  IMPECCABLE_SHA: 150bd1753f44f6b4805e4437815e74edfe52836b
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Fetch pinned Impeccable
+        run: |
+          git clone --quiet https://github.com/pbakaus/impeccable "$RUNNER_TEMP/impeccable"
+          git -C "$RUNNER_TEMP/impeccable" checkout --quiet "$IMPECCABLE_SHA"
+          node "$RUNNER_TEMP/impeccable/cli/bin/cli.js" telemetry off
+      - name: Scan hosted examples
+        env:
+          IMPECCABLE_BROWSER: /usr/bin/google-chrome
+        run: |
+          {
+            echo "## Design check (advisory)"
+            echo
+            echo "| Pack | Viewport | Findings |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.[] | select(.demoUrl != null) | "\(.id) \(.demoUrl)"' packs.json | while read -r id url; do
+            for vp in 1440x900 390x844; do
+              out=$(node "$RUNNER_TEMP/impeccable/cli/bin/cli.js" detect --viewport "$vp" "$url" 2>&1 || true)
+              n=$(printf '%s\n' "$out" | grep -cE '^\s+\[[a-z-]+\]' || true)
+              echo "| $id | $vp | $n |" >> "$GITHUB_STEP_SUMMARY"
+              printf '%s\n' "$out" | grep -E '^\s+\[[a-z-]+\]' | sed "s|^|$id $vp: |" | head -20 || true
+            done
+          done
