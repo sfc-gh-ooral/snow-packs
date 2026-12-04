@@ -84,6 +84,7 @@ Snow Packs should look like products a first-time visitor wants to use, not star
 - **Must:** Title the app with the pack's plain name (e.g., "Workforce Intelligence"). A real, plain word that fits is fine (e.g., "Odometer"); don't invent coined brand names.
 - **Should:** Thoughtful motion and states: transitions, loading skeletons, and helpful empty, loading, and error states. Readable contrast (WCAG AA) in both color schemes.
 - **Should:** Note your design choices (palette, type, layout) briefly in `docs/DESIGN.md` so later contributors keep them consistent.
+- **Should:** Make every clickable card or row work from the keyboard and on touch (a real button or link, or `role="button"` with Enter and Space), and check each screen at 390px and 1440px: no horizontal page scroll, key numbers visible without side-scrolling, text at least 11px, and WCAG AA contrast. A weekly [design check](.github/workflows/design-check.yml) runs the open-source [Impeccable](https://github.com/pbakaus/impeccable) detector on hosted examples and reports findings as advice. It catches only part of what a manual pass does, so don't treat a clean run as done.
 
 ### Add a front end with CoCo
 
