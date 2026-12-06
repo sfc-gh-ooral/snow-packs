@@ -21,7 +21,7 @@ A pack has three parts: a **GitHub Pages guide** (its landing page), an **app** 
 - **Must:** GitHub Pages enabled (**Settings > Pages > Deploy from a branch**, `main`, `/ (root)` or `/docs`). Add `.nojekyll` if you use folders starting with `_`.
 - **Should:** Turn on **Settings > Template repository** so readers get a **Use this template** button. A documented fork/clone path is acceptable.
 - **Should:** Add a short repository description and topics (e.g., `snowflake`, `financial-services`, `compliance`).
-
+- **Must:** A `.github/CODEOWNERS` file that lists at least two Snowflake employees, so someone at Snowflake is always reachable about the code. Snowflake's public-repository policy requires this.
 - **Should:** Follow the layout and outlines in [TEMPLATE.md](TEMPLATE.md). It shows which file each topic lives in, so the README, build guide, and data notes don't repeat each other.
 
 ## 3. The landing page
@@ -96,6 +96,7 @@ Already have a working SQL script or notebook? Ask CoCo to build the app on top 
 - "Add a Sample / Live switch to the header. When there's no Snowflake connection, show the setup steps instead of switching. In Sample mode, make each AI button wait a few seconds and show staged reasoning steps that match what the live call does."
 
 Then ask CoCo to run the app, click through the workflow, and capture the screenshots for the landing page and catalog card (see [Capture screenshots with CoCo](#capture-screenshots-with-coco)).
+- **Should:** Run the [Impeccable](https://impeccable.style) detector on your built pages before you open a PR, for example `npx impeccable detect <your-dev-url>`, and note any findings you chose to keep. It is advisory: it flags generic AI-style defaults, low contrast, and tiny text, and it does not replace the checks above.
 
 ## 5. Snowflake setup and sample data
 
@@ -162,6 +163,7 @@ In `BUILD-GUIDE.md`, in the repository root:
 - [ ] Checked the page at phone width.
 - [ ] Checked the hosted example signed out: every script and stylesheet loads (no 404s) and the app renders.
 - [ ] Met every item in [Design and polish](#design-and-polish).
+- [ ] `.github/CODEOWNERS` lists at least two Snowflake employees.
 
 ## 11. Add your pack to the catalog
 
