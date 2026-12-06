@@ -1347,11 +1347,11 @@
       },
       {
         "src": "assets/packs/regulatory-change-tracker-2.jpg",
-        "alt": "Notice RCN-2026-004 with its numbered requirements highlighted; requirement 3.2 is marked Requirement not met, beside the AI applicability assessment, analyst decision buttons, and extracted obligations"
+        "alt": "Obligation map filtered to gaps: KPI tiles, a similarity-score histogram, and a details drawer for requirement RCN-2026-004-3.2 showing its candidate policies, closest control, and AI coverage verdict"
       },
       {
         "src": "assets/packs/regulatory-change-tracker-3.jpg",
-        "alt": "Obligation map filtered to gaps: KPI tiles, a similarity-score histogram, and a details drawer for requirement RCN-2026-004-3.2 showing its candidate policies, closest control, and AI coverage verdict"
+        "alt": "Notice RCN-2026-004 with its numbered requirements highlighted; requirement 3.2 is marked Requirement not met, beside the AI applicability assessment, analyst decision buttons, and extracted obligations"
       },
       {
         "src": "assets/packs/regulatory-change-tracker-4.jpg",
