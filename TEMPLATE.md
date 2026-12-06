@@ -22,6 +22,7 @@ docs/index.html      The GitHub Pages landing page
 docs/try/            The hosted example (Sample mode), if you publish one
 docs/images/         Screenshots for the landing page
 docs/DESIGN.md       Palette, type, layout, and motion choices
+.github/CODEOWNERS   At least two Snowflake employees as owners
 ```
 
 Any stack works. The worked examples use Next.js with a split data layer (`lib/<topic>-data.ts` interface, a sample source, and a Snowflake source); a Streamlit pack would keep the same files outside `app/`.
