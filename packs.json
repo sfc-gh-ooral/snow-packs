@@ -142,7 +142,7 @@
   },
   {
     "id": "workforce-intelligence",
-    "featured": 3,
+    "featured": 2,
     "title": "Workforce Intelligence",
     "summary": "Give HR business partners governed, plain-English answers on headcount, attrition risk, and pay equity, with sensitive fields masked by role.",
     "industry": "Financial Services",
@@ -351,7 +351,7 @@
   },
   {
     "id": "regulatory-qa-mcp",
-    "featured": 2,
+    "featured": 3,
     "title": "Regulatory Q&A Desk",
     "summary": "Help compliance teams check internal policies against regulations through a Snowflake-managed MCP server, with cited answers, AI gap verdicts, control-testing questions, and remediation tickets that a person approves, all governed by each caller's role.",
     "industry": "Banking",
