@@ -1712,5 +1712,53 @@
     "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-private-markets-deal-room",
     "author": "Oz Oral",
     "updated": "2026-12"
+  },
+  {
+    "id": "attack-path-analysis",
+    "title": "Attack Path Analysis",
+    "summary": "Help security teams see the routes an attacker could take from the internet to crown-jewel systems, through exposed hosts, network rules, stored credentials and admin rights, and pick the few fixes that break the most of them.",
+    "industry": "Banking",
+    "function": "Risk",
+    "outcome": "manage-risk",
+    "features": [
+      "Recursive CTEs",
+      "Cortex AI_COMPLETE",
+      "Streamlit",
+      "Snowflake SQL"
+    ],
+    "tags": [
+      "cybersecurity",
+      "attack paths",
+      "graph",
+      "crown jewels",
+      "choke points",
+      "exposure management",
+      "identity",
+      "remediation"
+    ],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/attack-path-analysis-1.jpg",
+        "alt": "Exposure overview: 9 of 12 crown jewels reachable from the internet, with paths from a recursive CTE over the attack graph"
+      },
+      {
+        "src": "assets/packs/attack-path-analysis-2.jpg",
+        "alt": "Path explorer in Live mode: a public bucket leads to the payments database, explained by Cortex AI_COMPLETE"
+      },
+      {
+        "src": "assets/packs/attack-path-analysis-3.jpg",
+        "alt": "Fix planner: three fixes cut 35 attack paths to 5, ranked from the CHOKE_POINTS view"
+      },
+      {
+        "src": "assets/packs/attack-path-analysis-4.jpg",
+        "alt": "Path explorer in Sample mode: the route drawn hop by hop with evidence per move and an explanation labelled Sample AI response"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-siprasad.github.io/sfguide-attack-path-analysis/",
+    "demoUrl": "https://sfc-gh-siprasad.github.io/sfguide-attack-path-analysis/try/",
+    "repoUrl": "https://github.com/sfc-gh-siprasad/sfguide-attack-path-analysis",
+    "author": "Siddharth Prasad",
+    "updated": "2026-12"
   }
 ]
