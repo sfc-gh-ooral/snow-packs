@@ -106,7 +106,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_search_title_summary_feature_case_and_whitespace(self):
         self.open()
-        for term, expected in [("loss triangle", 1), ("escalations", 1), ("  CORTEX   ANALYST  ", 29), ("Cortex", 43), ("MATCH_RECOGNIZE", 2), ("time travel", 3), ("structuring", 1), ("aggregation policies", 3), ("", len(self.catalog)), ("due diligence", 1)]:
+        for term, expected in [("loss triangle", 1), ("escalations", 1), ("  CORTEX   ANALYST  ", 30), ("Cortex", 44), ("MATCH_RECOGNIZE", 2), ("time travel", 3), ("structuring", 1), ("aggregation policies", 3), ("", len(self.catalog)), ("due diligence", 1)]:
             self.page.get_by_role("searchbox").fill(term)
             self.count(expected)
 
@@ -242,7 +242,7 @@ class CatalogTests(unittest.TestCase):
             self.assertNotIn("maturity", pack)
 
     def test_placeholder_catalog_and_search(self):
-        self.assertEqual(len(self.published), 47)
+        self.assertEqual(len(self.published), 48)
         self.assertEqual([pack for pack in self.published if pack.get("workInProgress")], [])
         placeholders = [pack for pack in self.catalog if pack.get("workInProgress")]
         self.assertEqual(len(placeholders), 1)
@@ -250,7 +250,7 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(pack["features"], [])
             self.assertTrue(all(pack[key] == "" for key in ["pagesUrl", "repoUrl", "demoUrl"]))
         self.open()
-        self.assertEqual(self.page.locator(".pack-card").count(), 48)
+        self.assertEqual(self.page.locator(".pack-card").count(), 49)
         self.assertEqual(self.page.locator(".wip-label").count(), 1)
         self.assertIn("1 work in progress", self.page.locator("#results-status").inner_text())
         self.page.get_by_role("searchbox").fill("example planned pack")
