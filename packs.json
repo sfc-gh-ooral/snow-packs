@@ -1810,5 +1810,54 @@
     "repoUrl": "https://github.com/sfc-gh-siprasad/sfguide-attack-path-analysis",
     "author": "Siddharth Prasad",
     "updated": "2026-12"
+  },
+  {
+    "id": "asset-exposure-discovery",
+    "title": "Asset Exposure Discovery",
+    "summary": "Help security teams find internet-facing assets that nobody owns, that sit outside the WAF, or whose DNS records point at deleted cloud resources, by matching scan, DNS, WAF, cloud and inventory records, with a suggested owner for each gap.",
+    "industry": "Banking",
+    "function": "Risk",
+    "outcome": "manage-risk",
+    "features": [
+      "Dynamic Tables",
+      "Cortex AI_EMBED",
+      "Cortex AI_COMPLETE",
+      "Streamlit",
+      "Snowflake SQL"
+    ],
+    "tags": [
+      "cybersecurity",
+      "attack surface",
+      "shadow IT",
+      "asset inventory",
+      "CMDB",
+      "DNS",
+      "subdomain takeover",
+      "ownership"
+    ],
+    "setup": "local",
+    "images": [
+      {
+        "src": "assets/packs/asset-exposure-discovery-1.jpg",
+        "alt": "Exposure overview: 200 internet-facing assets, 75% fully managed, 34 needing an owner, from the EXPOSURE_INVENTORY dynamic table"
+      },
+      {
+        "src": "assets/packs/asset-exposure-discovery-2.jpg",
+        "alt": "Gap queue: 50 gaps by severity, led by an end-of-life Jenkins test server seen only by the external scan"
+      },
+      {
+        "src": "assets/packs/asset-exposure-discovery-3.jpg",
+        "alt": "Asset detail in Live mode: a dangling DNS record's owner suggested by a fresh Cortex AI_EMBED and AI_COMPLETE call with its latency"
+      },
+      {
+        "src": "assets/packs/asset-exposure-discovery-4.jpg",
+        "alt": "Asset detail in Sample mode: the evidence trail across six sources and a suggested owner labelled Sample AI response"
+      }
+    ],
+    "pagesUrl": "https://sfc-gh-siprasad.github.io/sfguide-asset-exposure-discovery/",
+    "demoUrl": "https://sfc-gh-siprasad.github.io/sfguide-asset-exposure-discovery/try/",
+    "repoUrl": "https://github.com/sfc-gh-siprasad/sfguide-asset-exposure-discovery",
+    "author": "Siddharth Prasad",
+    "updated": "2026-12"
   }
 ]
