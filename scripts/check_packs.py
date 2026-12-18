@@ -58,6 +58,16 @@ def repo_files(repo_url):
         return None
 
 
+MONOREPO_TREE = "https://github.com/sfc-gh-ooral/snow-packs/tree/main/"
+
+
+def monorepo_folder(repo_url):
+    """Folder on disk for a repoUrl that points inside this repository, else None."""
+    if repo_url.startswith(MONOREPO_TREE):
+        return ROOT / repo_url.removeprefix(MONOREPO_TREE).strip("/")
+    return None
+
+
 def check(pack):
     errors, warnings = [], []
     for key in ("pagesUrl", "demoUrl", "repoUrl"):
@@ -66,7 +76,15 @@ def check(pack):
             code = status(url)
             if code != 200:
                 errors.append(f"{key} returned {code or 'no response'}: {url}")
-    if pack.get("repoUrl", "").startswith("https://github.com/"):
+    local = monorepo_folder(pack.get("repoUrl", ""))
+    if local is not None:
+        # Packs inside this repo: check the folder on disk. LICENSE comes from the repo root.
+        if not local.is_dir():
+            errors.append(f"no folder {local.relative_to(ROOT)} for repoUrl {pack['repoUrl']}")
+        else:
+            present = {path.name for path in local.iterdir()} | {"LICENSE"}
+            warnings += [f"pack folder has no {name}" for name in STANDARD_FILES if name not in present]
+    elif pack.get("repoUrl", "").startswith("https://github.com/"):
         files = repo_files(pack["repoUrl"])
         if files is None:
             warnings.append("could not list repo files")

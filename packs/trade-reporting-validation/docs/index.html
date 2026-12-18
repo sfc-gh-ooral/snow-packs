@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="snowflake-source" content="cortex-agent-authored">
+<title>Cadrel reporting desk: regulatory trade reporting validation, a Snowflake example</title>
+<meta name="description" content="Catch CAT and CAIS reporting errors before submission, reconcile against the books, and work regulator rejects faster. A Snowflake example on synthetic data.">
+<script type="application/json" id="snowflake-report-metadata">
+{
+  "generated": "2026-11-20",
+  "intent": "GitHub Pages guide for the Regulatory Trade Reporting Validation: a Snowflake example",
+  "dataSources": [
+    { "type": "file", "path": "docs/images/*.png" },
+    { "type": "file", "path": "sql/setup.sql" }
+  ],
+  "sections": [
+    { "id": "problem", "title": "The problem", "producerNotes": "Static copy from the build brief" },
+    { "id": "walkthrough", "title": "Walkthrough", "dataSources": [{ "type": "file", "path": "docs/images/*.png" }], "producerNotes": "Screenshots of the running app in no-account mode; recapture when the UI changes" },
+    { "id": "how-it-works", "title": "How it works", "dataSources": [{ "type": "file", "path": "sql/setup.sql" }], "producerNotes": "Capabilities verified in live mode on 2026-11-20" },
+    { "id": "get-started", "title": "Get started", "producerNotes": "Mirrors README quick start and live steps" },
+    { "id": "limits", "title": "Limits and disclaimer", "producerNotes": "Mirrors README known limitations" }
+  ]
+}
+</script>
+<style>
+@font-face { font-family: "Plex Sans"; src: url(fonts/plex-sans.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "Plex Cond"; src: url(fonts/plex-cond-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plex Cond"; src: url(fonts/plex-cond-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url(fonts/plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url(fonts/plex-mono-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+:root {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface: #12161D; --surface-2: #1A1F28; --line: #262C37;
+  --text: #E8EAEE; --text-2: #A9B0BC; --muted: #8A92A0;
+  --signal: #FFB020; --ice: #7CC4FF; --mint: #5BE49B; --coral: #FF7A6B; --violet: #B59CFF;
+  --sans: "Plex Sans", ui-sans-serif, system-ui, sans-serif; --cond: "Plex Cond", "Plex Sans", ui-sans-serif, sans-serif; --mono: "Plex Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: var(--ice); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+img, svg { max-width: 100%; height: auto; }
+.wrap { max-width: 1160px; width: 100%; margin: 0 auto; padding: 0 clamp(16px, 4vw, 28px); }
+header.top { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); }
+header.top .wrap { display: flex; align-items: center; gap: 12px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+.brand b { font: 600 20px/1 var(--cond); letter-spacing: .01em; }
+.brand small { display: block; font: 500 10.5px/1.3 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+nav.links { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+nav.links a { text-decoration: none; color: var(--text-2); }
+nav.links a:hover { color: var(--signal); }
+.hero { padding-top: clamp(40px, 7vw, 76px); padding-bottom: 36px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: center; }
+.eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--signal); }
+h1 { font: 700 clamp(34px, 5.4vw, 56px)/1.04 var(--cond); margin: 12px 0 18px; letter-spacing: -.005em; }
+h1 em { font-style: normal; color: var(--signal); }
+.lede { font-size: clamp(16px, 2vw, 18px); color: var(--text-2); margin: 0 0 26px; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px; transition: transform .16s ease-out, border-color .16s; }
+.btn:hover { transform: translateY(-1px); border-color: var(--signal); }
+.btn.primary { background: var(--signal); border-color: var(--signal); color: #14110A; }
+.board { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-family: var(--mono); box-shadow: 0 30px 80px -40px rgba(255,176,32,.25); }
+.board .bh { display: flex; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.board .bh span:last-child { color: var(--mint); }
+.board table { width: 100%; border-collapse: collapse; border: 0; border-radius: 0; background: none; font-size: 13px; }
+.board td { padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.board tr:last-child td { border-bottom: 0; }
+.board td.k { color: var(--text-2); font-family: var(--sans); white-space: normal; }
+.board td.v { text-align: right; font-weight: 500; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+.bad { color: var(--coral); background: color-mix(in srgb, var(--coral) 14%, transparent); }
+.warn { color: var(--signal); background: color-mix(in srgb, var(--signal) 14%, transparent); }
+.good { color: var(--mint); background: color-mix(in srgb, var(--mint) 14%, transparent); }
+.ai { color: var(--violet); background: color-mix(in srgb, var(--violet) 14%, transparent); }
+.blink { animation: blink 1.6s steps(2, start) infinite; }
+@keyframes blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } .btn { transition: none; } html { scroll-behavior: auto; } }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 8px; }
+.fact { background: var(--surface); padding: 14px 16px; font-size: 14px; color: var(--text-2); }
+.fact b { display: block; font: 500 11px/1.5 var(--mono); color: var(--signal); text-transform: uppercase; letter-spacing: .14em; margin-bottom: 4px; }
+.note { border-left: 3px solid var(--signal); background: var(--surface); border-radius: 0 10px 10px 0; padding: 12px 16px; font-size: 14px; color: var(--text-2); margin: 22px 0 0; }
+.note strong { color: var(--text); }
+section { padding: 56px 0; border-top: 1px solid var(--line); }
+h2 { font: 700 clamp(26px, 3.6vw, 34px)/1.15 var(--cond); margin: 0 0 10px; }
+h3 { font: 600 19px/1.3 var(--cond); margin: 0 0 6px; }
+.sub { color: var(--text-2); max-width: 760px; margin: 0 0 26px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+.card p { margin: 0; color: var(--text-2); font-size: 15px; }
+figure { margin: 0 0 40px; }
+figure img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+figcaption { margin-top: 12px; font-size: 15px; color: var(--text-2); }
+figcaption .cap { display: inline-block; font: 500 11px/1.8 var(--mono); letter-spacing: .06em; color: var(--signal); background: color-mix(in srgb, var(--signal) 12%, transparent); border-radius: 999px; padding: 0 10px; margin-right: 6px; }
+.step { font: 500 12px/1.4 var(--mono); letter-spacing: .14em; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; align-items: start; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--surface-2); font: 500 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+code, pre { font-family: var(--mono); font-size: 13px; }
+code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 0 0 14px; }
+pre code { background: none; padding: 0; }
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14px; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { nav.links { margin-left: 0; width: 100%; gap: 14px; } .board td { padding: 9px 10px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Cadrel reporting desk, a Snowflake example"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#FFB020"/><path d="M6 20h20" stroke="#14110A" stroke-width="2" stroke-linecap="round"/><rect x="8" y="11" width="3" height="9" rx="1.5" fill="#14110A"/><rect x="14.5" y="13" width="3" height="7" rx="1.5" fill="#14110A"/><rect x="21" y="8" width="3" height="8" rx="1.5" fill="#14110A"/></svg><span><b>Cadrel</b><small>Reporting desk · Snowflake example</small></span></a>
+    <nav class="links" aria-label="Page sections">
+      <a href="#walkthrough">Walkthrough</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#get-started">Get started</a>
+      <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/trade-reporting-validation">Repository</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap hero" id="problem">
+  <div>
+    <div class="eyebrow">Capital Markets · Regulatory reporting</div>
+    <h1>Catch CAT and CAIS reporting errors <em>before the regulator does</em></h1>
+    <p class="lede">Broker-dealers report every order event to the Consolidated Audit Trail (CAT) and customer and account data to CAIS. Volumes are huge, checks and reconciliations are often manual, and regulator feedback arrives as rejects that analysts work by hand against a deadline. This example runs pre-submission checks and a books-to-CAT reconciliation in a Snowflake pipeline, flags volume and error anomalies, clusters rejects by root cause with an AI explanation and suggested repair, matches customer records across accounts, and logs every run and decision as evidence.</p>
+    <div class="cta">
+    <a class="btn primary" href="try/">Try the example in your browser</a>
+    <a class="btn" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/trade-reporting-validation">View the repository</a>
+  </div>
+  </div>
+  <div class="board" role="img" aria-label="Departures-board style status panel for the synthetic Northwind Securities feed on trade date October 29: 542 events reported, 38 regulator rejects with 26 linkage breaks from one system, 38 of 38 caught by pre-submission checks, 12 out-of-sequence events, a CAIS customer split across three accounts, and the next CAT file due in 2 days 16 hours.">
+    <div class="bh"><span>Northwind Securities · trade date 10-29</span><span>synthetic</span></div>
+    <table>
+      <tr><td class="k">Events reported</td><td class="v">542</td></tr>
+      <tr><td class="k">Regulator rejects</td><td class="v"><span class="pill bad">38 · +387%</span></td></tr>
+      <tr><td class="k">LNK-01 linkage breaks, ALGO-X</td><td class="v"><span class="pill bad">26</span></td></tr>
+      <tr><td class="k">Caught before submission</td><td class="v"><span class="pill good">38 / 38</span></td></tr>
+      <tr><td class="k">SEQ-02 out-of-sequence events</td><td class="v"><span class="pill warn">12</span></td></tr>
+      <tr><td class="k">CAIS customer on 3 accounts</td><td class="v"><span class="pill ai">match 0.977</span></td></tr>
+      <tr><td class="k">Next CAT file due</td><td class="v" style="color:var(--signal)">2d 16h<span class="blink">_</span></td></tr>
+    </table>
+  </div>
+</div>
+<div class="wrap">
+  <div class="facts">
+    <div class="fact"><b>No-account mode</b>Runs in the browser on synthetic data; nothing to install</div>
+    <div class="fact"><b>Live mode</b>Enterprise Edition; Dynamic Tables, data metric functions, anomaly detection, Cortex AI</div>
+    <div class="fact"><b>Setup time</b>About 3 to 4 minutes in one Snowsight worksheet</div>
+    <div class="fact"><b>Warehouse time</b>About 4 minutes of XSMALL for setup (roughly 0.07 credits, estimated), plus AI usage</div>
+  </div>
+  <p class="note"><strong>Synthetic data, illustrative logic.</strong> Northwind Securities and every person in it are fictional. Schemas and error codes are simplified; they are not the official CAT or CAIS specifications. This is not regulatory advice, and AI suggestions need a person's approval.</p>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Who it's for</h2>
+    <div class="grid3">
+      <div class="card"><h3>Reporting analysts</h3><p>A reject queue grouped by root cause, the order lifecycle behind each reject, a plain-English explanation, and bulk repair actions.</p></div>
+      <div class="card"><h3>Reporting managers</h3><p>Today against the trend, the share of rejects the checks would have caught, the repair backlog, and the next deadline.</p></div>
+      <div class="card"><h3>Compliance and audit</h3><p>A run log with rule versions, counts, and query IDs, and a record of every repair and approval with the person who made it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="walkthrough">
+  <div class="wrap">
+    <h2>Walkthrough</h2>
+    <p class="sub">Screenshots of the running app on its synthetic data set: trade dates October 1 to 29, 2026, frozen at a business clock of October 30, 16:00 ET.</p>
+    <figure>
+      <img src="images/01-health.png" alt="Cadrel submission health for trade date October 29: a reject-spike banner reading 38 rejects against a 7.8 per-day average with 26 LNK-01 linkage breaks from ALGO-X, KPI tiles for 542 events, 38 check failures, 38 rejects, 100 percent caught before submission and a repair backlog of 68, and a stacked bar chart of rejects by error code that spikes on October 29" loading="lazy">
+      <figcaption><span class="cap">Dynamic Tables</span><strong>Submission health.</strong> The October 29 file has 38 rejects against an average of 7.8 a day over the prior five trading days. A <strong>Dynamic Table</strong> keeps daily events, check failures, and rejects per system current.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/02-checks.png" alt="Rule library for October 29: six rule tiles with pass or fail status, R-LNK-01 selected with 26 failures out of 52 routes and R-SEQ-02 with 12, and a table of failing records from ALGO-X program trading routed to NW-ATS with PT-prefixed routed order IDs" loading="lazy">
+      <figcaption><span class="cap">Dynamic Tables · Data metric functions</span><strong>Pre-submission checks.</strong> Each rule in the library runs per trade date in the <strong>CHECK_FAILURES</strong> Dynamic Table; <strong>data metric functions</strong> measure nulls and duplicates; <strong>BOOKS_RECON</strong> reconciles executions in the books to the CAT feed.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/03-order.png" alt="Order lifecycle for O-261029-03543: a swimlane timeline across the firm CAT feed, the destination ATS and the books with the ROUTE event flagged in coral, and a route linkage panel showing the firm routed order ID PT-261029-03543 against the ATS ID 261029-03543" loading="lazy">
+      <figcaption><span class="cap">Window functions</span><strong>Order timeline.</strong> One order's lifecycle across the firm, the ATS, and the books. The firm sent <code>PT-…</code> and the ATS recorded the ID without the prefix, so the route can't be linked.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/04-rejects.png" alt="Reject workbench: root-cause clusters with LNK-01 ALGO-X program trading selected, 30 rejects all caught by a check, an AI explanation labeled Sample AI response with what happened, the likely root cause and three suggested repair steps, and three cited FAQ sources from Cortex Search" loading="lazy">
+      <figcaption><span class="cap">Cortex Search · AI_COMPLETE</span><strong>Reject workbench.</strong> Rejects clustered by error code, system, and desk. <strong>Cortex Search</strong> retrieves FAQ excerpts written for this example and <strong>AI_COMPLETE</strong> explains the error and suggests a repair. The analyst assigns and repairs in bulk, with a note.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/05-cais.png" alt="CAIS customers: three account records for Elena Marchetti with similarity scores of 0.977 and 0.956, conflicting customer ID, name, date of birth and address in coral, and a proposed canonical record with one dropdown per field, an approval note and an approve button" loading="lazy">
+      <figcaption><span class="cap">AI_SIMILARITY</span><strong>CAIS customer view.</strong> <strong>AI_SIMILARITY</strong> finds the same customer across three accounts; conflicting fields are highlighted and the app proposes a canonical record that a person approves.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/06-anomalies.png" alt="Anomaly monitor: 15 flagged days across source systems, and small charts of regulator rejects per day for ALGO-X, MANUAL, OMS-A and OMS-B with a shaded expected range and amber anomaly points, including ALGO-X rejecting 26 on October 29 against an expected 0 to 1" loading="lazy">
+      <figcaption><span class="cap">SNOWFLAKE.ML.ANOMALY_DETECTION</span><strong>Anomaly monitor.</strong> A model trained on June to September flags OMS-B rejects from October 26 (clock drift), the ALGO-X spike, and the October 16 volume day.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/07-evidence.png" alt="Evidence: a button to run the checks again for October 29, an empty decision log, and a check run log with run IDs, trade dates, rule IDs and versions, records checked, failures and Snowflake query IDs" loading="lazy">
+      <figcaption><span class="cap">Dynamic Tables · Data metric functions</span><strong>Evidence.</strong> Every run with rule versions, counts, and <strong>query IDs</strong>, and every assignment, repair, and approval with who made it and whether AI assisted.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="how-it-works">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Each capability below ran in live mode on a Snowflake Enterprise account in November 2026.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Snowflake capability</th><th>What it does here</th></tr></thead>
+        <tbody>
+          <tr><td>Validation pipeline</td><td><a href="https://docs.snowflake.com/en/user-guide/dynamic-tables-about">Dynamic Tables</a></td><td>CHECK_FAILURES (route linkage, timestamp sequence, field values, completeness), BOOKS_RECON, and DAILY_STATS, refreshed from the raw feed.</td></tr>
+          <tr><td>Sequence checks</td><td>Window functions</td><td>Each order's events in the system's own step order, compared with its NEW event. (MATCH_RECOGNIZE isn't supported in Dynamic Tables.)</td></tr>
+          <tr><td>Completeness and validity</td><td><a href="https://docs.snowflake.com/en/user-guide/data-quality-intro">Data metric functions</a></td><td>NULL_COUNT and DUPLICATE_COUNT, scheduled on the feed and recorded per trade date in the run log.</td></tr>
+          <tr><td>Anomalies</td><td><a href="https://docs.snowflake.com/en/user-guide/ml-functions/anomaly-detection">Anomaly detection</a></td><td>One model, one series per system and metric, trained on four months of daily counts.</td></tr>
+          <tr><td>Reject explanations</td><td><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview">Cortex Search</a> and <a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete-single-string">AI_COMPLETE</a></td><td>Retrieves FAQ excerpts for the error code, then drafts an explanation and a suggested repair from the cluster's facts.</td></tr>
+          <tr><td>Customer matching</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_similarity">AI_SIMILARITY</a></td><td>Scores records that share the tax ID's last four digits; a person approves the canonical record.</td></tr>
+          <tr><td>Evidence</td><td>Stored procedure and query history</td><td>RUN_CHECKS logs each rule's version, counts, and query ID; every human decision is written to an approval log.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="get-started">
+  <div class="wrap">
+    <h2>Get started</h2>
+    <div class="two">
+      <div>
+        <h3>No account</h3>
+        <p class="sub" style="margin-bottom:12px">Open the <a href="try/">hosted example</a>, or run it locally with Node.js 20.19 or later:</p>
+<pre><code>git clone https://github.com/sfc-gh-ooral/snow-packs
+cd snow-packs/packs/trade-reporting-validation
+npm install
+npm run dev</code></pre>
+        <p class="sub">AI answers in this mode were recorded from a live run and are labeled <strong>Sample AI response</strong>.</p>
+      </div>
+      <div>
+        <h3>Your Snowflake account</h3>
+        <ol>
+          <li>Run <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/trade-reporting-validation/sql/setup.sql"><code>sql/setup.sql</code></a> in a Snowsight worksheet. It creates a dedicated database, an XSMALL warehouse, and a least-privilege role, loads the synthetic data from the repository, builds the pipeline, and trains the anomaly model.</li>
+          <li>Register a key pair for your user and copy <code>.env.example</code> to <code>.env.local</code>.</li>
+          <li>Run <code>npm run dev</code> and switch to Live. Each screen shows the live role and measured latency.</li>
+          <li>When you're done, run <code>sql/cleanup.sql</code>.</li>
+        </ol>
+        <p class="sub">Requires Enterprise Edition or higher. The <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/trade-reporting-validation#readme">README</a> lists every object created, the expected cost, and the full steps. To adapt it to your data, read the <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/trade-reporting-validation/BUILD-GUIDE.md">build guide</a>.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">Customize with Cortex Code</h3>
+    <ul>
+      <li>"Map my OMS event tables to SRC.ORDER_EVENTS and list the fields I can't map."</li>
+      <li>"Add a rule to the library for late reporting by event type, with tests."</li>
+      <li>"Tune the anomaly model for my daily volumes and explain the false-positive trade-off."</li>
+    </ul>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>Limits and disclaimer</h2>
+    <ul>
+      <li>Schemas, rules, error codes, deadlines, and regulator feedback are simplified and illustrative, not the official specifications. The feedback is generated with the data.</li>
+      <li>Results such as "38 rejects" and "100% caught" are planted stories on this synthetic data set.</li>
+      <li>Repairs are recorded in the app; nothing is resubmitted anywhere.</li>
+      <li>AI answers vary run to run and are suggestions; nothing is repaired or approved without a person.</li>
+      <li>Latency depends on your account, region, model, and warehouse. The app shows measured times in live mode only.</li>
+    </ul>
+    <p class="note">This is an illustrative example provided as is. It is not an official Snowflake product, it isn't supported by Snowflake Support, and it contains no customer data. Not regulatory advice. Apache 2.0 license.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Owner: Oz Oral · Last reviewed: November 2026 · <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/trade-reporting-validation">Repository</a> · <a href="https://docs.snowflake.com/">Snowflake documentation</a></div>
+</footer>
+</body>
+</html>

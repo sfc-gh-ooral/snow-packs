@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Market Share &amp; Vertical Benchmarking — Snow Pack</title>
+  <meta name="description" content="Benchmark your processed volume by merchant category against the real US market, expressed as market share in basis points — built on Snowflake, with a verifier that refuses unsupported claims." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">SNOW PACK · FINANCIAL SERVICES</p>
+      <h1>Market Share &amp; Vertical Benchmarking</h1>
+      <p class="lede">Know where you&rsquo;re winning and losing share by merchant vertical. This pack benchmarks a processor&rsquo;s processed volume against the whole US market &mdash; as share in basis points, with a growth gap &mdash; and every number is pulled from governed data a verifier can stand behind.</p>
+      <div class="cta">
+        <a class="btn primary" href="try/">Try it &mdash; no account</a>
+        <a class="btn" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/market-share-benchmarking">View the repo</a>
+      </div>
+      <p class="trust">Synthetic book in sample mode; the market side is real US Census retail sales in deploy mode. Mock AI responses are illustrative, not live inference.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="band">
+      <h2>The problem</h2>
+      <p>You process billions in volume, but is your restaurant book growing <em>faster or slower than the restaurant market?</em> Internal dashboards show your own trend; they can&rsquo;t tell you whether you&rsquo;re <em>gaining or losing share</em> in a vertical. This pack answers that per category &mdash; benchmarked against real market retail sales &mdash; and a verification step catches any claim the data doesn&rsquo;t support, so a share number is safe to send to a portfolio owner.</p>
+    </section>
+
+    <section class="steps">
+      <article>
+        <h3>01 / See</h3>
+        <p>A latest-month table of processed volume, market sales, and <strong>share in basis points</strong> per merchant category, plus a card gallery of verified share notes badged <strong>Verified</strong> or <strong>Needs review</strong>.</p>
+      </article>
+      <article>
+        <h3>02 / Try</h3>
+        <p>Explore in your browser on synthetic data &mdash; no account, no install. Or run one SQL script in your own account to build the same objects on synthetic tables.</p>
+      </article>
+      <article>
+        <h3>03 / Deploy</h3>
+        <p>Mount the free Financial Data Package from the Marketplace, run <code>setup.sql</code>, and the same app benchmarks against real US Census retail sales. Swap in your settlement data to go live on your own book.</p>
+      </article>
+    </section>
+
+    <section class="band">
+      <h2>How it works</h2>
+      <ol class="how">
+        <li><strong>Benchmark view</strong> &mdash; processed volume joined to market retail sales by category and month; <code>share_bps = volume / market_sales &times; 10,000</code>, the core acquirer KPI.</li>
+        <li><strong>Semantic view</strong> &mdash; governed business meaning over the benchmark; Cortex Analyst answers natural-language share questions against it.</li>
+        <li><strong>Grounded draft</strong> &mdash; the model writes a share note under DATA RULES: copy figures exactly, share change = latest bps &minus; earliest bps, no estimates, no outside benchmarks.</li>
+        <li><strong>Verifier</strong> &mdash; a second pass checks every claim against the fact pack and flags the note Verified or Needs review.</li>
+      </ol>
+    </section>
+
+    <section class="band">
+      <h2>Capabilities</h2>
+      <ul class="tags">
+        <li>Cortex Agents</li><li>Cortex Analyst</li><li>Semantic Views</li>
+        <li>Cortex AI_COMPLETE</li><li>Streamlit in Snowflake</li><li>Snowflake SQL</li>
+      </ul>
+    </section>
+
+    <section class="shots" id="screens">
+      <h2>Screens</h2>
+      <div class="grid">
+        <figure><img src="assets/market-share-benchmarking-1.png" alt="Overview: latest-month table of processed volume, market sales, and share in basis points by category" /><figcaption>Streamlit-in-Snowflake example &mdash; category share vs US Census</figcaption></figure>
+        <figure><img src="assets/market-share-benchmarking-2.png" alt="Share-by-category table: processed volume, market retail sales, share in basis points (start to now), and growth gap" /><figcaption>Share by merchant category vs real US Census retail sales &mdash; governed semantic view (Cortex Analyst), sample data</figcaption></figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p><strong>Market Share &amp; Vertical Benchmarking</strong> &middot; Owner: Javier Soliz &middot; Last reviewed: 2026-11</p>
+      <p>Apache 2.0. Illustrative example provided as-is, not an official Snowflake product, not supported by Snowflake Support. Contains no customer data. Review and test before any production use.</p>
+      <p><a href="try/">Try</a> &middot; <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/market-share-benchmarking">Repo</a> &middot; <a href="https://sfc-gh-ooral.github.io/snow-packs/">Snow Packs</a> &middot; <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Learn more</a></p>
+    </div>
+  </footer>
+</body>
+</html>

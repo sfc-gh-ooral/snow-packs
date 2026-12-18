@@ -1,33 +1,39 @@
 # Snow Pack template
 
-This is the shape of a Snow Pack repository: which files it has, what goes in each, and where each topic lives. The rules every pack must meet are in [CONTRIBUTING.md](CONTRIBUTING.md); this page doesn't repeat them.
+This is the shape of a Snow Pack folder (`packs/<id>/` in the [snow-packs](https://github.com/sfc-gh-ooral/snow-packs) repository): which files it has, what goes in each, and where each topic lives. The rules every pack must meet are in [CONTRIBUTING.md](CONTRIBUTING.md); this page doesn't repeat them.
 
-Two published packs follow this template and are the worked examples:
+Two published packs follow this template and are the worked examples; find both in the [catalog](https://sfc-gh-ooral.github.io/snow-packs/):
 
-- [Workforce Intelligence](https://github.com/sfc-gh-ooral/sfguide-workforce-intelligence) ([build guide](https://github.com/sfc-gh-ooral/sfguide-workforce-intelligence/blob/main/BUILD-GUIDE.md))
-- [Auto Finance Portfolio Analytics](https://github.com/sfc-gh-ooral/sfguide-auto-finance-portfolio-analytics) ([build guide](https://github.com/sfc-gh-ooral/sfguide-auto-finance-portfolio-analytics/blob/main/BUILD-GUIDE.md))
+- Workforce Intelligence
+- Auto Finance Portfolio Analytics
 
-## Repository layout
+## Pack layout
+
+Everything below is relative to `packs/<id>/`.
 
 ```text
 README.md            Run it: quick start, deploy, objects, cost, limitations, owner
 BUILD-GUIDE.md       Understand and adapt it: architecture, KPIs, build with CoCo, map your data
-LICENSE              Apache 2.0
 app/ components/ lib/  The app, with Sample and Live data sources behind one interface
 sql/setup.sql        Snowflake objects and synthetic data, run top to bottom
 sql/cleanup.sql      Removes everything setup created
 data/README.md       How the synthetic data is generated, and the planted stories
 scripts/             Data generator, hosted-example build, screenshot capture
-docs/index.html      The GitHub Pages landing page
-docs/try/            The hosted example (Sample mode), if you publish one
+docs/index.html      The landing page, served at .../snow-packs/packs/<id>/
+docs/try/            The hosted example (Sample mode), served at .../packs/<id>/try/
 docs/images/         Screenshots for the landing page
 docs/DESIGN.md       Palette, type, layout, and motion choices
-.github/CODEOWNERS   At least two Snowflake employees as owners
 ```
+
+The pack has no `LICENSE` or `CODEOWNERS` file of its own. The repository-root Apache 2.0 `LICENSE` covers every pack, and the owners are one line in the repository's `.github/CODEOWNERS`: `/packs/<id>/  @owner1 @owner2`, with at least two Snowflake employees.
+
+A pack published from the old repository root keeps a `.pages-source` file containing `root`, and its landing page is `packs/<id>/index.html`. New packs use `docs/`.
+
+For a Next.js pack, don't hard-code a base path. `npm run build:example` builds the hosted example in CI with `PAGES_BASE_PATH=/snow-packs/packs/<id>/try`; the pack reads `NEXT_PUBLIC_BASE_PATH`, which `scripts/build-hosted-example.mjs` sets from `PAGES_BASE_PATH` (default `/try`). `docs/try/` is gitignored for these packs and never committed. A static hosted example (plain HTML and JavaScript) is committed in `docs/try/` and uses relative paths.
 
 Any stack works. The worked examples use Next.js with a split data layer (`lib/<topic>-data.ts` interface, a sample source, and a Snowflake source); a Streamlit pack would keep the same files outside `app/`.
 
-`BUILD-GUIDE.md` sits in the repository root, not in `docs/`. GitHub Pages serves `docs/`, and Markdown there isn't rendered.
+`BUILD-GUIDE.md` sits in the pack folder root, not in `docs/`. GitHub Pages serves `docs/`, and Markdown there isn't rendered.
 
 ## One home for each topic
 
@@ -50,12 +56,12 @@ Write each topic in full in one place. Everywhere else, give at most one sentenc
 
 1. Title, one-line outcome, links to the landing page and hosted example, one screenshot, disclaimer.
 2. **What's inside**: screens and the Snowflake capability behind each, in a short table.
-3. **Prerequisites**, **Quick start** (Sample mode), and **Live mode** steps.
+3. **Prerequisites**, **Quick start** (Sample mode), and **Live mode** steps. Local example setup starts with `git clone https://github.com/sfc-gh-ooral/snow-packs`, then `cd snow-packs/packs/<id>`.
 4. **Objects created** and **Expected cost and time**.
 5. **Known limitations**.
 6. **Customize with Cortex Code**: 2–3 prompts, then "For the full walkthrough, see [BUILD-GUIDE.md](BUILD-GUIDE.md)."
 7. **How it works**: 3–5 bullets and a link to BUILD-GUIDE.
-8. **License and disclaimer**, then the owner and review lines:
+8. **License and disclaimer** (the repository's Apache 2.0 license covers every pack), then the owner and review lines:
 
 ```text
 Owner: Your Name · Last reviewed: Month YYYY · Reviewed by: Reviewer Name
@@ -78,7 +84,7 @@ Aim for a guide someone reads in 10 minutes. If one section grows past a screen 
 
 ### Example KPI rows
 
-From [Auto Finance Portfolio Analytics](https://github.com/sfc-gh-ooral/sfguide-auto-finance-portfolio-analytics/blob/main/BUILD-GUIDE.md):
+From the Auto Finance Portfolio Analytics build guide:
 
 | KPI | Definition | Formula | Source | Screen | On the synthetic data |
 |---|---|---|---|---|---|
@@ -87,4 +93,4 @@ From [Auto Finance Portfolio Analytics](https://github.com/sfc-gh-ooral/sfguide-
 
 ## Before you open a pull request
 
-Run the checklist in [CONTRIBUTING.md](CONTRIBUTING.md#10-before-you-submit), and check that no topic above is written in full in two files.
+Run the checklist in [CONTRIBUTING.md](CONTRIBUTING.md#10-before-you-submit), and check that no topic above is written in full in two files. A new pack is one pull request to the repository; the full list of what it adds is in [CONTRIBUTING.md](CONTRIBUTING.md#11-add-your-pack-to-the-catalog).

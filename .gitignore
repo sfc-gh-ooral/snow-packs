@@ -7,3 +7,5 @@ __pycache__/
 *.pem
 *.key
 *.p8
+_site/
+node_modules/

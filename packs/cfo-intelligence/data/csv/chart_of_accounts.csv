@@ -1,0 +1,26 @@
+ACCOUNT,ACCOUNT_NAME,ACCOUNT_TYPE,REPORT_LINE,SORT_ORDER
+4000,Interest income - loans,REVENUE,Net interest income,10
+4010,Interest income - securities,REVENUE,Net interest income,11
+5000,Interest expense - deposits,EXPENSE,Net interest income,12
+5010,Interest expense - borrowings,EXPENSE,Net interest income,13
+4100,Card and payments fees,REVENUE,Non-interest income,20
+4110,Wealth and advisory fees,REVENUE,Non-interest income,21
+4140,Commercial banking fees,REVENUE,Non-interest income,22
+4120,Intercompany service revenue,REVENUE,Non-interest income,23
+6000,Salaries and benefits,EXPENSE,Non-interest expense,30
+6100,Technology and vendor services,EXPENSE,Non-interest expense,31
+6200,Occupancy,EXPENSE,Non-interest expense,32
+6300,Marketing,EXPENSE,Non-interest expense,33
+6400,Professional fees,EXPENSE,Non-interest expense,34
+6500,Intercompany service charges,EXPENSE,Non-interest expense,35
+6900,Provision for credit losses,EXPENSE,Provision for credit losses,40
+1000,Cash and due from banks,ASSET,Assets,50
+1100,Investment securities,ASSET,Assets,51
+1200,"Loans, net",ASSET,Assets,52
+1300,Other assets,ASSET,Assets,53
+1400,Intercompany receivable,ASSET,Assets,54
+2000,Deposits,LIABILITY,Liabilities,60
+2100,Borrowings,LIABILITY,Liabilities,61
+2200,Other liabilities,LIABILITY,Liabilities,62
+2300,Intercompany payable,LIABILITY,Liabilities,63
+3000,Shareholders' equity,EQUITY,Equity,70

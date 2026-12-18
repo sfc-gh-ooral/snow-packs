@@ -1,0 +1,6 @@
+ENTITY_ID,ENTITY_NAME,CURRENCY,COUNTRY,PARENT_ENTITY_ID
+MFG-US,"Marrowind Bank, N.A.",USD,United States,
+MFG-UK,Marrowind Bank UK plc,GBP,United Kingdom,MFG-US
+MFG-EU,Marrowind Europe S.A.,EUR,Luxembourg,MFG-US
+MFG-CA,Marrowind Bank Canada,CAD,Canada,MFG-US
+MFG-SS,Marrowind Shared Services LLC,USD,United States,MFG-US

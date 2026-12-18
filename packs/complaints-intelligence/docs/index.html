@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="snowflake-source" content="cortex-agent-authored">
+<title>Complaints Intelligence: a Snowflake example</title>
+<meta name="description" content="Classify every complaint across channels, spot emerging conduct-risk themes early, and evidence timely resolution. A Snowflake example on synthetic data.">
+<script type="application/json" id="snowflake-report-metadata">
+{
+  "generated": "2026-11-20",
+  "intent": "GitHub Pages guide for the Complaints Intelligence: a Snowflake example",
+  "dataSources": [
+    { "type": "file", "path": "docs/images/*.png" },
+    { "type": "file", "path": "sql/setup.sql" }
+  ],
+  "sections": [
+    { "id": "problem", "title": "The problem", "producerNotes": "Static copy from the build brief" },
+    { "id": "walkthrough", "title": "Walkthrough", "dataSources": [{ "type": "file", "path": "docs/images/*.png" }], "producerNotes": "Screenshots of the running app in no-account mode; recapture when the UI changes" },
+    { "id": "how-it-works", "title": "How it works", "dataSources": [{ "type": "file", "path": "sql/setup.sql" }], "producerNotes": "Capabilities verified in live mode on 2026-11-20" },
+    { "id": "get-started", "title": "Get started", "producerNotes": "Mirrors README quick start and live steps" },
+    { "id": "limits", "title": "Limits and disclaimer", "producerNotes": "Mirrors README known limitations" }
+  ]
+}
+</script>
+<style>
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#f3f4f1, #121417); --paper: light-dark(#ffffff, #1a1d22); --paper-2: light-dark(#ebede8, #22262c);
+  --rule: light-dark(#d9dcd4, #2e333a); --ink: light-dark(#191b1f, #ecedea); --ink-2: light-dark(#4a4f57, #b4b9bf); --muted: light-dark(#5f646c, #9aa0a8);
+  --brand: light-dark(#8c1d40, #e26d8f); --on-brand: light-dark(#ffffff, #1a0d12); --brand-soft: light-dark(#f6e7ec, #3a1f29);
+  --signal: light-dark(#0e6e6c, #4fc1bc); --signal-soft: light-dark(#e1f0ef, #163330);
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.6 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--brand); }
+img, svg { max-width: 100%; height: auto; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+header.top { border-bottom: 1px solid var(--rule); background: var(--paper); position: sticky; top: 0; z-index: 5; }
+header.top .wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 60px; }
+.brand { font-family: var(--serif); font-weight: 600; font-size: 18px; line-height: 1.15; }
+.brand small { display: block; font-family: ui-sans-serif, -apple-system, "Segoe UI", sans-serif; color: var(--muted); font-weight: 400; font-size: 12px; }
+nav.links { margin-left: auto; display: flex; gap: 20px; font-size: 14px; font-weight: 600; flex-wrap: wrap; }
+nav.links a { text-decoration: none; color: var(--ink-2); }
+nav.links a:hover { color: var(--brand); }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
+h1 { font-size: clamp(32px, 5vw, 50px); margin: 10px 0 16px; }
+h2 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 10px; }
+h3 { font-size: 19px; margin: 0 0 6px; }
+.hero { padding: 52px 20px 36px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+.tally { display: flex; align-items: center; gap: 10px; }
+.tally i { width: 54px; height: 12px; background: repeating-linear-gradient(90deg, var(--brand) 0 2px, transparent 2px 8px); transform: skewX(-14deg); opacity: .6; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--ink-2); margin: 0 0 24px; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.docket { position: relative; padding: 0 0 26px 26px; }
+.docket img { display: block; border-radius: 10px; border: 1px solid var(--rule); box-shadow: 0 24px 48px -24px rgba(25,27,31,.45); background: var(--paper); }
+.docket img.back { position: absolute; left: 0; bottom: 0; width: 78%; transform: rotate(-3deg); opacity: .9; }
+.docket img.front { position: relative; width: 92%; margin-left: auto; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); margin: 0 20px; }
+.fact { padding: 14px 16px; font-size: 14px; border-right: 1px solid var(--rule); color: var(--ink-2); }
+.fact:last-child { border-right: 0; }
+.fact b { display: block; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 2px; }
+.note { background: var(--brand-soft); border-left: 3px solid var(--brand); border-radius: 6px; padding: 12px 16px; font-size: 14px; margin: 22px 0 0; }
+section { padding: 52px 0; border-top: 1px solid var(--rule); }
+.sub { color: var(--ink-2); max-width: 760px; margin: 0 0 24px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.card { background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--brand); border-radius: 8px; padding: 18px; }
+.card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+figure { margin: 0 0 40px; display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+figure img { display: block; width: 100%; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); }
+figcaption { font-size: 15px; color: var(--ink-2); border-top: 2px solid var(--brand); padding-top: 10px; counter-increment: fig; }
+figcaption::before { content: "Exhibit " counter(fig); display: block; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+#walkthrough { counter-reset: fig; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.hero > *, .two > *, figure > *, .grid3 > * { min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { background: var(--paper-2); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+code { background: var(--paper-2); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--paper-2); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 14px; }
+pre code { background: none; padding: 0; }
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+footer { border-top: 1px solid var(--rule); padding: 28px 0 44px; color: var(--muted); font-size: 14px; }
+@media (max-width: 900px) { .hero, .two, figure { grid-template-columns: 1fr; } .grid3 { grid-template-columns: 1fr; } .facts { grid-template-columns: 1fr 1fr; } .fact:nth-child(2) { border-right: 0; } .fact:nth-child(-n+2) { border-bottom: 1px solid var(--rule); } }
+@media (max-width: 560px) { nav.links { margin-left: 0; width: 100%; gap: 14px; padding-bottom: 10px; } .facts { grid-template-columns: 1fr; } .fact { border-right: 0; border-bottom: 1px solid var(--rule); } .docket { padding-left: 12px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Tallowmark logo"><rect x="1" y="1" width="30" height="30" rx="8" fill="var(--brand)"/><g stroke="var(--on-brand)" stroke-width="2.4" stroke-linecap="round"><path d="M9 9v14M13.5 9v14M18 9v14M22.5 9v14"/><path d="M6.5 20.5 25 11"/></g></svg>
+    <div class="brand">Complaints Intelligence<small>Built as “Tallowmark Complaints Desk”, a fictional brand · Snowflake example on synthetic data</small></div>
+    <nav class="links" aria-label="Page sections">
+      <a href="#walkthrough">Walkthrough</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#get-started">Get started</a>
+      <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/complaints-intelligence">Repository</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap hero" id="problem">
+ <div>
+  <div class="tally"><i aria-hidden="true"></i><span class="eyebrow">Banking · Complaints and conduct risk</span></div>
+  <h1>Classify every complaint and see conduct risk while it's still emerging</h1>
+  <p class="lede">Complaints arrive as call notes, emails, branch notes, social posts, and regulator portal submissions. Teams tag them by hand, find spikes weeks late, and miss the few that need fair-lending review or are about to breach a response deadline. This example classifies every complaint as it lands with Snowflake Cortex AI functions in a Dynamic Table, flags UDAAP (unfair, deceptive, or abusive acts or practices), fair-lending, and servicing risk, masks PII, surfaces fast-growing themes with an AI summary of the root cause, finds repeat complaints across channels, and logs every decision as evidence.</p>
+  <div class="cta">
+    <a class="btn primary" href="try/">Try the example in your browser</a>
+    <a class="btn" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/complaints-intelligence">View the repository</a>
+  </div>
+ </div>
+ <div class="docket">
+  <img class="back" src="images/02-themes.png" alt="" aria-hidden="true">
+  <img class="front" src="images/01-overview.png" alt="The Tallowmark overview screen: complaint KPIs, a stacked weekly chart by product with an app-update marker in week 3, and regulatory flag counts">
+ </div>
+</div>
+<div class="wrap" style="padding:0">
+  <div class="facts">
+    <div class="fact"><b>No-account mode</b>Runs in the browser on synthetic data; nothing to install</div>
+    <div class="fact"><b>Live mode</b>Cortex AI functions, Dynamic Tables, Cortex Agents; Standard Edition or higher</div>
+    <div class="fact"><b>Setup time</b>About 3 minutes in one Snowsight worksheet, classifying 40,141 complaints</div>
+    <div class="fact"><b>Cost</b>About 51 AI credits per setup run to classify 40,141 complaints (measured), plus 0.48 warehouse credits measured for setup and about 20 minutes of Live use</div>
+  </div>
+</div>
+<div class="wrap">
+  <p class="note"><strong>Synthetic data, illustrative logic.</strong> Northwind Bank and every person in it are fictional. The taxonomy, regulator-style mapping, flags, and response window are illustrative, not an official regulator list. This is not legal, regulatory, or compliance advice, and AI output needs a person's review.</p>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Who it's for</h2>
+    <div class="grid3">
+      <div class="card"><h3>Complaints analysts</h3><p>A queue with saved views for fair-lending review, deadlines, and duplicates; masked text, AI category and flags, and a response draft to edit.</p></div>
+      <div class="card"><h3>Complaints managers</h3><p>Volume by product and channel, the high-risk share, on-time resolution, aging, and themes that are growing fastest.</p></div>
+      <div class="card"><h3>Compliance and product owners</h3><p>A regulator-style roll-up with export, root-cause issues for owners, and a log of every decision with the person who made it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="walkthrough">
+  <div class="wrap">
+    <h2>Walkthrough</h2>
+    <p class="sub">Screens from the no-account example. Numbers are planted stories on this synthetic data set.</p>
+    <figure>
+      <img src="images/01-overview.png" alt="Overview: KPI tiles for 40,141 complaints, 41.2 percent flagged high-risk, 94.0 percent resolved on time and 1,231 due in three days with 1,426 overdue, an emerging-theme alert for overdraft fees, a stacked weekly area chart by product with an app-update marker at week 3, and regulatory flag bars" loading="lazy">
+      <figcaption>Overview. Every complaint is classified as it lands by AI_CLASSIFY in an incremental Dynamic Table, so volume, high-risk share, on-time rate, and aging are current.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/02-themes.png" alt="Emerging themes: a six-week heatmap of themes with Overdraft or NSF fee on deposits peaking at 957 complaints in week 3, and a side panel with a weekly bar chart, an AI root-cause summary naming the mobile app update, three cited and masked example complaints, and an open-issue form" loading="lazy">
+      <figcaption>Emerging themes. A heatmap shows six weeks at once and overdraft complaints jump in week 3; AI_AGG summarizes the peak week and names the app update, AI_REDACT masks the quotes, and the manager opens an issue for the owner.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/03-queue.png" alt="Complaint queue on the Fair-lending review view with 27 complaints, and a quick-view drawer for C-039982 showing a fair-lending warning, the masked call text, its AI classification and due date, and a button to open the case file" loading="lazy">
+      <figcaption>Work queue. Click a row for a quick view. AI_CLASSIFY multi-label flags route allegations of discrimination to a fair-lending review view, alongside views for deadlines, overdue, duplicates, and UDAAP.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/04-complaint.png" alt="Case file for C-039995: a fair-lending warning, the masked complaint text, an AI response draft labeled needs review with its sources, the AI classification panel, and a decision panel with route and resolve actions" loading="lazy">
+      <figcaption>Complaint detail. AI_REDACT masks PII, AI_CLASSIFY and AI_SENTIMENT label the complaint, and AI_COMPLETE drafts a response that a person edits; routing and resolving need a note.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/05-duplicate.png" alt="Case file for C-040088 about an unauthorized debit card charge, with a Same customer table listing C-040086 and C-040087 scored 0.82 and 0.75 as likely duplicates, and a Link as duplicate action" loading="lazy">
+      <figcaption>Duplicates. AI_EMBED vectors and VECTOR_COSINE_SIMILARITY find the same customer reporting the same problem through three channels.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/06-regulatory.png" alt="Regulatory view: KPI tiles, an on-time resolution bar chart by regulator product, AI subcategories grouped under regulator-style products with complaints, open, high-risk and on-time columns, an Export CSV button, and the activity log" loading="lazy">
+      <figcaption>Regulatory view. The AI taxonomy rolls up to a regulator-style product and issue list for export, with an activity log of every decision as evidence.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/07-ask.png" alt="Ask the complaints data: the question which subcategories grew most from week 2 to week 3, answered that overdraft or NSF fee complaints rose from 86 to 957, with a table of changes and the COMPLAINTS_SV semantic view cited as the source" loading="lazy">
+      <figcaption>Ask the data. A Cortex Agent answers, citing the semantic view, with SQL that Cortex Analyst generates over a semantic view of the classified complaints.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="how-it-works">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Each capability below ran in live mode on a Snowflake account in November 2026.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Snowflake capability</th><th>What it does here</th></tr></thead>
+        <tbody>
+          <tr><td>Continuous classification</td><td><a href="https://docs.snowflake.com/en/user-guide/dynamic-tables-about">Dynamic Tables</a> with <a href="https://docs.snowflake.com/en/sql-reference/functions/ai_classify">AI_CLASSIFY</a></td><td>COMPLAINT_AI refreshes incrementally, so each new complaint gets a subcategory from a 20-label taxonomy and multi-label UDAAP, fair-lending, and servicing flags.</td></tr>
+          <tr><td>Sentiment</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_sentiment">AI_SENTIMENT</a></td><td>Overall sentiment per complaint, in the same Dynamic Table.</td></tr>
+          <tr><td>Duplicates</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_embed">AI_EMBED</a> and VECTOR_COSINE_SIMILARITY</td><td>Embeddings per complaint; a second Dynamic Table pairs complaints from the same customer and subcategory within 14 days.</td></tr>
+          <tr><td>PII masking</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_redact">AI_REDACT</a></td><td>Replaces names, phone numbers, emails, and ages with placeholders before an analyst reads the text or a quote is shown.</td></tr>
+          <tr><td>Theme root cause</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_agg">AI_AGG</a></td><td>Summarizes every complaint in a theme's peak week into the common cause.</td></tr>
+          <tr><td>Response drafts</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete">AI_COMPLETE</a></td><td>Drafts a first response from the masked text, category, and due date for a person to edit.</td></tr>
+          <tr><td>Questions</td><td><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Cortex Agents</a> and Cortex Analyst</td><td>An agent answers questions with SQL generated over a semantic view of the classified complaints.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="get-started">
+  <div class="wrap">
+    <h2>Get started</h2>
+    <div class="two">
+      <div>
+        <h3>No account</h3>
+        <p class="sub" style="margin-bottom:12px">Open the <a href="try/">hosted example</a>, or run it locally with Node.js 20.19 or later:</p>
+<pre><code>git clone https://github.com/sfc-gh-ooral/snow-packs
+cd snow-packs/packs/complaints-intelligence
+npm install
+npm run dev</code></pre>
+        <p class="sub">AI output in this mode was recorded from a live run and is labeled <strong>Sample AI response</strong>.</p>
+      </div>
+      <div>
+        <h3>Your Snowflake account</h3>
+        <ol>
+          <li>Run <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/complaints-intelligence/sql/setup.sql"><code>sql/setup.sql</code></a> in a Snowsight worksheet. It creates a dedicated database, an XSMALL warehouse, and a least-privilege role, loads the synthetic data from the repository, and classifies every complaint.</li>
+          <li>Register a key pair for your user and copy <code>.env.example</code> to <code>.env.local</code>.</li>
+          <li>Run <code>npm run dev</code> and switch to Live. Each screen shows the live role and measured latency.</li>
+          <li>When you're done, run <code>sql/cleanup.sql</code>.</li>
+        </ol>
+        <p class="sub">The README lists every object created, the expected cost, and the full steps. To understand the architecture and KPIs, or adapt the pack to your data with Cortex Code, read the <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/complaints-intelligence/BUILD-GUIDE.md">build guide</a>.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">Customize with Cortex Code</h3>
+    <ul>
+      <li>"Replace the taxonomy with mine and re-classify; show the categories where AI and my analysts' tags disagree most."</li>
+      <li>"Alert me when any theme grows more than 50% week over week."</li>
+      <li>"Map my complaint tables to SRC.COMPLAINTS and propose access so analysts only see masked text."</li>
+    </ul>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>Limits and disclaimer</h2>
+    <ul>
+      <li>The taxonomy, regulator-style mapping, flags, and 15-day response window are illustrative.</li>
+      <li>Results such as "957 overdraft complaints in week 3" and "27 flagged for fair-lending review" are planted stories on this synthetic data set.</li>
+      <li>AI classification and masking are best-effort suggestions; review them. Drafts are never sent.</li>
+      <li>Latency depends on your account, region, model, and warehouse. The app shows measured times in live mode only.</li>
+    </ul>
+    <p class="note">This is an illustrative example provided as is. It is not an official Snowflake product, it isn't supported by Snowflake Support, and it contains no customer data. Not legal, regulatory, or compliance advice. Apache 2.0 license.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Owner: Oz Oral · Last reviewed: November 2026 · <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/complaints-intelligence">Repository</a> · <a href="https://docs.snowflake.com/">Snowflake documentation</a></div>
+</footer>
+</body>
+</html>

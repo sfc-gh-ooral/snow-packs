@@ -1,0 +1,278 @@
+"""Tests for the monorepo pieces: site assembly, home page, industry pages, pack links, CODEOWNERS."""
+
+import http.server
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = "https://sfc-gh-ooral.github.io/snow-packs"
+TREE = "https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/"
+
+
+class LocalServer(http.server.ThreadingHTTPServer):
+    request_queue_size = 128
+
+
+class SiteTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.site = Path(cls.tmp.name) / "_site"
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "build_site.py"), "--skip-builds",
+                        "--out", str(cls.site)], check=True, capture_output=True)
+        site = str(cls.site)
+
+        class Handler(http.server.SimpleHTTPRequestHandler):
+            def __init__(self, *a, **k):
+                super().__init__(*a, directory=site, **k)
+
+            def translate_path(self, path):  # serve under /snow-packs/ like a Pages project site
+                if path.startswith("/snow-packs/"):
+                    path = path[len("/snow-packs"):]
+                return super().translate_path(path)
+
+            def log_message(self, *a):
+                pass
+
+        cls.server = LocalServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+        cls.url = f"http://127.0.0.1:{cls.server.server_port}/snow-packs/"
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+        cls.catalog = json.loads((ROOT / "packs.json").read_text(encoding="utf-8"))
+        cls.verticals = json.loads((ROOT / "verticals.json").read_text(encoding="utf-8"))
+        cls.published = [p for p in cls.catalog if not p.get("workInProgress")]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.tmp.cleanup()
+
+    def open(self, path="", width=1440, scheme="light"):
+        page = self.browser.new_page(viewport={"width": width, "height": 900}, color_scheme=scheme)
+        failures, errors = [], []
+        page.on("response", lambda r: failures.append((r.status, r.url)) if r.status >= 400 else None)
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(self.url + path, wait_until="networkidle")
+        page.wait_for_timeout(300)
+        self.addCleanup(page.close)
+        return page, failures, errors
+
+    def live_verticals(self):
+        return {k: v for k, v in self.verticals.items() if v["status"] == "live"}
+
+    # ---- data
+
+    def test_every_catalog_industry_belongs_to_exactly_one_vertical(self):
+        owners = {}
+        for vid, vertical in self.verticals.items():
+            for industry in vertical["industries"]:
+                self.assertNotIn(industry, owners, f"{industry} is in two verticals")
+                owners[industry] = vid
+        missing = {pack["industry"] for pack in self.catalog} - set(owners)
+        self.assertFalse(missing, f"industries with no vertical: {sorted(missing)}")
+
+    def test_vertical_records_are_complete(self):
+        for vid, vertical in self.verticals.items():
+            self.assertRegex(vid, r"^[a-z]+(?:-[a-z]+)*$")
+            for key in ("title", "short", "status", "color", "icon", "tagline", "blurb", "industries"):
+                self.assertTrue(vertical.get(key), f"{vid} lacks {key}")
+            self.assertIn(vertical["status"], {"live", "soon"})
+            self.assertRegex(vertical["color"], r"^#[0-9a-f]{6}$")
+        self.assertTrue(self.live_verticals(), "at least one vertical must be live")
+
+    # ---- home page
+
+    def test_home_lists_every_industry_once_with_a_link_to_its_page(self):
+        page, failures, errors = self.open()
+        links = page.locator(".industries-grid .tile-link")
+        self.assertEqual(links.count(), len(self.verticals))
+        hrefs = sorted(links.evaluate_all("els => els.map(e => new URL(e.href).pathname.replace('/snow-packs/', ''))"))
+        self.assertEqual(hrefs, sorted(f"{vid}/" for vid in self.verticals))
+        self.assertEqual((failures, errors), ([], []))
+
+    def test_home_live_tile_counts_match_the_catalog(self):
+        page, _, _ = self.open()
+        for vid, vertical in self.live_verticals().items():
+            expected = len([p for p in self.published if p["industry"] in vertical["industries"]])
+            tile = page.locator(".industry-tile.is-live")
+            self.assertIn(f"Explore {expected} packs", tile.inner_text())
+        soon = page.locator(".industry-tile.is-soon")
+        self.assertEqual(soon.count(), len([v for v in self.verticals.values() if v["status"] == "soon"]))
+        for text in soon.all_inner_texts():
+            self.assertIn("Coming soon", text)
+
+    def test_home_stats_match_packs_json(self):
+        page, _, _ = self.open()
+        nums = [int(n) for n in page.locator(".stat-num").all_inner_texts()]
+        features = {f for p in self.published for f in p["features"]}
+        self.assertEqual(nums, [len(self.published), sum(bool(p.get("demoUrl")) for p in self.published),
+                                len(features), len(self.verticals)])
+
+    def test_home_featured_packs_follow_the_catalog_order_and_links(self):
+        page, _, _ = self.open()
+        featured = sorted((p for p in self.catalog if p.get("featured") and p.get("images")), key=lambda p: p["featured"])[:4]
+        cards = page.locator(".feature-card")
+        self.assertEqual(cards.count(), len(featured))
+        for card, pack in zip(cards.all(), featured):
+            self.assertIn(pack["title"], card.inner_text())
+            self.assertEqual(card.get_by_role("link", name=re.compile("^View ")).get_attribute("href"), pack["pagesUrl"])
+            if pack.get("demoUrl"):
+                self.assertEqual(card.get_by_role("link", name=re.compile("^Try ")).get_attribute("href"), pack["demoUrl"])
+
+    def test_home_has_no_sideways_scroll_and_no_broken_images_in_both_themes(self):
+        for width, scheme in [(390, "light"), (390, "dark"), (1440, "light"), (1440, "dark")]:
+            page, failures, errors = self.open("", width, scheme)
+            self.assertFalse(page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), (width, scheme))
+            self.assertEqual(page.evaluate("[...document.images].filter(i=>i.complete&&i.naturalWidth===0).length"), 0)
+            self.assertEqual((failures, errors), ([], []))
+
+    def test_home_keyboard_reaches_each_industry_tile_with_a_visible_focus_ring(self):
+        page, _, _ = self.open()
+        page.locator(".industries-grid .tile-link").first.focus()
+        outline = page.evaluate("getComputedStyle(document.querySelector('.industries-grid .tile-link'), '::after').outlineStyle")
+        self.assertEqual(outline, "solid")
+        names = page.locator(".industries-grid .tile-link").all_inner_texts()
+        self.assertEqual(sorted(names), sorted([v["title"] if v["status"] == "live" else v["short"] for v in self.verticals.values()]))
+
+    def test_home_wall_data_points_at_images_that_exist(self):
+        page, _, _ = self.open()
+        shots = json.loads(page.locator("#wall-data").inner_text())
+        self.assertGreaterEqual(len(shots), 4)
+        for shot in shots:
+            self.assertTrue((self.site / shot["src"]).is_file(), shot["src"])
+
+    def test_home_wall_can_be_paused_and_resumed(self):
+        page, _, _ = self.open()
+        pause = page.locator("#wall-pause")
+        self.assertTrue(pause.is_visible())
+        pause.click()
+        self.assertEqual(pause.get_attribute("aria-pressed"), "true")
+        self.assertEqual(pause.inner_text(), "Play animation")
+        pause.click()
+        self.assertEqual(pause.get_attribute("aria-pressed"), "false")
+
+    def test_home_is_customer_facing(self):
+        page, _, _ = self.open()
+        copy = page.locator("body").inner_text().lower()
+        for phrase in ["solution engineers", "customers ask", "contribute a pack", "propose a pack", "field-built", "poc-ready", "pilot-ready"]:
+            self.assertNotIn(phrase, copy)
+        self.assertEqual(page.locator('a[href*="github.com/sfc-gh-ooral/snow-packs"]').count(), 0)
+
+    def test_links_shared_before_the_move_still_open_the_catalog_view(self):
+        pack = next(p for p in self.catalog if p.get("images") and not p.get("workInProgress"))
+        for query, check in [(f"?pack={pack['id']}", lambda page: page.locator("#pack-dialog[open]").count() == 1),
+                             ("?industry=Banking", lambda page: page.locator("#filter-industry").input_value() == "Banking"),
+                             ("?q=fraud", lambda page: page.locator("#search").input_value() == "fraud")]:
+            page, failures, errors = self.open(query)
+            self.assertIn("/snow-packs/finserv/", page.url, query)
+            self.assertIn(query.split("=")[0], page.url)
+            self.assertTrue(check(page), query)
+            self.assertEqual((failures, errors), ([], []))
+
+    def test_home_without_a_query_stays_on_the_home_page(self):
+        page, _, _ = self.open()
+        self.assertTrue(page.url.endswith("/snow-packs/"))
+        self.assertEqual(page.locator(".industries-grid").count(), 1)
+
+    # ---- industry pages
+
+    def test_live_vertical_pages_filter_the_catalog(self):
+        for vid, vertical in self.live_verticals().items():
+            page, failures, errors = self.open(f"{vid}/")
+            expected = [p for p in self.catalog if p["industry"] in vertical["industries"]]
+            self.assertEqual(page.locator(".pack-card").count(), len(expected), vid)
+            self.assertIn(vertical["title"], page.locator(".hero-subtitle").inner_text())
+            self.assertEqual(page.get_by_role("link", name="All industries").get_attribute("href"), "../#industries")
+            self.assertEqual((failures, errors), ([], []))
+
+    def test_vertical_page_cards_link_to_the_same_pack_pages(self):
+        vid = next(iter(self.live_verticals()))
+        page, _, _ = self.open(f"{vid}/")
+        pack = next(p for p in self.catalog if p["industry"] in self.verticals[vid]["industries"])
+        card = page.locator(f'[data-pack-id="{pack["id"]}"]')
+        self.assertEqual(card.locator(".card-actions .primary").get_attribute("href"), pack["pagesUrl"])
+
+    def test_coming_soon_pages_are_complete_and_lead_somewhere(self):
+        soon = {k: v for k, v in self.verticals.items() if v["status"] == "soon"}
+        self.assertTrue(soon)
+        for vid, vertical in soon.items():
+            page, failures, errors = self.open(f"{vid}/")
+            self.assertEqual(page.locator(".pack-card").count(), 0)
+            self.assertIn(vertical["title"], page.locator(".hero-subtitle").inner_text())
+            self.assertIn("COMING SOON", page.locator(".eyebrow").first.inner_text())
+            self.assertEqual(page.get_by_role("link", name="See Financial Services packs").get_attribute("href"), "../finserv/")
+            self.assertEqual(page.locator("link[rel=canonical]").get_attribute("href"), f"{BASE}/{vid}/")
+            for href in page.locator(".industries-others .tile-link").evaluate_all("els => els.map(e => e.getAttribute('href'))"):
+                self.assertTrue((self.site / vid / href / "index.html").is_file(), f"{vid}: dead link {href}")
+            self.assertEqual(page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), False)
+            self.assertEqual((failures, errors), ([], []))
+
+    def test_footer_license_link_resolves_from_every_page(self):
+        for path in ["", *[f"{vid}/" for vid in self.verticals]]:
+            page, _, _ = self.open(path)
+            href = page.locator(".footer-meta a").first.get_attribute("href")
+            self.assertEqual(page.request.get(page.url + href).status, 200, f"{path or '/'}: {href}")
+
+    # ---- packs inside the repo
+
+    def test_monorepo_packs_publish_a_landing_page_and_resolve_from_the_catalog(self):
+        packs = [p for p in self.catalog if p["pagesUrl"].startswith(f"{BASE}/packs/")]
+        self.assertGreaterEqual(len(packs), 1)
+        page, _, _ = self.open("finserv/")
+        for pack in packs:
+            folder = pack["pagesUrl"].removeprefix(f"{BASE}/").strip("/")
+            self.assertTrue((self.site / folder / "index.html").is_file(), f"{pack['id']}: no landing page published")
+            self.assertEqual(page.request.get(pack["pagesUrl"].replace(BASE + "/", self.url)).status, 200)
+            self.assertEqual(pack["repoUrl"], TREE + pack["id"])
+            self.assertTrue((ROOT / "packs" / pack["id"]).is_dir(), f"{pack['id']}: repoUrl folder missing")
+
+    def test_site_does_not_publish_pack_source_or_notes(self):
+        for pack in sorted((self.site / "packs").iterdir()):
+            marker = ROOT / "packs" / pack.name / ".pages-source"
+            from_root = marker.is_file() and marker.read_text().strip() == "root"
+            # Packs that published their whole repo root before the move also served the files their
+            # pages load at runtime (SQL shown on the page, Streamlit apps running in the browser).
+            forbidden = {".md"} if from_root else {".md", ".py", ".sql"}
+            for path in (p for p in pack.rglob("*") if p.is_file()):
+                self.assertNotIn(path.name, {"DESIGN.md", "404.html", "package.json", ".env"}, str(path))
+                self.assertNotIn("node_modules", path.parts)
+                self.assertNotIn(path.suffix, forbidden, f"{pack.name}: {path.relative_to(self.site)}")
+
+    def test_every_pack_folder_has_a_codeowners_line_with_two_employees(self):
+        lines = [l.split() for l in (ROOT / ".github" / "CODEOWNERS").read_text().splitlines()
+                 if l.strip() and not l.startswith("#")]
+        by_path = {l[0].strip("/"): l[1:] for l in lines}
+        for folder in sorted(p.name for p in (ROOT / "packs").iterdir() if p.is_dir()):
+            owners = by_path.get(f"packs/{folder}")
+            self.assertIsNotNone(owners, f"packs/{folder} has no CODEOWNERS line")
+            self.assertGreaterEqual(len(set(owners)), 2, f"packs/{folder} needs two owners")
+            self.assertTrue(all(re.fullmatch(r"@[\w-]+(/[\w-]+)?", o) for o in owners), owners)
+
+    def test_no_pack_hard_codes_its_old_repo_name(self):
+        for pack in (ROOT / "packs").iterdir():
+            if not pack.is_dir():
+                continue
+            hits = []
+            for path in pack.rglob("*"):
+                if path.is_file() and not any(part in {"node_modules", "out", ".next", "try"} for part in path.parts[len(ROOT.parts):])\
+                        and path.suffix in {".html", ".md", ".ts", ".tsx", ".mjs", ".js", ".json", ".py", ".sql", ".toml"}:
+                    if re.search(r"sfguide-" + re.escape(pack.name), path.read_text(encoding="utf-8", errors="ignore")):
+                        hits.append(str(path.relative_to(ROOT)))
+            self.assertEqual(hits, [], f"{pack.name} still references its old repo name")
+
+
+if __name__ == "__main__":
+    unittest.main()

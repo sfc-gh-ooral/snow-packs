@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+.env.local
+.env*.local
+__pycache__/
+*.pyc
+*.p8
+*.pem
+profile.json
+.api-parked/
+test-results/
+.shots/
+tsconfig.tsbuildinfo
+
+# hosted example is built in CI with the Pages base path
+/docs/try/

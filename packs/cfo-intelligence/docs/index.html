@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFO Intelligence: a Snowflake example for finance teams</title>
+<meta name="description" content="One source of truth for P&amp;L, balance sheet and budget versus actual across entities, with AI-drafted variance commentary and a finance agent. Synthetic data.">
+<style>
+@font-face{font-family:"Hanken Grotesk";src:url(fonts/hanken-grotesk.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+??}
+@font-face{font-family:"Spectral";src:url(fonts/spectral-500.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+??}
+@font-face{font-family:"Spectral";src:url(fonts/spectral-600.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+??}
+@font-face{font-family:"Azeret Mono";src:url(fonts/azeret-mono.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+??}
+:root{--page:#eef0e6;--sheet:#fff;--sheet-2:#f4f5ee;--rule:#d8dcca;--ink:#1e2414;--ink-2:#4a5340;--ink-3:#5f6853;--rail:#263016;--lime:#c9db6a;--fav:#3d6e1f;--unfav:#b9361e;--sample:#8a5a00;--sample-soft:#fbefd6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--page:#11140c;--sheet:#191d12;--sheet-2:#21261a;--rule:#30372a;--ink:#eceee3;--ink-2:#b3bba6;--ink-3:#98a18a;--rail:#0b0e07;--fav:#9bcf6e;--unfav:#ff8a6e;--sample:#f2c46b;--sample-soft:#33280f;color-scheme:dark}}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+code,pre{font-family:"Azeret Mono",ui-monospace,Menlo,monospace;font-size:.84em}
+code{background:var(--sheet-2);padding:.05em .35em;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.hero{background:var(--rail);color:#eef2dc;padding:20px 0 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:48px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
+.top nav a{color:#dfe6c8;margin-left:18px;font-size:14px;text-decoration:none}
+.top nav a:hover{text-decoration:underline}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lime)}
+h1{font-family:Spectral,Georgia,serif;font-weight:600;font-size:clamp(32px,4.2vw,48px);line-height:1.08;letter-spacing:-.015em;margin:10px 0 18px;max-width:20ch}
+.lede{font-size:18px;max-width:62ch;color:#dfe6c8;margin:0 0 26px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none;font-size:15px}
+.btn.primary{background:var(--lime);color:#1e2414}
+.btn.ghost{border:1px solid #56643a;color:#eef2dc}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:36px}
+.facts div{border-top:2px solid #56643a;padding-top:10px;font-size:14px;color:#dfe6c8;min-width:0}
+.facts b{display:block;color:#fff;font-size:15px}
+.hero code{background:#34411f;color:#eef2dc}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center}
+.hero-grid>*{min-width:0}
+.hero-shot img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid #56643a;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.notice{background:var(--sample-soft);color:var(--sample);font-weight:600;font-size:14px;padding:10px 0}
+section{padding:56px 0 8px}
+h2{font-family:Spectral,Georgia,serif;font-weight:600;font-size:30px;line-height:1.2;margin:0 0 10px}
+.sub{color:var(--ink-2);max-width:70ch;margin:0 0 26px}
+.stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.story{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;min-width:0}
+.story .n{font-family:"Azeret Mono",monospace;font-size:13px;color:var(--unfav);font-weight:700}
+.story h3{margin:4px 0 6px;font-size:17px}
+.story p{margin:0;color:var(--ink-2);font-size:15px}
+figure{margin:0 0 34px;min-width:0}
+figure img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--rule);box-shadow:0 1px 2px rgba(30,36,20,.05),0 10px 26px rgba(30,36,20,.08)}
+figcaption{font-size:15px;color:var(--ink-2);margin-top:10px;max-width:80ch}
+figcaption b{color:var(--ink)}
+.cap{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--sheet-2);border:1px solid var(--rule);color:var(--ink);margin-right:6px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.shots figure:first-child{grid-column:1/-1}
+.tbl-wrap{overflow-x:auto;position:relative;border:1px solid var(--rule);border-radius:12px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);background:var(--sheet-2)}
+tr:last-child td{border-bottom:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.two>*{min-width:0}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;min-width:0}
+.card h3{margin:0 0 8px;font-size:17px}
+pre{background:var(--sheet-2);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:8px 0}
+ul{padding-left:1.2em}
+li{margin:.25em 0}
+footer{margin-top:56px;padding:28px 0 40px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink-2)}
+@media (max-width:820px){.hero-grid{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.stories,.shots,.two{grid-template-columns:minmax(0,1fr)}.top nav a{margin:0 14px 0 0}.top nav{width:100%}}
+@media (max-width:480px){.wrap{padding:0 16px}.lede{font-size:16px}h2{font-size:25px}.facts{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="./"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#C9DB6A"/><path d="M8 10h16M8 16h11M8 22h14" stroke="#263016" stroke-width="2.4" stroke-linecap="round"/><path d="M22 13v6" stroke="#B9361E" stroke-width="2.4" stroke-linecap="round"/></svg>CFO Intelligence</a>
+      <nav aria-label="Page"><a href="#stories">What it shows</a><a href="#screens">Screens</a><a href="#run">Run it</a><a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/cfo-intelligence">Repository</a></nav>
+    </div>
+    <div class="hero-grid"><div>
+    <div class="eyebrow">Banking · Finance · Snowflake example</div>
+    <h1>Know whether you made plan, and why, before the pack goes out.</h1>
+    <p class="lede">A five-entity banking group closes October. Finance needs one consolidated P&amp;L in dollars, the budget variance by cost center, and a draft commentary the CFO can trust. This example builds that on Snowflake: entity ledgers translated and eliminated in Dynamic Tables, governed by entity, with AI-drafted commentary and a finance agent that shows its working.</p>
+    <div class="cta">
+      <a class="btn primary" href="try/">Try it, no account needed</a>
+      <a class="btn ghost" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/cfo-intelligence">View the repository</a>
+    </div>
+    </div>
+    <a class="hero-shot" href="try/"><img src="catalog/1-consolidated.jpg" width="960" height="600" alt="The consolidated results screen of the example app: KPIs against budget, an intercompany alert and the P&amp;L by entity"></a>
+    </div>
+    <div class="facts">
+      <div><b>No account</b>Hosted example runs on synthetic data in your browser</div>
+      <div><b>About 80 seconds</b>to run <code>sql/setup.sql</code> on an XSMALL warehouse</div>
+      <div><b>Low cost</b>about 0.03 warehouse credits for setup; about 0.11 credits per agent question</div>
+      <div><b>Prerequisites</b>Enterprise Edition, Cortex AI, Node.js 20.19+</div>
+    </div>
+  </div>
+</header>
+<div class="notice"><div class="wrap">Synthetic data and illustrative logic only. Not a close or consolidation system of record, and not accounting, audit or regulatory advice.</div></div>
+
+<main class="wrap">
+  <section id="stories">
+    <h2>What the October pack would have missed</h2>
+    <p class="sub">The synthetic group, Marrowind Financial Group, has four stories planted in its data. Each one is the kind of thing a consolidated total hides.</p>
+    <div class="stories">
+      <div class="story"><div class="n">01</div><h3>One vendor drives the expense miss</h3><p>Non-interest expense misses Q3 plan by $18.2M. An outsourced card-processing cost center with no staff is $8.9M of it, after a vendor price reset in July.</p></div>
+      <div class="story"><div class="n">02</div><h3>An intercompany gap inflates revenue</h3><p>Shared Services bills the UK bank $4.2M in September; the UK bank books $2.4M. Eliminations post only the matched amount, so $1.8M stays in consolidated revenue.</p></div>
+      <div class="story"><div class="n">03</div><h3>NII beats plan on rate, not volume</h3><p>US net interest income is $31.4M ahead in Q3, but loan balances are below plan. Deposit costs running under the plan's assumption add $58.0M; volume takes away $26.6M.</p></div>
+      <div class="story"><div class="n">04</div><h3>A strong euro hides a local miss</h3><p>The European bank looks $0.2M short of plan in dollars, but $8.4M short at budget exchange rates. Translation adds $8.3M.</p></div>
+    </div>
+    <p class="sub" style="margin-top:14px;font-size:14px">Figures on this synthetic data set, Q3 2026.</p>
+  </section>
+
+  <section id="screens">
+    <h2>The app</h2>
+    <p class="sub">Five screens, a period switch (October, Q3, year to date) and a <b>Viewing as</b> switch. Every screen runs on Snowflake in Live mode, or on a capture of a live run in Sample mode.</p>
+    <div class="shots">
+      <figure><img src="images/1-consolidated.png" width="1440" height="900" alt="Consolidated results for Q3 2026: total revenue $1,142.4M, net interest income $803.4M, non-interest expense $726.2M (−$18.2M vs budget), pre-tax income $337.4M, efficiency ratio 63.6%; a red alert that one intercompany billing is not reconciled and $1.8M of revenue is not eliminated; the P&amp;L by entity with eliminations, group, budget and variance bars">
+        <figcaption><span class="cap">Dynamic Tables</span><b>Consolidated results.</b> Entity ledgers translated to USD, intercompany eliminated and compared with budget, refreshed by Dynamic Tables. The alert comes from the intercompany matching table.</figcaption></figure>
+      <figure><img src="images/2-expense-variance.png" width="1440" height="900" loading="lazy" alt="Budget versus actual filtered to non-interest expense: a variance bridge by P&amp;L line, the NII rate versus volume panel, and the ranked list led by Technology and vendor services at Card Processing Vendor Services, $21.7M actual against $12.8M budget, −$8.9M">
+        <figcaption><span class="cap">Dynamic Tables</span><b>Budget versus actual.</b> Every line by entity and cost center, ranked by impact; filtered to expense, the vendor cost center tops the list.</figcaption></figure>
+      <figure><img src="images/3-vendor-cost-center.png" width="1440" height="900" loading="lazy" alt="Marrowind Bank, N.A. drill-down: cost centers ranked by variance, Card Processing Vendor Services first at −$21.7M against −$12.8M budget, variance −$8.9M, with 0 of 0 FTE">
+        <figcaption><span class="cap">Row access policy</span><b>Entity drill-down.</b> Cost centers with headcount: the outsourced vendor line has no staff, so the overrun is the vendor's bill.</figcaption></figure>
+      <figure><img src="images/4-fx-masking.png" width="1440" height="900" loading="lazy" alt="Marrowind Europe S.A. drill-down: revenue $112.2M, −$0.2M vs budget; revenue at budget FX $103.9M, −$8.4M constant-currency vs budget, FX translation effect +$8.3M; a callout reading FX is masking a miss">
+        <figcaption><span class="cap">Dynamic Tables</span><b>Constant currency.</b> Actuals at budget FX rates show the euro entity's underlying miss that translation hides.</figcaption></figure>
+      <figure><img src="images/5-intercompany.png" width="1440" height="900" loading="lazy" alt="Intercompany matches for Q3: twelve Shared Services billings, all matched except ICB-202609-UK, billed $4.22M, booked $2.42M, eliminated $2.42M, difference $1.80M, marked Unreconciled with a note about a one-off migration support invoice">
+        <figcaption><span class="cap">Dynamic Tables</span><b>Intercompany matches.</b> Both sides of each billing; eliminations post the matched amount and the $1.8M difference is flagged.</figcaption></figure>
+      <figure><img src="images/6-commentary.png" width="1440" height="900" loading="lazy" alt="Variance commentary for Q3 2026: an editable AI draft labeled Sample AI response with Revenue and Expenses sections, an Export button, and a figure check listing 42 dollar figures that all match the fact pack">
+        <figcaption><span class="cap">AI_COMPLETE</span><b>Variance commentary.</b> AI_COMPLETE drafts the narrative from a fact pack; code checks every dollar figure against it before anyone edits and exports.</figcaption></figure>
+      <figure><img src="images/7-ask-finance.png" width="1440" height="900" loading="lazy" alt="Ask finance answer to 'Why did non-interest expense miss plan in Q3?': $18.1M over plan, about half from the outsourced US card-processing cost center and most of the rest from currency translation in Europe, with supporting rows by entity and cost center">
+        <figcaption><span class="cap">Cortex Agent</span><b>Ask finance.</b> A Cortex Agent answers through Cortex Analyst over the <code>FINANCE_SV</code> semantic view and shows the rows and SQL behind the answer.</figcaption></figure>
+      <figure><img src="images/8-outlook.png" width="1440" height="900" loading="lazy" alt="Full-year outlook: closed January to October actuals plus a November and December forecast against FY budget and the Q2 reforecast by P&amp;L line, and a Run forecast button for the Snowpark procedure">
+        <figcaption><span class="cap">Snowpark</span><b>Full-year outlook.</b> A Snowpark Python procedure forecasts November and December from balance trends, latest rates and run rates; rerun it from the app.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>What Snowflake does in each step</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Step</th><th>Snowflake capability</th></tr></thead>
+      <tbody>
+        <tr><td>Translate each entity's ledger to USD, match intercompany billings, post eliminations, build budget versus actual</td><td><a href="https://docs.snowflake.com/en/user-guide/dynamic-tables-about">Dynamic Tables</a></td></tr>
+        <tr><td>Limit an entity controller to their own entity on every screen, the commentary and the agent</td><td><a href="https://docs.snowflake.com/en/user-guide/security-row-intro">Row access policy</a></td></tr>
+        <tr><td>Forecast November and December from drivers</td><td><a href="https://docs.snowflake.com/en/developer-guide/stored-procedure/python/procedure-python-overview">Snowpark Python stored procedure</a></td></tr>
+        <tr><td>Draft the monthly variance narrative</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete">AI_COMPLETE</a></td></tr>
+        <tr><td>Answer finance questions with the SQL and rows behind each answer</td><td><a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview">Semantic view</a>, <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Cortex Agents</a>, <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst">Cortex Analyst</a></td></tr>
+        <tr><td>Load the synthetic data at setup</td><td><a href="https://docs.snowflake.com/en/developer-guide/git/git-overview">Git repository</a></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="run">
+    <h2>Run it</h2>
+    <div class="two">
+      <div class="card"><h3>Sample mode, on your laptop</h3>
+        <pre>git clone https://github.com/sfc-gh-ooral/snow-packs
+cd snow-packs/packs/cfo-intelligence
+npm ci &amp;&amp; npm run dev</pre>
+        <p style="margin:0;color:var(--ink-2)">No Snowflake account needed. AI answers replay a captured live run and are labeled <b>Sample AI response</b>. Or just <a href="try/">open the hosted example</a>.</p></div>
+      <div class="card"><h3>Live mode, in your account</h3>
+        <ul style="margin:0;color:var(--ink-2)">
+          <li>Run <code>sql/setup.sql</code> in a Snowsight worksheet (about 80 seconds).</li>
+          <li>Register a key pair and fill in <code>.env.local</code>.</li>
+          <li>Restart the app and switch to <b>Live</b>.</li>
+          <li>Run <code>sql/cleanup.sql</code> when you are done.</li>
+        </ul>
+        <p style="margin:10px 0 0;color:var(--ink-2)">Steps, objects, cost and limitations are in the <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/cfo-intelligence#readme">README</a>; architecture, KPI formulas and how to map your own ledger are in the <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/cfo-intelligence/BUILD-GUIDE.md">build guide</a>.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  CFO Intelligence is an illustrative example provided as-is under the Apache 2.0 license. It is not an official Snowflake product and is not supported by Snowflake Support. All data is synthetic; Marrowind Financial Group and its vendors are fictional. Owner: Oz Oral · Last reviewed: December 2026.
+</div></footer>
+</body>
+</html>

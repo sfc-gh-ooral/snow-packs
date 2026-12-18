@@ -1,2 +1,61 @@
-# Snowflake owners. Snowflake requires more than one employee listed.
-* @sfc-gh-ooral @sfc-gh-ccordeiro
+# One owner line per pack folder lists that pack's owner(s) plus a backup Snowflake employee.
+# GitHub only enforces owners who have write access to this repository. In a repository
+# owned by an organization, use a team (for example @org/finserv-packs) instead of people.
+# The last matching pattern wins, so keep pack folders below the default line.
+
+# Default and repository-level files: the maintainers.
+*                                  @sfc-gh-ooral @sfc-gh-ccordeiro
+/.github/                          @sfc-gh-ooral @sfc-gh-ccordeiro
+/scripts/                          @sfc-gh-ooral @sfc-gh-ccordeiro
+/verticals.json                    @sfc-gh-ooral @sfc-gh-ccordeiro
+
+# Packs.
+/packs/account-takeover-detection/            @sfc-gh-siprasad @sfc-gh-ooral
+/packs/aml-transaction-monitoring/            @sfc-gh-jacho @sfc-gh-ooral
+/packs/attack-path-analysis/              @sfc-gh-siprasad @sfc-gh-ooral
+/packs/auto-finance-portfolio-analytics/  @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/card-fraud-console/                    @sfc-gh-jacho @sfc-gh-ooral
+/packs/cfo-intelligence/                      @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/claims-intake-assistant/               @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/client-account-views/                  @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/client-data-entitlements/              @sfc-gh-jacho @sfc-gh-ooral
+/packs/collections-copilot/                   @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/complaints-intelligence/               @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/contact-driver-analytics/              @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/continuous-control-testing/            @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/credit-risk-model-studio/              @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/cross-border-fx/                       @sfc-gh-jsoliz @sfc-gh-ooral
+/packs/customer-360-next-best-action/         @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/cyber-remediation-prioritization/      @sfc-gh-siprasad @sfc-gh-ooral
+/packs/cyber-risk-copilot/                    @sfc-gh-siprasad @sfc-gh-ooral
+/packs/data-product-publisher/                @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/dispute-intelligence/                  @sfc-gh-jsoliz @sfc-gh-ooral
+/packs/exam-ready-data-governance/            @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/governed-context-layer/                @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/identity-governance-hygiene/           @sfc-gh-gcohen @sfc-gh-ooral
+/packs/institutional-client-reporting/        @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/insurance-sales-agent/                 @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/kyc-onboarding-workbench/              @sfc-gh-jacho @sfc-gh-ooral
+/packs/loan-file-review/                      @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/loss-triangle-suite/                   @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/macro-stress-testing/                  @sfc-gh-jsoliz @sfc-gh-ooral
+/packs/market-data-discovery/                 @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/market-share-benchmarking/             @sfc-gh-jsoliz @sfc-gh-ooral
+/packs/merchant-attrition/                    @sfc-gh-jsoliz @sfc-gh-ooral
+/packs/merchant-risk/                         @sfc-gh-jsoliz @sfc-gh-ooral
+/packs/partner-data-clean-room/               @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/payment-fraud-workbench/               @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/private-markets-deal-room/             @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/real-time-payments-lakehouse/          @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/reconciliation-exceptions-agent/       @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/regulatory-audit-time-travel/          @sfc-gh-jacho @sfc-gh-ooral
+/packs/regulatory-change-tracker/             @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/regulatory-qa-mcp/                     @sfc-gh-jacho @sfc-gh-ooral
+/packs/site-selection/                        @sfc-gh-jsoliz @sfc-gh-ooral
+/packs/soc-analyst-copilot/                   @sfc-gh-siprasad @sfc-gh-ooral
+/packs/trade-reporting-validation/            @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/trade-surveillance/                    @sfc-gh-jacho @sfc-gh-ooral
+/packs/underwriting-submission-intelligence/  @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/verified-bank-research/                @sfc-gh-jsoliz @sfc-gh-ooral
+/packs/wealth-advisor-assistant/              @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/workforce-intelligence/                @sfc-gh-ooral @sfc-gh-ccordeiro

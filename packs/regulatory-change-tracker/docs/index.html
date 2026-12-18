@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regulatory Change Tracker: a Snowflake example</title>
+<meta name="description" content="Read new rules and guidance, map obligations to policies and controls, and track gaps to closure. Synthetic data and fictional regulators.">
+<style>
+@font-face { font-family: Manrope; src: url(fonts/manrope-var.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url(fonts/source-serif-4-var.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(fonts/ibm-plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(fonts/ibm-plex-mono-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+:root { --paper:#F7F5F0; --sheet:#FFFFFF; --sheet-2:#EFECE4; --rule:#DCD6CA; --ink:#17191E; --ink-2:#474B54; --muted:#656973; --red:#B42318; --red-soft:#FBEAE7; --green:#1F6F4A; --green-soft:#E3F1EA; --marker:#F7DC6F; --quill:#2C4A8C; color-scheme: light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 Manrope, ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--quill); }
+img, svg { max-width: 100%; height: auto; }
+.wrap { max-width: 1120px; width: 100%; margin: 0 auto; padding: 0 clamp(16px, 4vw, 28px); }
+.wrap > *, .two > *, .grid3 > * { min-width: 0; }
+header.top { background: var(--ink); color: #fff; }
+header.top .wrap { display: flex; align-items: center; gap: 12px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+.brand { font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+.brand small { display: block; color: rgba(255,255,255,.62); font-weight: 600; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+nav.links { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
+nav.links a { text-decoration: none; color: rgba(255,255,255,.75); }
+nav.links a:hover { color: #fff; }
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(24px, 4vw, 48px); align-items: center; padding-top: clamp(36px, 7vw, 76px); padding-bottom: 36px; }
+.eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+h1 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(32px, 5vw, 50px); line-height: 1.1; margin: 10px 0 16px; letter-spacing: -.015em; }
+h1 em { font-style: normal; background: linear-gradient(transparent 60%, var(--marker) 60%); }
+.lede { font-size: clamp(16.5px, 2vw, 18px); color: var(--ink-2); margin: 0 0 24px; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.btn { display: inline-block; padding: 11px 18px; border-radius: 9px; border: 1px solid var(--rule); background: var(--sheet); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 15px; }
+.btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.primary:hover { background: #961d13; }
+.doc { background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; padding: 22px 24px; box-shadow: 0 24px 48px -28px rgba(23,25,30,.35); font-family: "Source Serif 4", Georgia, serif; font-size: 16px; line-height: 1.65; position: relative; }
+.doc .meta { font: 600 12px "IBM Plex Mono", ui-monospace, monospace; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.doc h3 { font-size: 19px; margin: 6px 0 12px; }
+.doc p { margin: 0 0 10px; }
+.doc .ref { font: 600 13px "IBM Plex Mono", monospace; margin-right: 6px; }
+.old { position: relative; color: var(--ink-2); }
+.old::after { content: ""; position: absolute; left: 0; top: 55%; height: 2px; width: 0; background: var(--red); animation: strike .6s .6s ease-out forwards; }
+.new { color: var(--red); font-weight: 700; opacity: 0; animation: appear .4s 1.3s ease-out forwards; }
+.verdict { margin-top: 14px; border-top: 1px dashed var(--rule); padding-top: 12px; font: 13.5px/1.5 Manrope, sans-serif; }
+.pill { display: inline-block; font: 700 11.5px Manrope, sans-serif; padding: 2px 9px; border-radius: 999px; margin-right: 6px; }
+.pill.red { background: var(--red-soft); color: var(--red); } .pill.green { background: var(--green-soft); color: var(--green); }
+@keyframes strike { to { width: 100%; } } @keyframes appear { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .old::after { width: 100%; animation: none; } .new { opacity: 1; animation: none; } }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; padding-bottom: 8px; }
+.fact { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.fact b { display: block; font-size: 11px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.note { background: #FBF0D9; border: 1px solid #E8CF95; border-radius: 10px; padding: 12px 16px; font-size: 14px; margin: 18px 0 0; }
+section { padding: 48px 0; border-top: 1px solid var(--rule); }
+h2 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; font-size: clamp(25px, 3.4vw, 32px); margin: 0 0 10px; }
+h3 { font-size: 17px; margin: 0 0 6px; }
+.sub { color: var(--ink-2); max-width: 780px; margin: 0 0 24px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--sheet); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: 10px; padding: 18px; }
+.card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+figure { margin: 0 0 38px; }
+figure img { display: block; width: 100%; border: 1px solid var(--rule); border-radius: 12px; background: var(--sheet); box-shadow: 0 18px 40px -30px rgba(23,25,30,.4); }
+figcaption { margin-top: 10px; font-size: 15px; color: var(--ink-2); }
+figcaption .cap { display: inline-block; font: 600 12px "IBM Plex Mono", monospace; color: var(--ink); background: var(--sheet-2); border: 1px solid var(--rule); border-radius: 6px; padding: 1px 8px; margin-right: 6px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; align-items: start; }
+.table-wrap { overflow-x: auto; position: relative; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--sheet); border: 1px solid var(--rule); }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { background: var(--sheet-2); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+code, pre { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 13px; }
+code { background: var(--sheet-2); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--ink); color: #F7F5F0; border-radius: 10px; padding: 14px 16px; overflow-x: auto; margin: 0 0 14px; }
+pre code { background: none; padding: 0; color: inherit; }
+ul { padding-left: 20px; } li { margin: 4px 0; }
+footer { border-top: 1px solid var(--rule); padding: 28px 0 44px; color: var(--muted); font-size: 14px; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { nav.links { margin-left: 0; width: 100%; gap: 14px; } .doc { padding: 18px; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="3" fill="#FFFFFF" stroke="#17191E" stroke-width="2"/><path d="M21 3v6h6" fill="none" stroke="#17191E" stroke-width="2"/><path d="M10 13h11" stroke="#B42318" stroke-width="2.4" stroke-linecap="round"/><path d="M10 18h6" stroke="#17191E" stroke-width="2" stroke-linecap="round" opacity=".35"/><path d="M10 23l3 3 6-6" fill="none" stroke="#1F6F4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="brand">Regulatory Change Tracker<small>Obliqa Change Desk · a Snowflake example</small></div>
+    <nav class="links" aria-label="Page sections">
+      <a href="#walkthrough">Walkthrough</a><a href="#how-it-works">How it works</a><a href="#get-started">Get started</a><a href="#limits">Limits</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero" id="problem">
+  <div>
+    <div class="eyebrow">Financial Services · Compliance</div>
+    <h1>Turn every new rule into <em>owned, dated work</em> before it takes effect</h1>
+    <p class="lede">Regulators publish rules, guidance and consultations every week. Someone has to read each one, decide whether it applies, find the obligations, check them against the firm's policies and controls, and chase the gaps before the effective date. This example does the reading with Snowflake Cortex AI for a fictional bank, and leaves every decision to an analyst, with a reason on record.</p>
+    <div class="cta">
+      <a class="btn primary" href="try/">Try the example in your browser</a>
+      <a class="btn" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/regulatory-change-tracker">View the repository</a>
+      <a class="btn" href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/regulatory-change-tracker/BUILD-GUIDE.md">Read the build guide</a>
+    </div>
+  </div>
+  <div class="doc" role="img" aria-label="Illustration: a synthetic rule changes the complaint final-response limit from 30 calendar days to 15 business days, and the bank's procedure is flagged as not meeting it">
+    <div class="meta"><span>RCN-2026-004 · Final rule</span><span>Effective 2027-01-15</span></div>
+    <h3>Complaint handling timelines</h3>
+    <p><span class="ref">3.2</span>A firm must send the customer a final response within <span class="old">30 calendar days</span> <span class="new">15 business days</span> of receiving a complaint.</p>
+    <div class="verdict"><span class="pill red">Does not meet</span><span class="pill red">Requirement not met</span><br>POL-CMP-01 still allows 30 calendar days. Gap opened for Customer Care, due 2026-12-16.</div>
+  </div>
+</div>
+<div class="wrap">
+  <div class="facts">
+    <div class="fact"><b>No-account mode</b>Runs in the browser on synthetic data; nothing to install</div>
+    <div class="fact"><b>Live mode</b>Any edition; Cortex AI functions, Cortex Search and Cortex Agents</div>
+    <div class="fact"><b>Setup</b>One Snowsight worksheet; 109 seconds in our latest run</div>
+    <div class="fact"><b>Measured cost</b>0.41 warehouse credits for three setup runs and testing; each run makes 48 document AI calls and about 70 AI_COMPLETE calls</div>
+  </div>
+  <p class="note"><strong>Synthetic data, illustrative logic.</strong> Obliqa, the bank, the regulators, the rules, the policies and every person are fictional and were written for this example. This is not legal, regulatory or compliance advice, and it isn't a production system. AI assessments and mappings are suggestions for a compliance analyst to review.</p>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Who it is for</h2>
+    <div class="grid3">
+      <div class="card"><h3>Regulatory change analysts</h3><p>An inbox of new publications with an AI applicability assessment and plain-language summary, and a one-click decision with a reason for the audit trail.</p></div>
+      <div class="card"><h3>Policy and control owners</h3><p>Each obligation next to the policy sentence and control that best match it, with similarity scores and a coverage verdict that quotes the decisive wording.</p></div>
+      <div class="card"><h3>Compliance leaders</h3><p>A gap tracker with owners, due dates set from the effective date, status and evidence links, and a rulebook you can question in plain language.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="walkthrough">
+  <div class="wrap">
+    <h2>Walkthrough</h2>
+    <p class="sub">Screenshots of the app in no-account mode. Its data and AI text were captured from the live app on the same synthetic notices. The findings below are planted stories on this synthetic data set.</p>
+    <figure>
+      <img src="images/01-change-inbox.png" alt="Change inbox with five KPI tiles, an effective-date runway chart with gap months in red, a by-regulator bar list, and a three-pane docket showing notice RCN-2026-004 with its AI applicability assessment and obligations" loading="lazy" width="1440" height="900">
+      <figcaption><span class="cap">Stage, stream and task · AI_COMPLETE</span>The change inbox. Each PDF that lands on the stage is picked up by a stream and task, parsed with AI_PARSE_DOCUMENT and assessed for applicability with AI_COMPLETE structured output.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/02-notice-deadline.png" alt="Full notice RCN-2026-004 with each numbered requirement highlighted, requirement 3.2 marked Requirement not met, beside the AI assessment, decision panel and mapped obligations" loading="lazy" width="1440" height="900">
+      <figcaption><span class="cap">AI_EXTRACT · AI_EMBED · AI_COMPLETE</span>A new rule shortens the complaint final-response deadline to 15 business days. AI_EXTRACT pulls the three numbered obligations; the coverage check finds the complaint procedure still allows 30 calendar days.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/03-obligation-map-gaps.png" alt="Obligation map filtered to gaps, with KPI tiles, a similarity score histogram, a coverage verdict donut, and a details drawer showing candidate policies, the closest control and the AI verdict" loading="lazy" width="1440" height="900">
+      <figcaption><span class="cap">AI_EMBED · VECTOR_COSINE_SIMILARITY · AI_COMPLETE</span>The obligation map, filtered to gaps, with one obligation open in the details drawer. One complaint-records obligation sits on two policies that conflict (7-year retention against 5-year deletion), and two third-party AI model obligations have no matching control.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/04-gap-tracker.png" alt="Gap tracker with KPI tiles, a gaps-by-owner-team chart, and a board with Open, In progress, Ready for review and Closed columns of gap cards showing owner and due date" loading="lazy" width="1440" height="900">
+      <figcaption><span class="cap">Snowflake tables and app write-back</span>The gap tracker. Gaps get the owner of the closest policy and a due date 30 days before the rule takes effect; owners update status and attach evidence, and every change is written back to Snowflake.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/05-ask-rulebook.png" alt="Ask the rulebook answering how long complaint records must be kept, labeled Sample AI response, with citation chips in the text and index cards for the notice, two policies and a control" loading="lazy" width="1440" height="900">
+      <figcaption><span class="cap">Cortex Agents · Cortex Search</span>Ask the rulebook. A Cortex Agent searches the notices, policies and controls with Cortex Search and answers with a citation after every claim.</figcaption>
+    </figure>
+    <figure>
+      <img src="images/06-not-applicable.png" alt="Annuity suitability notice RCN-2026-016 in the inbox reading pane, with a fresh AI assessment saying it does not apply because the bank sells no insurance or annuities" loading="lazy" width="1440" height="900">
+      <figcaption><span class="cap">AI_COMPLETE structured output</span>Re-assessing a notice for insurers selling annuities. AI_COMPLETE dismisses it with a reason, because the fictional bank sells no insurance; an analyst confirms or overrides the dismissal.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="how-it-works">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Each capability below ran in live mode on a Snowflake account in AWS US East 1 in November 2026.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Step</th><th>Snowflake capability</th><th>What it does here</th></tr></thead>
+        <tbody>
+          <tr><td>Intake</td><td>Stage with directory table, stream, task</td><td>New notice PDFs on the stage are queued by a stream; a task runs the pipeline procedure when the stream has data.</td></tr>
+          <tr><td>Read</td><td>AI_PARSE_DOCUMENT (OCR mode)</td><td>Full text of each notice, for search and the AI assessment. Runs in the pipeline, and again on demand from Extract again.</td></tr>
+          <tr><td>Extract</td><td>AI_EXTRACT</td><td>Notice number, regulator, type, dates and the numbered requirements as a table, one obligation per row.</td></tr>
+          <tr><td>Assess</td><td>AI_COMPLETE with structured output</td><td>Applies or not, why, products affected and a two-sentence summary, against a firm profile.</td></tr>
+          <tr><td>Map</td><td>AI_EMBED and VECTOR_COSINE_SIMILARITY</td><td>Matches each obligation to the closest policy sentences and controls. Runs in the pipeline, and again on demand from Re-map this obligation.</td></tr>
+          <tr><td>Check</td><td>AI_COMPLETE with structured output</td><td>Coverage verdict for the two closest policies and controls, and a conflict check when two policies both match closely.</td></tr>
+          <tr><td>Track</td><td>Tables, app write-back</td><td>Gaps with owner, due date, status and evidence; analyst decisions and gap updates are inserted from the app.</td></tr>
+          <tr><td>Ask</td><td>Cortex Search, Cortex Agents</td><td>A search service over notice chunks, policies and controls, used by an agent that cites its sources.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="get-started">
+  <div class="wrap">
+    <h2>Get started</h2>
+    <div class="two">
+      <div>
+        <h3>No-account mode</h3>
+        <p class="sub" style="margin-bottom:12px">Open the <a href="try/">hosted example</a>, or run it locally with Node.js 20.19 or later:</p>
+        <pre><code>git clone https://github.com/sfc-gh-ooral/snow-packs
+cd snow-packs/packs/regulatory-change-tracker
+npm install &amp;&amp; npm run dev</code></pre>
+        <p class="sub">AI answers in this mode are captured from the live app and labeled <strong>Sample AI response</strong>.</p>
+      </div>
+      <div>
+        <h3>Live mode</h3>
+        <ol class="sub">
+          <li>Run <code>sql/setup.sql</code> in a Snowsight worksheet as ACCOUNTADMIN.</li>
+          <li>Register a key pair on your user and copy <code>.env.example</code> to <code>.env.local</code>.</li>
+          <li>Run <code>npm run dev</code> and switch the header to Live.</li>
+          <li>Run <code>sql/cleanup.sql</code> when you are done.</li>
+        </ol>
+        <p class="sub">Cortex AI functions, Cortex Search and Cortex Agents must be available in your region or through cross-region inference. The README lists every object created, the cost, and the full steps.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>Known limits</h2>
+    <ul class="sub">
+      <li>Mapping and coverage verdicts are AI suggestions. On this synthetic set they found the four planted gaps and no others in our runs, but wording can change between runs, so an analyst must review every verdict.</li>
+      <li>Overriding an AI dismissal records the decision but does not re-run coverage checks for that notice's obligations.</li>
+      <li>Each obligation is checked against its two closest policies and two closest controls only.</li>
+      <li>The policy library is a table of short synthetic policies; real libraries need chunking and a review of low-similarity matches.</li>
+      <li>Evidence links are example URLs; the app stores the link and does not fetch it.</li>
+    </ul>
+    <p class="note">This is an illustrative example provided as is. It is not an official Snowflake product, it isn't supported by Snowflake Support, and it contains no customer data. Apache 2.0 license.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Owner: Oz Oral · Last reviewed: November 2026 · Fonts: Manrope, Source Serif 4, IBM Plex Mono (<a href="fonts/OFL.txt">SIL OFL</a>) · <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/regulatory-change-tracker">Repository</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql">Cortex AI functions</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Cortex Agents</a></div>
+</footer>
+
+</body>
+</html>

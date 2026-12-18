@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loss Triangle Analysis: spot reserve development anomalies before quarter-close | Snowflake example</title>
+<meta name="description" content="A Snowflake example for P&amp;C reserving teams: chain-ladder loss triangles in Snowflake views, a Cortex Agent with Cortex Analyst for questions, and AI_COMPLETE segment insights, on synthetic data.">
+<style>
+:root {
+  color-scheme: light dark;
+  --accent: #7B0EA0; --accent-light: #C44FE8; --cyan: #29B5E8; --warn: #B45309;
+  --bg: light-dark(#fafafa, #09090f); --card: light-dark(#ffffff, #161626); --surface: light-dark(#f3f2f6, #0f0f1c);
+  --border: light-dark(#e2e0ea, #2a2a44); --text: light-dark(#1a1530, #f0f0ff); --text-2: light-dark(#4d4763, #a0a0c4);
+  --muted: light-dark(#6e6886, #7a7aa0); --note-bg: light-dark(#fff7e6, #2a2110); --note-border: light-dark(#f2c46d, #6b5222);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+a { color: light-dark(var(--accent), var(--accent-light)); }
+a.skip { position: absolute; left: 8px; top: -100px; background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 6px; }
+a.skip:focus { top: 8px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88em; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 28px); }
+header.top { border-bottom: 1px solid var(--border); background: var(--card); }
+header.top .wrap { display: flex; align-items: center; gap: 12px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: var(--text); text-decoration: none; }
+.brand svg { width: 22px; height: 22px; }
+header.top nav { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+header.top nav a { color: var(--text-2); text-decoration: none; font-size: 13px; padding: 6px 10px; border-radius: 6px; }
+header.top nav a:hover { color: var(--text); background: var(--surface); }
+@media (max-width: 640px) { header.top nav a.opt { display: none; } }
+.hero { background: linear-gradient(135deg, #12051e, #2a0845 55%, #1a0a30); color: #fff; padding: clamp(48px, 9vw, 88px) 0 clamp(40px, 7vw, 64px); }
+.eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; }
+.hero h1 { font-size: clamp(28px, 5vw, 48px); line-height: 1.15; letter-spacing: -.02em; max-width: 820px; margin-bottom: 18px; }
+.hero p.lead { font-size: clamp(15px, 2vw, 18px); color: rgba(255,255,255,.8); max-width: 760px; margin-bottom: 28px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+.btn { display: inline-block; padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 14px; text-decoration: none; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.ghost { color: #fff; border: 1px solid rgba(255,255,255,.3); }
+.btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.facts div { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: 12px 14px; font-size: 13px; color: rgba(255,255,255,.82); }
+.facts strong { display: block; color: #fff; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; margin-bottom: 2px; }
+.note { background: var(--note-bg); border: 1px solid var(--note-border); border-radius: 12px; padding: 14px 16px; font-size: 14px; color: var(--text); margin: 28px 0 0; }
+.note strong { color: light-dark(var(--warn), #f5b547); }
+section { padding: clamp(40px, 7vw, 72px) 0 0; }
+section h2 { font-size: clamp(22px, 3.2vw, 32px); letter-spacing: -.01em; margin-bottom: 10px; }
+section > .wrap > p.desc { color: var(--text-2); max-width: 760px; margin-bottom: 26px; }
+figure { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 28px; }
+figure img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--border); }
+figcaption { padding: 14px 18px; font-size: 14px; color: var(--text-2); }
+figcaption strong { color: var(--text); }
+.cap { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: light-dark(#efe3f6, #2a1838); color: light-dark(var(--accent), var(--accent-light)); margin-right: 6px; vertical-align: 1px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { background: var(--surface); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.table-scroll { overflow-x: auto; }
+ol.steps { padding-left: 22px; color: var(--text-2); max-width: 820px; }
+ol.steps li { margin-bottom: 10px; }
+ol.steps li strong { color: var(--text); }
+pre { background: light-dark(#1e1b2e, #0d0b18); color: #e9e6ff; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 13px; margin: 8px 0 4px; }
+pre code { background: none; border: 0; padding: 0; color: inherit; }
+ul.limits { padding-left: 20px; color: var(--text-2); max-width: 820px; }
+ul.limits li { margin-bottom: 8px; }
+footer { margin-top: clamp(48px, 8vw, 80px); border-top: 1px solid var(--border); background: var(--card); padding: 28px 0 40px; font-size: 13px; color: var(--text-2); }
+footer p { margin-bottom: 8px; max-width: 860px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 20h18L3 4z"/><path d="M3 12h9"/></svg>
+      Loss Triangle Analysis
+    </a>
+    <nav aria-label="Page">
+      <a class="opt" href="#walkthrough">Walkthrough</a>
+      <a class="opt" href="#capabilities">How it works</a>
+      <a href="#run">Run it</a>
+      <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/loss-triangle-suite">Repository</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Insurance · Finance · Snowflake example</span>
+    <h1>Spot reserve development anomalies before quarter-close</h1>
+    <p class="lead">A reserving actuary has a week before quarter-close to roll forward paid loss triangles for collision,
+      comprehensive, and liability, explain why ultimates moved versus last quarter, and decide whether a new vehicle-tier split
+      changes the picture. This example helps with that review in one app: chain-ladder triangles computed in Snowflake views,
+      link ratios outside 1.5 standard deviations flagged automatically, plain-language questions answered by a Cortex Agent,
+      and short segment insights drafted with AI_COMPLETE, all on synthetic data you can rerun.</p>
+    <div class="buttons">
+      <a class="btn primary" href="try/">Try the example (no account)</a>
+      <a class="btn ghost" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/loss-triangle-suite">View the repository</a>
+      <a class="btn ghost" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/loss-triangle-suite#live-mode-deploy-to-your-account">Run it in your account</a>
+    </div>
+    <div class="facts">
+      <div><strong>Prerequisites</strong>Sample mode: a browser, or Node.js 20.19+ locally. Live mode: a Snowflake account with Cortex Agents, Cortex Analyst, and AI_COMPLETE in your region (or cross-region inference), and ACCOUNTADMIN for setup.</div>
+      <div><strong>Time</strong>Setup scripts ran in about 30 seconds in our test. Plan on 15 to 20 minutes including the key pair and <code>.env.local</code>.</div>
+      <div><strong>Expected cost</strong>In our test, setup plus a session of about 10 agent questions used 0.32 warehouse credits (XSMALL) and about 0.1 Cortex credits per agent question. Yours will differ.</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <p class="note" role="note"><strong>Illustrative example.</strong> Synthetic data and illustrative chain-ladder logic only.
+    Nothing here is actuarial, reserving, or regulatory advice, and AI-generated text needs review by a qualified actuary.
+    Not an official Snowflake product and not supported by Snowflake Support. No customer data.</p>
+</div>
+
+<section id="walkthrough">
+  <div class="wrap">
+    <h2>What you see</h2>
+    <p class="desc">Screenshots of the hosted example in Sample mode. Every number comes from the synthetic data set that
+      <code>sql/setup.sql</code> loads; in Live mode the same screens read the Snowflake views and call Cortex in your account.
+      Scripted AI answers are labeled <em>Sample AI response</em>.</p>
+
+    <figure>
+      <img src="images/01-dashboard.png" width="1600" height="1000" loading="lazy"
+        alt="Dashboard: KPI cards for $3,320.3M reported, $382.2M IBNR, $3,702.5M ultimate, and 5 triangles; a collision paid development chart by accident year; a prior-to-current reserve bridge; and the top anomaly flags, all AY 2020.">
+      <figcaption><span class="cap">Snowflake views</span><strong>Portfolio dashboard.</strong> Reported, IBNR, and ultimate totals
+        ($3.7B ultimate on this synthetic data set) come from the <code>v_portfolio_kpis</code> view, the reserve bridge from
+        <code>v_reserve_waterfall</code>, and the anomaly flags from the <code>v_anomalies</code> view, a SQL rule (more than
+        1.5 standard deviations from the period mean), not a model.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="images/02-agent-anomalies.png" width="1600" height="1000" loading="lazy"
+        alt="AI Agent screen: a scripted sample answer about flagged link ratios with the collision overall triangle embedded and AY 2020 cells outlined in red, labeled Sample AI response.">
+      <figcaption><span class="cap">Cortex Agent + Cortex Analyst</span><strong>Ask about anomalies.</strong> In Live mode the
+        question goes to a Cortex Agent that uses Cortex Analyst to write SQL over the <code>LOSS_TRIANGLE_SV</code> semantic view
+        and runs it on <code>LOSS_TRIANGLE_WH</code>. This shot is the scripted sample answer from the hosted example.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="images/03-agent-progress.png" width="1600" height="1000" loading="lazy"
+        alt="AI Agent screen while a question is running: staged steps for planning with the Cortex Agent, generating SQL with Cortex Analyst, running the query on LOSS_TRIANGLE_WH, and composing the answer.">
+      <figcaption><span class="cap">Cortex Agent</span><strong>Staged progress.</strong> Each step names what the live call
+        does. In Sample mode the answer arrives after 4 to 8 seconds; in Live mode the same steps show while the real call runs,
+        and the answer reports the measured latency.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="images/04-triangle-explorer.png" width="1600" height="1000" loading="lazy"
+        alt="Triangle Explorer: collision overall paid triangle shaded by maturity, age-to-age link ratios with AY 2020 outliers in red, 3- and 5-year volume-weighted averages, selected LDFs, CDFs, and ultimates and IBNR by accident year.">
+      <figcaption><span class="cap">Snowflake tables</span><strong>Triangle Explorer.</strong> Five 8×8 paid triangles from
+        <code>PAID_LOSS_TRIANGLES</code>, with link ratios, averages, selected LDFs, CDFs, and chain-ladder ultimates.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="images/05-segment-insights.png" width="1600" height="1000" loading="lazy"
+        alt="Segment Analysis: the Tier 2 collision triangle and three segmentation insights comparing Tier 1 and Tier 2 development factors and IBNR, labeled Sample AI response.">
+      <figcaption><span class="cap">AI_COMPLETE</span><strong>Segment insights.</strong> In Live mode the app reads selected
+        LDFs, ultimates, prior ultimates, and anomaly flags, then calls <code>AI_COMPLETE</code> with bind variables and a
+        structured response format to draft three insights. This shot is the scripted sample.</figcaption>
+    </figure>
+
+    <figure>
+      <img src="images/06-consistency-test.png" width="1600" height="1000" loading="lazy"
+        alt="Consistency Test: selection rules by development period, a tail factor, and an exclude-AY-2020 toggle, with prior versus current ultimate by triangle and a portfolio total over the overall triangles.">
+      <figcaption><span class="cap">Chain-ladder in the app</span><strong>Consistency Test.</strong> Applies one set of selection
+        rules to every triangle and compares the result with prior carried ultimates. The recalculation runs in the browser on
+        the loaded triangles (from Snowflake in Live mode); no AI is involved.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="capabilities">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="desc">Only capabilities this example uses and that we tested in a live account (November 2026).</p>
+    <div class="table-scroll">
+    <table>
+      <thead><tr><th>Step</th><th>Snowflake capability</th><th>Objects</th></tr></thead>
+      <tbody>
+        <tr><td>Store triangles, factors, and prior ultimates</td><td>Tables in a dedicated database</td><td><code>PAID_LOSS_TRIANGLES</code>, <code>SELECTED_FACTORS</code>, <code>TAIL_FACTORS</code>, <code>PRIOR_ULTIMATES</code></td></tr>
+        <tr><td>Link ratios, CDFs, ultimates, KPIs, reserve bridge</td><td>SQL views (chain-ladder)</td><td><code>V_LINK_RATIOS</code>, <code>V_CDFS</code>, <code>V_ULTIMATES</code>, <code>V_PORTFOLIO_KPIS</code>, <code>V_RESERVE_WATERFALL</code></td></tr>
+        <tr><td>Flag unusual link ratios</td><td>SQL view (1.5σ rule)</td><td><code>V_ANOMALIES</code></td></tr>
+        <tr><td>Answer questions in plain language</td><td>Cortex Agent with Cortex Analyst over a semantic view</td><td><code>LOSS_TRIANGLE_AGENT</code>, <code>LOSS_TRIANGLE_SV</code></td></tr>
+        <tr><td>Draft segment insights</td><td><code>AI_COMPLETE</code> with structured output</td><td>Called from the app with bind variables</td></tr>
+        <tr><td>Least-privilege access</td><td>A read-only role and a dedicated XSMALL warehouse</td><td><code>LOSS_TRIANGLE_ROLE</code>, <code>LOSS_TRIANGLE_WH</code></td></tr>
+        <tr><td>App</td><td>Next.js server routes using the Snowflake Node.js driver (<code>snowflake-sdk</code>)</td><td>No credentials in the browser</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="run">
+  <div class="wrap">
+    <h2>Run it</h2>
+    <p class="desc">Sample mode needs no account. Live mode runs the same app against your Snowflake account on the same synthetic data.</p>
+    <ol class="steps">
+      <li><strong>Sample mode.</strong> Open the <a href="try/">hosted example</a>, or run it locally:
+        <pre><code>git clone https://github.com/sfc-gh-ooral/snow-packs
+cd snow-packs/packs/loss-triangle-suite
+npm install
+npm run dev</code></pre></li>
+      <li><strong>Live mode setup.</strong> In a Snowsight worksheet, run <code>sql/setup.sql</code>, then <code>sql/cortex-agent.sql</code>, top to bottom with no edits. They create a dedicated database, an XSMALL warehouse, a read-only role granted to you, the semantic view, and the agent.</li>
+      <li><strong>Connect the app.</strong> Create a key pair outside the repository, register the public key on your user, and copy <code>.env.example</code> to <code>.env.local</code>. Restart <code>npm run dev</code>; the header switch defaults to Live.</li>
+      <li><strong>Clean up.</strong> Run <code>sql/cleanup.sql</code> to drop the database, warehouse, and role.</li>
+    </ol>
+    <p class="desc" style="margin-top:16px">Full steps, the objects created, measured cost, and known limitations are in the
+      <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/loss-triangle-suite#readme">README</a>; the architecture, KPI definitions, and how to adapt it with Cortex Code are in the
+      <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/loss-triangle-suite/BUILD-GUIDE.md">build guide</a>. Snowflake docs:
+      <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Cortex Agents</a>,
+      <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst">Cortex Analyst</a>,
+      <a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview">semantic views</a>,
+      <a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete">AI_COMPLETE</a>.</p>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>Known limitations</h2>
+    <ul class="limits">
+      <li>Sample-mode chat answers are scripted and matched by keyword, so off-script questions get the closest canned answer.</li>
+      <li>Five 8×8 paid-loss triangles (AY 2017–2024, 12–96 months). No incurred, claim counts, exposures, or premiums.</li>
+      <li>Chain-ladder only, with fixed selected factors and tail factors. No Bornhuetter-Ferguson, Cape Cod, or stochastic methods.</li>
+      <li>The anomaly flag is a simple statistical rule; on this data set 15 of its 16 flags fall in AY 2020.</li>
+      <li>Live AI answers vary run to run and can be wrong; review them before relying on any figure.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Disclaimer.</strong> Synthetic data and illustrative chain-ladder logic only; not actuarial, reserving, or
+      regulatory advice. This is an illustrative example provided as is. It is not an official Snowflake product, is not
+      supported by Snowflake Support, and contains no customer data. Review and test before any production use.</p>
+    <p>Licensed under <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/LICENSE">Apache 2.0</a> ·
+      <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/loss-triangle-suite">Repository</a> · Owner: Oz Oral · Last reviewed: November 2026</p>
+  </div>
+</footer>
+</body>
+</html>

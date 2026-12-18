@@ -1,0 +1,6453 @@
+{
+ "catalog": {
+  "asOf": "2026-11-27",
+  "provider": "Northwind Data",
+  "product": "Northwind Issuer Intelligence",
+  "tiers": [
+   {
+    "tier": "Basic",
+    "rank": 1,
+    "databaseRole": "BASIC_TIER",
+    "shareName": "DPP_BASIC_SHARE",
+    "listPriceUsd": 48000,
+    "description": "Reference data, 90 days of prices, headline fundamentals and the overall ESG score",
+    "consumers": 4,
+    "tables": 4,
+    "columns": 19
+   },
+   {
+    "tier": "Standard",
+    "rank": 2,
+    "databaseRole": "STANDARD_TIER",
+    "shareName": "DPP_STANDARD_SHARE",
+    "listPriceUsd": 120000,
+    "description": "Adds two years of prices, full reported fundamentals and ESG pillar scores",
+    "consumers": 5,
+    "tables": 4,
+    "columns": 25
+   },
+   {
+    "tier": "Premium",
+    "rank": 3,
+    "databaseRole": "PREMIUM_TIER",
+    "shareName": "DPP_PREMIUM_SHARE",
+    "listPriceUsd": 275000,
+    "description": "Adds VWAP, analyst-adjusted EBITDA, carbon intensity, controversy flags and credit events",
+    "consumers": 3,
+    "tables": 5,
+    "columns": 34
+   }
+  ],
+  "tables": [
+   {
+    "table": "COMPANY_REFERENCE",
+    "displayName": "Company reference",
+    "minTier": "Basic",
+    "cadence": "Weekly",
+    "grain": "One row per issuer",
+    "description": "Issuer master: name, ticker, sector, country, region and market-cap band.",
+    "latestDate": null,
+    "rowCount": 40,
+    "columns": [
+     {
+      "column": "ISSUER_ID",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "Northwind issuer identifier"
+     },
+     {
+      "column": "ISSUER_NAME",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "Issuer legal name"
+     },
+     {
+      "column": "TICKER",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "Primary listing ticker"
+     },
+     {
+      "column": "SECTOR",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "Sector (8 sectors)"
+     },
+     {
+      "column": "COUNTRY",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "Country of incorporation, ISO alpha-2"
+     },
+     {
+      "column": "REGION",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "North America, EMEA or APAC"
+     },
+     {
+      "column": "MARKET_CAP_BAND",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "Large, Mid or Small"
+     }
+    ]
+   },
+   {
+    "table": "DAILY_PRICES",
+    "displayName": "Daily prices",
+    "minTier": "Basic",
+    "cadence": "Daily",
+    "grain": "Issuer and trade date",
+    "description": "Weekday close, volume and VWAP. Basic sees the last 90 days; Standard and Premium see two years.",
+    "latestDate": "2026-11-27",
+    "rowCount": 20880,
+    "columns": [
+     {
+      "column": "ISSUER_ID",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "Northwind issuer identifier"
+     },
+     {
+      "column": "TRADE_DATE",
+      "dataType": "DATE",
+      "minTier": "Basic",
+      "description": "Trade date (weekdays)"
+     },
+     {
+      "column": "CLOSE_PX",
+      "dataType": "NUMBER",
+      "minTier": "Basic",
+      "description": "Closing price, local currency"
+     },
+     {
+      "column": "VOLUME",
+      "dataType": "NUMBER",
+      "minTier": "Basic",
+      "description": "Shares traded"
+     },
+     {
+      "column": "VWAP",
+      "dataType": "NUMBER",
+      "minTier": "Premium",
+      "description": "Volume-weighted average price"
+     }
+    ]
+   },
+   {
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "displayName": "Quarterly fundamentals",
+    "minTier": "Basic",
+    "cadence": "Quarterly",
+    "grain": "Issuer and fiscal quarter",
+    "description": "Revenue, EBITDA, net income, EPS, net debt and analyst-adjusted EBITDA, USD millions.",
+    "latestDate": "2026-09-30",
+    "rowCount": 480,
+    "columns": [
+     {
+      "column": "ISSUER_ID",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "Northwind issuer identifier"
+     },
+     {
+      "column": "FISCAL_QUARTER",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "Fiscal quarter, e.g. 2026-Q3"
+     },
+     {
+      "column": "PERIOD_END",
+      "dataType": "DATE",
+      "minTier": "Basic",
+      "description": "Quarter end date"
+     },
+     {
+      "column": "REVENUE_MUSD",
+      "dataType": "NUMBER",
+      "minTier": "Basic",
+      "description": "Revenue, USD millions"
+     },
+     {
+      "column": "NET_INCOME_MUSD",
+      "dataType": "NUMBER",
+      "minTier": "Basic",
+      "description": "Net income, USD millions"
+     },
+     {
+      "column": "EBITDA_MUSD",
+      "dataType": "NUMBER",
+      "minTier": "Standard",
+      "description": "EBITDA as reported, USD millions"
+     },
+     {
+      "column": "EPS",
+      "dataType": "NUMBER",
+      "minTier": "Standard",
+      "description": "Earnings per share"
+     },
+     {
+      "column": "NET_DEBT_MUSD",
+      "dataType": "NUMBER",
+      "minTier": "Standard",
+      "description": "Net debt, USD millions"
+     },
+     {
+      "column": "ADJ_EBITDA_MUSD",
+      "dataType": "NUMBER",
+      "minTier": "Premium",
+      "description": "Analyst-adjusted EBITDA, USD millions"
+     }
+    ]
+   },
+   {
+    "table": "ESG_SCORES",
+    "displayName": "ESG scores",
+    "minTier": "Basic",
+    "cadence": "Monthly",
+    "grain": "Issuer and month",
+    "description": "Overall ESG score with pillar scores, carbon intensity and a controversy flag.",
+    "latestDate": "2026-11-01",
+    "rowCount": 960,
+    "columns": [
+     {
+      "column": "ISSUER_ID",
+      "dataType": "VARCHAR",
+      "minTier": "Basic",
+      "description": "Northwind issuer identifier"
+     },
+     {
+      "column": "AS_OF_MONTH",
+      "dataType": "DATE",
+      "minTier": "Basic",
+      "description": "Score month"
+     },
+     {
+      "column": "ESG_SCORE",
+      "dataType": "NUMBER",
+      "minTier": "Basic",
+      "description": "Overall ESG score, 0-100, higher is better"
+     },
+     {
+      "column": "ENV_SCORE",
+      "dataType": "NUMBER",
+      "minTier": "Standard",
+      "description": "Environmental pillar score, 0-100"
+     },
+     {
+      "column": "SOCIAL_SCORE",
+      "dataType": "NUMBER",
+      "minTier": "Standard",
+      "description": "Social pillar score, 0-100"
+     },
+     {
+      "column": "GOV_SCORE",
+      "dataType": "NUMBER",
+      "minTier": "Standard",
+      "description": "Governance pillar score, 0-100"
+     },
+     {
+      "column": "CARBON_INTENSITY",
+      "dataType": "NUMBER",
+      "minTier": "Premium",
+      "description": "Tonnes CO2e per USD million revenue"
+     },
+     {
+      "column": "CONTROVERSY_FLAG",
+      "dataType": "BOOLEAN",
+      "minTier": "Premium",
+      "description": "True when a material controversy is open that month"
+     }
+    ]
+   },
+   {
+    "table": "CREDIT_EVENTS",
+    "displayName": "Credit events",
+    "minTier": "Premium",
+    "cadence": "Daily",
+    "grain": "One row per event",
+    "description": "Rating actions, outlook changes and covenant waivers.",
+    "latestDate": "2026-11-02",
+    "rowCount": 36,
+    "columns": [
+     {
+      "column": "EVENT_ID",
+      "dataType": "VARCHAR",
+      "minTier": "Premium",
+      "description": "Event identifier"
+     },
+     {
+      "column": "ISSUER_ID",
+      "dataType": "VARCHAR",
+      "minTier": "Premium",
+      "description": "Northwind issuer identifier"
+     },
+     {
+      "column": "EVENT_DATE",
+      "dataType": "DATE",
+      "minTier": "Premium",
+      "description": "Event date"
+     },
+     {
+      "column": "EVENT_TYPE",
+      "dataType": "VARCHAR",
+      "minTier": "Premium",
+      "description": "Downgrade, Upgrade, Outlook change or Covenant waiver"
+     },
+     {
+      "column": "SEVERITY",
+      "dataType": "VARCHAR",
+      "minTier": "Premium",
+      "description": "Low, Medium or High"
+     }
+    ]
+   }
+  ],
+  "shares": [
+   {
+    "name": "DPP_BASIC_SHARE",
+    "tier": "Basic",
+    "createdOn": "2026-12-01",
+    "consumerAccounts": 0,
+    "grants": [
+     "USAGE on database DATA_PRODUCT_DEMO",
+     "USAGE on database role DATA_PRODUCT_DEMO.BASIC_TIER"
+    ]
+   },
+   {
+    "name": "DPP_STANDARD_SHARE",
+    "tier": "Standard",
+    "createdOn": "2026-12-01",
+    "consumerAccounts": 0,
+    "grants": [
+     "USAGE on database DATA_PRODUCT_DEMO",
+     "USAGE on database role DATA_PRODUCT_DEMO.STANDARD_TIER"
+    ]
+   },
+   {
+    "name": "DPP_PREMIUM_SHARE",
+    "tier": "Premium",
+    "createdOn": "2026-12-01",
+    "consumerAccounts": 0,
+    "grants": [
+     "USAGE on database DATA_PRODUCT_DEMO",
+     "USAGE on database role DATA_PRODUCT_DEMO.PREMIUM_TIER"
+    ]
+   }
+  ],
+  "entitlements": [
+   {
+    "consumerId": "C01",
+    "consumerName": "Kelvaro Asset Management",
+    "tier": "Premium",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C01",
+    "consumerName": "Kelvaro Asset Management",
+    "tier": "Premium",
+    "table": "DAILY_PRICES",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C01",
+    "consumerName": "Kelvaro Asset Management",
+    "tier": "Premium",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C01",
+    "consumerName": "Kelvaro Asset Management",
+    "tier": "Premium",
+    "table": "ESG_SCORES",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C01",
+    "consumerName": "Kelvaro Asset Management",
+    "tier": "Premium",
+    "table": "CREDIT_EVENTS",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C02",
+    "consumerName": "Dunvarra Partners",
+    "tier": "Standard",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C02",
+    "consumerName": "Dunvarra Partners",
+    "tier": "Standard",
+    "table": "DAILY_PRICES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C02",
+    "consumerName": "Dunvarra Partners",
+    "tier": "Standard",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C02",
+    "consumerName": "Dunvarra Partners",
+    "tier": "Standard",
+    "table": "ESG_SCORES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C02",
+    "consumerName": "Dunvarra Partners",
+    "tier": "Standard",
+    "table": "CREDIT_EVENTS",
+    "access": "None"
+   },
+   {
+    "consumerId": "C03",
+    "consumerName": "Selvandi Securities",
+    "tier": "Standard",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C03",
+    "consumerName": "Selvandi Securities",
+    "tier": "Standard",
+    "table": "DAILY_PRICES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C03",
+    "consumerName": "Selvandi Securities",
+    "tier": "Standard",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C03",
+    "consumerName": "Selvandi Securities",
+    "tier": "Standard",
+    "table": "ESG_SCORES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C03",
+    "consumerName": "Selvandi Securities",
+    "tier": "Standard",
+    "table": "CREDIT_EVENTS",
+    "access": "None"
+   },
+   {
+    "consumerId": "C04",
+    "consumerName": "Quillby Securities",
+    "tier": "Basic",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C04",
+    "consumerName": "Quillby Securities",
+    "tier": "Basic",
+    "table": "DAILY_PRICES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C04",
+    "consumerName": "Quillby Securities",
+    "tier": "Basic",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C04",
+    "consumerName": "Quillby Securities",
+    "tier": "Basic",
+    "table": "ESG_SCORES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C04",
+    "consumerName": "Quillby Securities",
+    "tier": "Basic",
+    "table": "CREDIT_EVENTS",
+    "access": "None"
+   },
+   {
+    "consumerId": "C05",
+    "consumerName": "Ormavia Wealth",
+    "tier": "Basic",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C05",
+    "consumerName": "Ormavia Wealth",
+    "tier": "Basic",
+    "table": "DAILY_PRICES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C05",
+    "consumerName": "Ormavia Wealth",
+    "tier": "Basic",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C05",
+    "consumerName": "Ormavia Wealth",
+    "tier": "Basic",
+    "table": "ESG_SCORES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C05",
+    "consumerName": "Ormavia Wealth",
+    "tier": "Basic",
+    "table": "CREDIT_EVENTS",
+    "access": "None"
+   },
+   {
+    "consumerId": "C06",
+    "consumerName": "Trevanti Capital",
+    "tier": "Premium",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C06",
+    "consumerName": "Trevanti Capital",
+    "tier": "Premium",
+    "table": "DAILY_PRICES",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C06",
+    "consumerName": "Trevanti Capital",
+    "tier": "Premium",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C06",
+    "consumerName": "Trevanti Capital",
+    "tier": "Premium",
+    "table": "ESG_SCORES",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C06",
+    "consumerName": "Trevanti Capital",
+    "tier": "Premium",
+    "table": "CREDIT_EVENTS",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C07",
+    "consumerName": "Halvenna Investments",
+    "tier": "Standard",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C07",
+    "consumerName": "Halvenna Investments",
+    "tier": "Standard",
+    "table": "DAILY_PRICES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C07",
+    "consumerName": "Halvenna Investments",
+    "tier": "Standard",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C07",
+    "consumerName": "Halvenna Investments",
+    "tier": "Standard",
+    "table": "ESG_SCORES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C07",
+    "consumerName": "Halvenna Investments",
+    "tier": "Standard",
+    "table": "CREDIT_EVENTS",
+    "access": "None"
+   },
+   {
+    "consumerId": "C08",
+    "consumerName": "Nebrisa Advisors",
+    "tier": "Basic",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C08",
+    "consumerName": "Nebrisa Advisors",
+    "tier": "Basic",
+    "table": "DAILY_PRICES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C08",
+    "consumerName": "Nebrisa Advisors",
+    "tier": "Basic",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C08",
+    "consumerName": "Nebrisa Advisors",
+    "tier": "Basic",
+    "table": "ESG_SCORES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C08",
+    "consumerName": "Nebrisa Advisors",
+    "tier": "Basic",
+    "table": "CREDIT_EVENTS",
+    "access": "None"
+   },
+   {
+    "consumerId": "C09",
+    "consumerName": "Torvane Partners",
+    "tier": "Premium",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C09",
+    "consumerName": "Torvane Partners",
+    "tier": "Premium",
+    "table": "DAILY_PRICES",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C09",
+    "consumerName": "Torvane Partners",
+    "tier": "Premium",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C09",
+    "consumerName": "Torvane Partners",
+    "tier": "Premium",
+    "table": "ESG_SCORES",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C09",
+    "consumerName": "Torvane Partners",
+    "tier": "Premium",
+    "table": "CREDIT_EVENTS",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C10",
+    "consumerName": "Kairovo Asset Management",
+    "tier": "Standard",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C10",
+    "consumerName": "Kairovo Asset Management",
+    "tier": "Standard",
+    "table": "DAILY_PRICES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C10",
+    "consumerName": "Kairovo Asset Management",
+    "tier": "Standard",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C10",
+    "consumerName": "Kairovo Asset Management",
+    "tier": "Standard",
+    "table": "ESG_SCORES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C10",
+    "consumerName": "Kairovo Asset Management",
+    "tier": "Standard",
+    "table": "CREDIT_EVENTS",
+    "access": "None"
+   },
+   {
+    "consumerId": "C11",
+    "consumerName": "Fenwarra Capital",
+    "tier": "Basic",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C11",
+    "consumerName": "Fenwarra Capital",
+    "tier": "Basic",
+    "table": "DAILY_PRICES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C11",
+    "consumerName": "Fenwarra Capital",
+    "tier": "Basic",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C11",
+    "consumerName": "Fenwarra Capital",
+    "tier": "Basic",
+    "table": "ESG_SCORES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C11",
+    "consumerName": "Fenwarra Capital",
+    "tier": "Basic",
+    "table": "CREDIT_EVENTS",
+    "access": "None"
+   },
+   {
+    "consumerId": "C12",
+    "consumerName": "Ilvestra Research",
+    "tier": "Standard",
+    "table": "COMPANY_REFERENCE",
+    "access": "Full"
+   },
+   {
+    "consumerId": "C12",
+    "consumerName": "Ilvestra Research",
+    "tier": "Standard",
+    "table": "DAILY_PRICES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C12",
+    "consumerName": "Ilvestra Research",
+    "tier": "Standard",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C12",
+    "consumerName": "Ilvestra Research",
+    "tier": "Standard",
+    "table": "ESG_SCORES",
+    "access": "Partial"
+   },
+   {
+    "consumerId": "C12",
+    "consumerName": "Ilvestra Research",
+    "tier": "Standard",
+    "table": "CREDIT_EVENTS",
+    "access": "None"
+   }
+  ],
+  "provenance": {
+   "source": "live",
+   "ms": 3206
+  }
+ },
+ "usage": {
+  "asOf": "2026-11-27",
+  "consumers": [
+   {
+    "consumerId": "C01",
+    "consumerName": "Kelvaro Asset Management",
+    "tier": "Premium",
+    "region": "North America",
+    "segment": "Asset manager",
+    "customerSince": "2023-03-01",
+    "renewalDate": "2027-03-31",
+    "annualFeeUsd": 275000,
+    "daysToRenewal": 124,
+    "reads30d": 3687,
+    "priorAvg30d": 3600,
+    "changePct": 2.4,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   {
+    "consumerId": "C02",
+    "consumerName": "Dunvarra Partners",
+    "tier": "Standard",
+    "region": "North America",
+    "segment": "Hedge fund",
+    "customerSince": "2024-06-01",
+    "renewalDate": "2027-06-30",
+    "annualFeeUsd": 120000,
+    "daysToRenewal": 215,
+    "reads30d": 3095,
+    "priorAvg30d": 3041,
+    "changePct": 1.8,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   {
+    "consumerId": "C03",
+    "consumerName": "Selvandi Securities",
+    "tier": "Standard",
+    "region": "EMEA",
+    "segment": "Broker-dealer",
+    "customerSince": "2024-01-15",
+    "renewalDate": "2027-01-31",
+    "annualFeeUsd": 120000,
+    "daysToRenewal": 65,
+    "reads30d": 3572,
+    "priorAvg30d": 3432,
+    "changePct": 4.1,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   {
+    "consumerId": "C04",
+    "consumerName": "Quillby Securities",
+    "tier": "Basic",
+    "region": "North America",
+    "segment": "Broker-dealer",
+    "customerSince": "2025-02-01",
+    "renewalDate": "2027-02-28",
+    "annualFeeUsd": 48000,
+    "daysToRenewal": 93,
+    "reads30d": 2309,
+    "priorAvg30d": 2124,
+    "changePct": 8.7,
+    "maskedReads30d": 162,
+    "maskedColumns": "ESG_SCORES.CARBON_INTENSITY"
+   },
+   {
+    "consumerId": "C05",
+    "consumerName": "Ormavia Wealth",
+    "tier": "Basic",
+    "region": "EMEA",
+    "segment": "Wealth manager",
+    "customerSince": "2025-05-01",
+    "renewalDate": "2027-04-30",
+    "annualFeeUsd": 48000,
+    "daysToRenewal": 154,
+    "reads30d": 3061,
+    "priorAvg30d": 2942,
+    "changePct": 4,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   {
+    "consumerId": "C06",
+    "consumerName": "Trevanti Capital",
+    "tier": "Premium",
+    "region": "EMEA",
+    "segment": "Asset manager",
+    "customerSince": "2022-09-01",
+    "renewalDate": "2027-09-30",
+    "annualFeeUsd": 275000,
+    "daysToRenewal": 307,
+    "reads30d": 4895,
+    "priorAvg30d": 4688,
+    "changePct": 4.4,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   {
+    "consumerId": "C07",
+    "consumerName": "Halvenna Investments",
+    "tier": "Standard",
+    "region": "EMEA",
+    "segment": "Pension fund",
+    "customerSince": "2024-10-01",
+    "renewalDate": "2027-09-30",
+    "annualFeeUsd": 120000,
+    "daysToRenewal": 307,
+    "reads30d": 2437,
+    "priorAvg30d": 2394,
+    "changePct": 1.8,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   {
+    "consumerId": "C08",
+    "consumerName": "Nebrisa Advisors",
+    "tier": "Basic",
+    "region": "APAC",
+    "segment": "Wealth manager",
+    "customerSince": "2025-07-01",
+    "renewalDate": "2027-06-30",
+    "annualFeeUsd": 48000,
+    "daysToRenewal": 215,
+    "reads30d": 3594,
+    "priorAvg30d": 3623,
+    "changePct": -0.8,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   {
+    "consumerId": "C09",
+    "consumerName": "Torvane Partners",
+    "tier": "Premium",
+    "region": "North America",
+    "segment": "Hedge fund",
+    "customerSince": "2023-01-15",
+    "renewalDate": "2027-01-15",
+    "annualFeeUsd": 275000,
+    "daysToRenewal": 49,
+    "reads30d": 151,
+    "priorAvg30d": 2337,
+    "changePct": -93.5,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   {
+    "consumerId": "C10",
+    "consumerName": "Kairovo Asset Management",
+    "tier": "Standard",
+    "region": "APAC",
+    "segment": "Asset manager",
+    "customerSince": "2024-04-01",
+    "renewalDate": "2027-03-31",
+    "annualFeeUsd": 120000,
+    "daysToRenewal": 124,
+    "reads30d": 4247,
+    "priorAvg30d": 4122,
+    "changePct": 3,
+    "maskedReads30d": 38,
+    "maskedColumns": "DAILY_PRICES.VWAP"
+   },
+   {
+    "consumerId": "C11",
+    "consumerName": "Fenwarra Capital",
+    "tier": "Basic",
+    "region": "APAC",
+    "segment": "Hedge fund",
+    "customerSince": "2025-09-01",
+    "renewalDate": "2027-08-31",
+    "annualFeeUsd": 48000,
+    "daysToRenewal": 277,
+    "reads30d": 3083,
+    "priorAvg30d": 2989,
+    "changePct": 3.1,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   {
+    "consumerId": "C12",
+    "consumerName": "Ilvestra Research",
+    "tier": "Standard",
+    "region": "North America",
+    "segment": "Research firm",
+    "customerSince": "2024-08-01",
+    "renewalDate": "2027-07-31",
+    "annualFeeUsd": 120000,
+    "daysToRenewal": 246,
+    "reads30d": 4067,
+    "priorAvg30d": 4098,
+    "changePct": -0.7,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   }
+  ],
+  "signals": [
+   {
+    "signal": "Upsell",
+    "subjectId": "C10",
+    "subject": "Kairovo Asset Management",
+    "evidence": "38 masked reads of DAILY_PRICES.VWAP in the last 30 days",
+    "valueUsd": 155000
+   },
+   {
+    "signal": "Upsell",
+    "subjectId": "C04",
+    "subject": "Quillby Securities",
+    "evidence": "162 masked reads of ESG_SCORES.CARBON_INTENSITY in the last 30 days",
+    "valueUsd": 227000
+   },
+   {
+    "signal": "Churn risk",
+    "subjectId": "C09",
+    "subject": "Torvane Partners",
+    "evidence": "Reads down 93.5% vs the prior 90-day average; renewal in 49 days",
+    "valueUsd": 275000
+   },
+   {
+    "signal": "Unused table",
+    "subjectId": "CREDIT_EVENTS",
+    "subject": "CREDIT_EVENTS",
+    "evidence": "No reads by any consumer in the last 90 days",
+    "valueUsd": null
+   },
+   {
+    "signal": "Concentration",
+    "subjectId": "APAC",
+    "subject": "APAC",
+    "evidence": "DAILY_PRICES is 82.1% of APAC reads in the last 90 days",
+    "valueUsd": null
+   }
+  ],
+  "columns": [
+   {
+    "table": "COMPANY_REFERENCE",
+    "column": "ISSUER_ID",
+    "minTier": "Basic",
+    "reads90d": 3128,
+    "maskedReads90d": 0,
+    "consumers90d": 12,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "COMPANY_REFERENCE",
+    "column": "ISSUER_NAME",
+    "minTier": "Basic",
+    "reads90d": 4325,
+    "maskedReads90d": 0,
+    "consumers90d": 12,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "COMPANY_REFERENCE",
+    "column": "TICKER",
+    "minTier": "Basic",
+    "reads90d": 4134,
+    "maskedReads90d": 0,
+    "consumers90d": 12,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "COMPANY_REFERENCE",
+    "column": "SECTOR",
+    "minTier": "Basic",
+    "reads90d": 2504,
+    "maskedReads90d": 0,
+    "consumers90d": 9,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "COMPANY_REFERENCE",
+    "column": "COUNTRY",
+    "minTier": "Basic",
+    "reads90d": 3316,
+    "maskedReads90d": 0,
+    "consumers90d": 11,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "COMPANY_REFERENCE",
+    "column": "REGION",
+    "minTier": "Basic",
+    "reads90d": 2255,
+    "maskedReads90d": 0,
+    "consumers90d": 6,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "COMPANY_REFERENCE",
+    "column": "MARKET_CAP_BAND",
+    "minTier": "Basic",
+    "reads90d": 3059,
+    "maskedReads90d": 0,
+    "consumers90d": 7,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "DAILY_PRICES",
+    "column": "ISSUER_ID",
+    "minTier": "Basic",
+    "reads90d": 8896,
+    "maskedReads90d": 0,
+    "consumers90d": 12,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "DAILY_PRICES",
+    "column": "TRADE_DATE",
+    "minTier": "Basic",
+    "reads90d": 11171,
+    "maskedReads90d": 0,
+    "consumers90d": 12,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "DAILY_PRICES",
+    "column": "CLOSE_PX",
+    "minTier": "Basic",
+    "reads90d": 10312,
+    "maskedReads90d": 0,
+    "consumers90d": 9,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "DAILY_PRICES",
+    "column": "VOLUME",
+    "minTier": "Basic",
+    "reads90d": 5370,
+    "maskedReads90d": 0,
+    "consumers90d": 8,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "DAILY_PRICES",
+    "column": "VWAP",
+    "minTier": "Premium",
+    "reads90d": 1209,
+    "maskedReads90d": 118,
+    "consumers90d": 4,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "column": "ISSUER_ID",
+    "minTier": "Basic",
+    "reads90d": 4796,
+    "maskedReads90d": 0,
+    "consumers90d": 12,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "column": "FISCAL_QUARTER",
+    "minTier": "Basic",
+    "reads90d": 4530,
+    "maskedReads90d": 0,
+    "consumers90d": 12,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "column": "PERIOD_END",
+    "minTier": "Basic",
+    "reads90d": 4828,
+    "maskedReads90d": 0,
+    "consumers90d": 10,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "column": "REVENUE_MUSD",
+    "minTier": "Basic",
+    "reads90d": 4587,
+    "maskedReads90d": 0,
+    "consumers90d": 11,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "column": "NET_INCOME_MUSD",
+    "minTier": "Basic",
+    "reads90d": 2875,
+    "maskedReads90d": 0,
+    "consumers90d": 8,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "column": "EBITDA_MUSD",
+    "minTier": "Standard",
+    "reads90d": 2277,
+    "maskedReads90d": 0,
+    "consumers90d": 7,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "column": "EPS",
+    "minTier": "Standard",
+    "reads90d": 1673,
+    "maskedReads90d": 0,
+    "consumers90d": 4,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "column": "NET_DEBT_MUSD",
+    "minTier": "Standard",
+    "reads90d": 3080,
+    "maskedReads90d": 0,
+    "consumers90d": 7,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "column": "ADJ_EBITDA_MUSD",
+    "minTier": "Premium",
+    "reads90d": 850,
+    "maskedReads90d": 0,
+    "consumers90d": 2,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "ESG_SCORES",
+    "column": "ISSUER_ID",
+    "minTier": "Basic",
+    "reads90d": 4881,
+    "maskedReads90d": 0,
+    "consumers90d": 12,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "ESG_SCORES",
+    "column": "AS_OF_MONTH",
+    "minTier": "Basic",
+    "reads90d": 4815,
+    "maskedReads90d": 0,
+    "consumers90d": 12,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "ESG_SCORES",
+    "column": "ESG_SCORE",
+    "minTier": "Basic",
+    "reads90d": 5530,
+    "maskedReads90d": 0,
+    "consumers90d": 10,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "ESG_SCORES",
+    "column": "ENV_SCORE",
+    "minTier": "Standard",
+    "reads90d": 2169,
+    "maskedReads90d": 0,
+    "consumers90d": 6,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "ESG_SCORES",
+    "column": "SOCIAL_SCORE",
+    "minTier": "Standard",
+    "reads90d": 3453,
+    "maskedReads90d": 0,
+    "consumers90d": 7,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "ESG_SCORES",
+    "column": "GOV_SCORE",
+    "minTier": "Standard",
+    "reads90d": 3595,
+    "maskedReads90d": 0,
+    "consumers90d": 7,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "ESG_SCORES",
+    "column": "CARBON_INTENSITY",
+    "minTier": "Premium",
+    "reads90d": 2180,
+    "maskedReads90d": 326,
+    "consumers90d": 3,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "ESG_SCORES",
+    "column": "CONTROVERSY_FLAG",
+    "minTier": "Premium",
+    "reads90d": 995,
+    "maskedReads90d": 0,
+    "consumers90d": 2,
+    "lastRead": "2026-11-27"
+   },
+   {
+    "table": "CREDIT_EVENTS",
+    "column": "EVENT_ID",
+    "minTier": "Premium",
+    "reads90d": 0,
+    "maskedReads90d": 0,
+    "consumers90d": 0,
+    "lastRead": null
+   },
+   {
+    "table": "CREDIT_EVENTS",
+    "column": "ISSUER_ID",
+    "minTier": "Premium",
+    "reads90d": 0,
+    "maskedReads90d": 0,
+    "consumers90d": 0,
+    "lastRead": null
+   },
+   {
+    "table": "CREDIT_EVENTS",
+    "column": "EVENT_DATE",
+    "minTier": "Premium",
+    "reads90d": 0,
+    "maskedReads90d": 0,
+    "consumers90d": 0,
+    "lastRead": null
+   },
+   {
+    "table": "CREDIT_EVENTS",
+    "column": "EVENT_TYPE",
+    "minTier": "Premium",
+    "reads90d": 0,
+    "maskedReads90d": 0,
+    "consumers90d": 0,
+    "lastRead": null
+   },
+   {
+    "table": "CREDIT_EVENTS",
+    "column": "SEVERITY",
+    "minTier": "Premium",
+    "reads90d": 0,
+    "maskedReads90d": 0,
+    "consumers90d": 0,
+    "lastRead": null
+   }
+  ],
+  "regions": [
+   {
+    "region": "APAC",
+    "table": "DAILY_PRICES",
+    "reads90d": 26765,
+    "sharePct": 82.1
+   },
+   {
+    "region": "APAC",
+    "table": "COMPANY_REFERENCE",
+    "reads90d": 2101,
+    "sharePct": 6.4
+   },
+   {
+    "region": "APAC",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "reads90d": 2047,
+    "sharePct": 6.3
+   },
+   {
+    "region": "APAC",
+    "table": "ESG_SCORES",
+    "reads90d": 1679,
+    "sharePct": 5.2
+   },
+   {
+    "region": "EMEA",
+    "table": "ESG_SCORES",
+    "reads90d": 16676,
+    "sharePct": 40.7
+   },
+   {
+    "region": "EMEA",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "reads90d": 10024,
+    "sharePct": 24.4
+   },
+   {
+    "region": "EMEA",
+    "table": "COMPANY_REFERENCE",
+    "reads90d": 9848,
+    "sharePct": 24
+   },
+   {
+    "region": "EMEA",
+    "table": "DAILY_PRICES",
+    "reads90d": 4475,
+    "sharePct": 10.9
+   },
+   {
+    "region": "North America",
+    "table": "FUNDAMENTALS_QUARTERLY",
+    "reads90d": 17425,
+    "sharePct": 40.4
+   },
+   {
+    "region": "North America",
+    "table": "COMPANY_REFERENCE",
+    "reads90d": 10772,
+    "sharePct": 24.9
+   },
+   {
+    "region": "North America",
+    "table": "ESG_SCORES",
+    "reads90d": 9263,
+    "sharePct": 21.5
+   },
+   {
+    "region": "North America",
+    "table": "DAILY_PRICES",
+    "reads90d": 5718,
+    "sharePct": 13.2
+   }
+  ],
+  "weekly": [
+   {
+    "week": "2026-06-01",
+    "COMPANY_REFERENCE": 1858,
+    "DAILY_PRICES": 2832,
+    "ESG_SCORES": 2270,
+    "FUNDAMENTALS_QUARTERLY": 2355
+   },
+   {
+    "week": "2026-06-08",
+    "COMPANY_REFERENCE": 1912,
+    "DAILY_PRICES": 2765,
+    "ESG_SCORES": 2198,
+    "FUNDAMENTALS_QUARTERLY": 2393
+   },
+   {
+    "week": "2026-06-15",
+    "COMPANY_REFERENCE": 1859,
+    "DAILY_PRICES": 2785,
+    "ESG_SCORES": 2205,
+    "FUNDAMENTALS_QUARTERLY": 2485
+   },
+   {
+    "week": "2026-06-22",
+    "COMPANY_REFERENCE": 1884,
+    "DAILY_PRICES": 2881,
+    "ESG_SCORES": 2208,
+    "FUNDAMENTALS_QUARTERLY": 2375
+   },
+   {
+    "week": "2026-06-29",
+    "COMPANY_REFERENCE": 1913,
+    "DAILY_PRICES": 2838,
+    "ESG_SCORES": 2241,
+    "FUNDAMENTALS_QUARTERLY": 2423
+   },
+   {
+    "week": "2026-07-06",
+    "COMPANY_REFERENCE": 1874,
+    "DAILY_PRICES": 2857,
+    "ESG_SCORES": 2169,
+    "FUNDAMENTALS_QUARTERLY": 2395
+   },
+   {
+    "week": "2026-07-13",
+    "COMPANY_REFERENCE": 1888,
+    "DAILY_PRICES": 2811,
+    "ESG_SCORES": 2176,
+    "FUNDAMENTALS_QUARTERLY": 2369
+   },
+   {
+    "week": "2026-07-20",
+    "COMPANY_REFERENCE": 1913,
+    "DAILY_PRICES": 2896,
+    "ESG_SCORES": 2201,
+    "FUNDAMENTALS_QUARTERLY": 2358
+   },
+   {
+    "week": "2026-07-27",
+    "COMPANY_REFERENCE": 1891,
+    "DAILY_PRICES": 2837,
+    "ESG_SCORES": 2237,
+    "FUNDAMENTALS_QUARTERLY": 2389
+   },
+   {
+    "week": "2026-08-03",
+    "COMPANY_REFERENCE": 1835,
+    "DAILY_PRICES": 2764,
+    "ESG_SCORES": 2256,
+    "FUNDAMENTALS_QUARTERLY": 2434
+   },
+   {
+    "week": "2026-08-10",
+    "COMPANY_REFERENCE": 1831,
+    "DAILY_PRICES": 2741,
+    "ESG_SCORES": 2309,
+    "FUNDAMENTALS_QUARTERLY": 2393
+   },
+   {
+    "week": "2026-08-17",
+    "COMPANY_REFERENCE": 1896,
+    "DAILY_PRICES": 3021,
+    "ESG_SCORES": 2216,
+    "FUNDAMENTALS_QUARTERLY": 2347
+   },
+   {
+    "week": "2026-08-24",
+    "COMPANY_REFERENCE": 1879,
+    "DAILY_PRICES": 2851,
+    "ESG_SCORES": 2286,
+    "FUNDAMENTALS_QUARTERLY": 2456
+   },
+   {
+    "week": "2026-08-31",
+    "COMPANY_REFERENCE": 1837,
+    "DAILY_PRICES": 2878,
+    "ESG_SCORES": 2261,
+    "FUNDAMENTALS_QUARTERLY": 2358
+   },
+   {
+    "week": "2026-09-07",
+    "COMPANY_REFERENCE": 1812,
+    "DAILY_PRICES": 2858,
+    "ESG_SCORES": 2191,
+    "FUNDAMENTALS_QUARTERLY": 2471
+   },
+   {
+    "week": "2026-09-14",
+    "COMPANY_REFERENCE": 1848,
+    "DAILY_PRICES": 2922,
+    "ESG_SCORES": 2208,
+    "FUNDAMENTALS_QUARTERLY": 2358
+   },
+   {
+    "week": "2026-09-21",
+    "COMPANY_REFERENCE": 1848,
+    "DAILY_PRICES": 2820,
+    "ESG_SCORES": 2165,
+    "FUNDAMENTALS_QUARTERLY": 2400
+   },
+   {
+    "week": "2026-09-28",
+    "COMPANY_REFERENCE": 1723,
+    "DAILY_PRICES": 2797,
+    "ESG_SCORES": 2161,
+    "FUNDAMENTALS_QUARTERLY": 2329
+   },
+   {
+    "week": "2026-10-05",
+    "COMPANY_REFERENCE": 1788,
+    "DAILY_PRICES": 2870,
+    "ESG_SCORES": 2195,
+    "FUNDAMENTALS_QUARTERLY": 2289
+   },
+   {
+    "week": "2026-10-12",
+    "COMPANY_REFERENCE": 1821,
+    "DAILY_PRICES": 2940,
+    "ESG_SCORES": 2189,
+    "FUNDAMENTALS_QUARTERLY": 2276
+   },
+   {
+    "week": "2026-10-19",
+    "COMPANY_REFERENCE": 1705,
+    "DAILY_PRICES": 2857,
+    "ESG_SCORES": 2070,
+    "FUNDAMENTALS_QUARTERLY": 2224
+   },
+   {
+    "week": "2026-10-26",
+    "COMPANY_REFERENCE": 1689,
+    "DAILY_PRICES": 2864,
+    "ESG_SCORES": 1955,
+    "FUNDAMENTALS_QUARTERLY": 2152
+   },
+   {
+    "week": "2026-11-02",
+    "COMPANY_REFERENCE": 1682,
+    "DAILY_PRICES": 2814,
+    "ESG_SCORES": 2056,
+    "FUNDAMENTALS_QUARTERLY": 2213
+   },
+   {
+    "week": "2026-11-09",
+    "COMPANY_REFERENCE": 1682,
+    "DAILY_PRICES": 2776,
+    "ESG_SCORES": 2119,
+    "FUNDAMENTALS_QUARTERLY": 2182
+   },
+   {
+    "week": "2026-11-16",
+    "COMPANY_REFERENCE": 1652,
+    "DAILY_PRICES": 2807,
+    "ESG_SCORES": 2106,
+    "FUNDAMENTALS_QUARTERLY": 2142
+   },
+   {
+    "week": "2026-11-23",
+    "COMPANY_REFERENCE": 1593,
+    "DAILY_PRICES": 2678,
+    "ESG_SCORES": 1880,
+    "FUNDAMENTALS_QUARTERLY": 2035
+   }
+  ],
+  "provenance": {
+   "source": "live",
+   "ms": 1874
+  }
+ },
+ "semantic": {
+  "name": "ISSUER_INTELLIGENCE_SV",
+  "comment": "Northwind Issuer Intelligence (fictional, synthetic): ask about issuers, prices, fundamentals and ESG",
+  "tables": [
+   "co",
+   "esg",
+   "fq",
+   "px"
+  ],
+  "dimensions": [
+   "country",
+   "issuer_id",
+   "issuer_name",
+   "region",
+   "sector",
+   "ticker",
+   "as_of_month",
+   "controversy_flag",
+   "fiscal_quarter",
+   "trade_date"
+  ],
+  "facts": [
+   "carbon_intensity",
+   "env_score",
+   "esg_score",
+   "gov_score",
+   "social_score",
+   "adj_ebitda_musd",
+   "ebitda_musd",
+   "eps",
+   "net_debt_musd",
+   "net_income_musd",
+   "revenue_musd",
+   "close_px",
+   "volume",
+   "vwap"
+  ],
+  "metrics": [
+   "avg_carbon_intensity",
+   "avg_esg_score",
+   "total_net_income",
+   "total_revenue",
+   "avg_close"
+  ],
+  "provenance": {
+   "source": "live",
+   "ms": 194
+  }
+ },
+ "mask": {
+  "FUNDAMENTALS_QUARTERLY": {
+   "table": "FUNDAMENTALS_QUARTERLY",
+   "tiers": [
+    {
+     "tier": "Basic",
+     "role": "DPP_BASIC_CONSUMER",
+     "columns": [
+      "ISSUER_ID",
+      "FISCAL_QUARTER",
+      "REVENUE_MUSD",
+      "NET_INCOME_MUSD",
+      "EBITDA_MUSD",
+      "EPS",
+      "NET_DEBT_MUSD",
+      "ADJ_EBITDA_MUSD"
+     ],
+     "rows": [
+      [
+       "NW0001",
+       "2026-Q3",
+       3689.7,
+       576,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "NW0002",
+       "2026-Q3",
+       4712.5,
+       320.2,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "NW0003",
+       "2026-Q3",
+       4805.5,
+       356.7,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "NW0004",
+       "2026-Q3",
+       987.2,
+       162.1,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "NW0005",
+       "2026-Q3",
+       1310.1,
+       146.9,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "NW0006",
+       "2026-Q3",
+       1063.5,
+       195.4,
+       null,
+       null,
+       null,
+       null
+      ]
+     ],
+     "rowCount": 480
+    },
+    {
+     "tier": "Standard",
+     "role": "DPP_STANDARD_CONSUMER",
+     "columns": [
+      "ISSUER_ID",
+      "FISCAL_QUARTER",
+      "REVENUE_MUSD",
+      "NET_INCOME_MUSD",
+      "EBITDA_MUSD",
+      "EPS",
+      "NET_DEBT_MUSD",
+      "ADJ_EBITDA_MUSD"
+     ],
+     "rows": [
+      [
+       "NW0001",
+       "2026-Q3",
+       3689.7,
+       576,
+       1085.7,
+       1.73,
+       7034.1,
+       null
+      ],
+      [
+       "NW0002",
+       "2026-Q3",
+       4712.5,
+       320.2,
+       721.2,
+       7.56,
+       6077.6,
+       null
+      ],
+      [
+       "NW0003",
+       "2026-Q3",
+       4805.5,
+       356.7,
+       790.1,
+       1.63,
+       1590.5,
+       null
+      ],
+      [
+       "NW0004",
+       "2026-Q3",
+       987.2,
+       162.1,
+       263.5,
+       0.45,
+       1365.4,
+       null
+      ],
+      [
+       "NW0005",
+       "2026-Q3",
+       1310.1,
+       146.9,
+       321.7,
+       0.44,
+       2530.3,
+       null
+      ],
+      [
+       "NW0006",
+       "2026-Q3",
+       1063.5,
+       195.4,
+       327.8,
+       0.47,
+       3465.1,
+       null
+      ]
+     ],
+     "rowCount": 480
+    },
+    {
+     "tier": "Premium",
+     "role": "DPP_PREMIUM_CONSUMER",
+     "columns": [
+      "ISSUER_ID",
+      "FISCAL_QUARTER",
+      "REVENUE_MUSD",
+      "NET_INCOME_MUSD",
+      "EBITDA_MUSD",
+      "EPS",
+      "NET_DEBT_MUSD",
+      "ADJ_EBITDA_MUSD"
+     ],
+     "rows": [
+      [
+       "NW0001",
+       "2026-Q3",
+       3689.7,
+       576,
+       1085.7,
+       1.73,
+       7034.1,
+       1112.7
+      ],
+      [
+       "NW0002",
+       "2026-Q3",
+       4712.5,
+       320.2,
+       721.2,
+       7.56,
+       6077.6,
+       768.4
+      ],
+      [
+       "NW0003",
+       "2026-Q3",
+       4805.5,
+       356.7,
+       790.1,
+       1.63,
+       1590.5,
+       837.7
+      ],
+      [
+       "NW0004",
+       "2026-Q3",
+       987.2,
+       162.1,
+       263.5,
+       0.45,
+       1365.4,
+       269.6
+      ],
+      [
+       "NW0005",
+       "2026-Q3",
+       1310.1,
+       146.9,
+       321.7,
+       0.44,
+       2530.3,
+       344.4
+      ],
+      [
+       "NW0006",
+       "2026-Q3",
+       1063.5,
+       195.4,
+       327.8,
+       0.47,
+       3465.1,
+       351.7
+      ]
+     ],
+     "rowCount": 480
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 1237
+   }
+  },
+  "ESG_SCORES": {
+   "table": "ESG_SCORES",
+   "tiers": [
+    {
+     "tier": "Basic",
+     "role": "DPP_BASIC_CONSUMER",
+     "columns": [
+      "ISSUER_ID",
+      "AS_OF_MONTH",
+      "ESG_SCORE",
+      "ENV_SCORE",
+      "SOCIAL_SCORE",
+      "GOV_SCORE",
+      "CARBON_INTENSITY",
+      "CONTROVERSY_FLAG"
+     ],
+     "rows": [
+      [
+       "NW0001",
+       "2026-11-01",
+       60.7,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "NW0002",
+       "2026-11-01",
+       59.7,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "NW0003",
+       "2026-11-01",
+       75,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "NW0004",
+       "2026-11-01",
+       61.1,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "NW0005",
+       "2026-11-01",
+       72.9,
+       null,
+       null,
+       null,
+       null,
+       null
+      ],
+      [
+       "NW0006",
+       "2026-11-01",
+       78.1,
+       null,
+       null,
+       null,
+       null,
+       null
+      ]
+     ],
+     "rowCount": 960
+    },
+    {
+     "tier": "Standard",
+     "role": "DPP_STANDARD_CONSUMER",
+     "columns": [
+      "ISSUER_ID",
+      "AS_OF_MONTH",
+      "ESG_SCORE",
+      "ENV_SCORE",
+      "SOCIAL_SCORE",
+      "GOV_SCORE",
+      "CARBON_INTENSITY",
+      "CONTROVERSY_FLAG"
+     ],
+     "rows": [
+      [
+       "NW0001",
+       "2026-11-01",
+       60.7,
+       61.9,
+       62.7,
+       60.5,
+       null,
+       null
+      ],
+      [
+       "NW0002",
+       "2026-11-01",
+       59.7,
+       63.3,
+       54,
+       59.9,
+       null,
+       null
+      ],
+      [
+       "NW0003",
+       "2026-11-01",
+       75,
+       71.6,
+       78.1,
+       74.9,
+       null,
+       null
+      ],
+      [
+       "NW0004",
+       "2026-11-01",
+       61.1,
+       58.2,
+       55.7,
+       62.4,
+       null,
+       null
+      ],
+      [
+       "NW0005",
+       "2026-11-01",
+       72.9,
+       79.7,
+       70.1,
+       71.6,
+       null,
+       null
+      ],
+      [
+       "NW0006",
+       "2026-11-01",
+       78.1,
+       80.8,
+       76.2,
+       81.9,
+       null,
+       null
+      ]
+     ],
+     "rowCount": 960
+    },
+    {
+     "tier": "Premium",
+     "role": "DPP_PREMIUM_CONSUMER",
+     "columns": [
+      "ISSUER_ID",
+      "AS_OF_MONTH",
+      "ESG_SCORE",
+      "ENV_SCORE",
+      "SOCIAL_SCORE",
+      "GOV_SCORE",
+      "CARBON_INTENSITY",
+      "CONTROVERSY_FLAG"
+     ],
+     "rows": [
+      [
+       "NW0001",
+       "2026-11-01",
+       60.7,
+       61.9,
+       62.7,
+       60.5,
+       40.6,
+       false
+      ],
+      [
+       "NW0002",
+       "2026-11-01",
+       59.7,
+       63.3,
+       54,
+       59.9,
+       28.8,
+       false
+      ],
+      [
+       "NW0003",
+       "2026-11-01",
+       75,
+       71.6,
+       78.1,
+       74.9,
+       30.4,
+       false
+      ],
+      [
+       "NW0004",
+       "2026-11-01",
+       61.1,
+       58.2,
+       55.7,
+       62.4,
+       456.4,
+       false
+      ],
+      [
+       "NW0005",
+       "2026-11-01",
+       72.9,
+       79.7,
+       70.1,
+       71.6,
+       115.6,
+       false
+      ],
+      [
+       "NW0006",
+       "2026-11-01",
+       78.1,
+       80.8,
+       76.2,
+       81.9,
+       27,
+       false
+      ]
+     ],
+     "rowCount": 960
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 275
+   }
+  },
+  "DAILY_PRICES": {
+   "table": "DAILY_PRICES",
+   "tiers": [
+    {
+     "tier": "Basic",
+     "role": "DPP_BASIC_CONSUMER",
+     "columns": [
+      "ISSUER_ID",
+      "TRADE_DATE",
+      "CLOSE_PX",
+      "VOLUME",
+      "VWAP"
+     ],
+     "rows": [
+      [
+       "NW0001",
+       "2026-11-27",
+       35.47,
+       891768,
+       null
+      ],
+      [
+       "NW0002",
+       "2026-11-27",
+       175.11,
+       395520,
+       null
+      ],
+      [
+       "NW0003",
+       "2026-11-27",
+       183.14,
+       2166000,
+       null
+      ],
+      [
+       "NW0004",
+       "2026-11-27",
+       123.69,
+       947472,
+       null
+      ],
+      [
+       "NW0005",
+       "2026-11-27",
+       193.99,
+       2397528,
+       null
+      ],
+      [
+       "NW0006",
+       "2026-11-27",
+       125.74,
+       2394096,
+       null
+      ]
+     ],
+     "rowCount": 2600
+    },
+    {
+     "tier": "Standard",
+     "role": "DPP_STANDARD_CONSUMER",
+     "columns": [
+      "ISSUER_ID",
+      "TRADE_DATE",
+      "CLOSE_PX",
+      "VOLUME",
+      "VWAP"
+     ],
+     "rows": [
+      [
+       "NW0001",
+       "2026-11-27",
+       35.47,
+       891768,
+       null
+      ],
+      [
+       "NW0002",
+       "2026-11-27",
+       175.11,
+       395520,
+       null
+      ],
+      [
+       "NW0003",
+       "2026-11-27",
+       183.14,
+       2166000,
+       null
+      ],
+      [
+       "NW0004",
+       "2026-11-27",
+       123.69,
+       947472,
+       null
+      ],
+      [
+       "NW0005",
+       "2026-11-27",
+       193.99,
+       2397528,
+       null
+      ],
+      [
+       "NW0006",
+       "2026-11-27",
+       125.74,
+       2394096,
+       null
+      ]
+     ],
+     "rowCount": 20880
+    },
+    {
+     "tier": "Premium",
+     "role": "DPP_PREMIUM_CONSUMER",
+     "columns": [
+      "ISSUER_ID",
+      "TRADE_DATE",
+      "CLOSE_PX",
+      "VOLUME",
+      "VWAP"
+     ],
+     "rows": [
+      [
+       "NW0001",
+       "2026-11-27",
+       35.47,
+       891768,
+       35.36
+      ],
+      [
+       "NW0002",
+       "2026-11-27",
+       175.11,
+       395520,
+       174.75
+      ],
+      [
+       "NW0003",
+       "2026-11-27",
+       183.14,
+       2166000,
+       183.24
+      ],
+      [
+       "NW0004",
+       "2026-11-27",
+       123.69,
+       947472,
+       124.01
+      ],
+      [
+       "NW0005",
+       "2026-11-27",
+       193.99,
+       2397528,
+       194.14
+      ],
+      [
+       "NW0006",
+       "2026-11-27",
+       125.74,
+       2394096,
+       125.39
+      ]
+     ],
+     "rowCount": 20880
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 233
+   }
+  },
+  "CREDIT_EVENTS": {
+   "table": "CREDIT_EVENTS",
+   "tiers": [
+    {
+     "tier": "Basic",
+     "role": "DPP_BASIC_CONSUMER",
+     "columns": [],
+     "rows": [],
+     "rowCount": null,
+     "error": "Not in this tier: the view is not granted to its database role"
+    },
+    {
+     "tier": "Standard",
+     "role": "DPP_STANDARD_CONSUMER",
+     "columns": [],
+     "rows": [],
+     "rowCount": null,
+     "error": "Not in this tier: the view is not granted to its database role"
+    },
+    {
+     "tier": "Premium",
+     "role": "DPP_PREMIUM_CONSUMER",
+     "columns": [
+      "EVENT_ID",
+      "ISSUER_ID",
+      "EVENT_DATE",
+      "EVENT_TYPE",
+      "SEVERITY"
+     ],
+     "rows": [
+      [
+       "CE0020",
+       "NW0013",
+       "2026-11-02",
+       "Downgrade",
+       "Low"
+      ],
+      [
+       "CE0018",
+       "NW0002",
+       "2026-10-21",
+       "Covenant waiver",
+       "Low"
+      ],
+      [
+       "CE0031",
+       "NW0011",
+       "2026-05-26",
+       "Upgrade",
+       "Medium"
+      ],
+      [
+       "CE0012",
+       "NW0012",
+       "2026-05-02",
+       "Upgrade",
+       "High"
+      ],
+      [
+       "CE0017",
+       "NW0019",
+       "2026-04-11",
+       "Downgrade",
+       "Medium"
+      ],
+      [
+       "CE0008",
+       "NW0004",
+       "2026-03-18",
+       "Upgrade",
+       "Medium"
+      ]
+     ],
+     "rowCount": 36
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 204
+   }
+  }
+ },
+ "listing": {
+  "Basic": {
+   "tier": "Basic",
+   "title": "Northwind Issuer Intelligence - Basic Tier",
+   "subtitle": "Synthetic reference data, daily prices, quarterly fundamentals and ESG scores for equity issuers",
+   "description": "Northwind Issuer Intelligence Basic tier provides foundational data for equity analysis and portfolio construction. This synthetic dataset combines company reference information with 90 days of daily pricing history, quarterly financial fundamentals, and monthly ESG scores. Coverage spans global equity issuers across eight sectors, organized by geography (North America, EMEA, APAC) and market capitalization bands (Large, Mid, Small). Daily prices include closing levels and trading volumes, while quarterly fundamentals feature revenue and net income metrics standardized in USD millions.\n\nThe dataset enables analysts to perform cross-sectional screening, track recent price performance, monitor fundamental trends, and incorporate sustainability metrics into investment decisions. All tables link via the Northwind issuer identifier, allowing seamless joins across reference data, pricing, fundamentals, and ESG dimensions. Ideal for research teams building starter universes, backtesting quantitative strategies on recent data, or integrating ESG considerations into existing workflows. This is synthetic data provided for evaluation and development purposes.",
+   "sampleQuestions": [
+    "Which large-cap technology sector issuers in North America have ESG scores above 75?",
+    "What was the average daily trading volume for mid-cap EMEA issuers over the past 90 days?",
+    "Which issuers reported sequential revenue growth exceeding 10% in their most recent fiscal quarter?",
+    "Show me the closing price trend for all small-cap issuers in the energy sector during the last month"
+   ],
+   "model": "claude-sonnet-4-5",
+   "createdAt": "2026-12-01 13:04",
+   "provenance": {
+    "source": "live",
+    "ms": 8122
+   }
+  },
+  "Standard": {
+   "tier": "Standard",
+   "title": "Northwind Issuer Intelligence – Standard Tier",
+   "subtitle": "Two years of daily prices, quarterly fundamentals and ESG pillar scores for comprehensive equity analysis",
+   "description": "Northwind Issuer Intelligence Standard tier delivers a comprehensive dataset combining daily pricing, quarterly financial fundamentals, and ESG pillar scores across global equities. This synthetic dataset provides two years of historical coverage, enabling analysts to perform multi-dimensional analysis across price performance, financial health, and sustainability metrics. The dataset includes key identifiers, sector and regional classifications, and market cap segmentation to support flexible filtering and aggregation across your investment universe.\n\nDesigned for equity analysts, portfolio managers, and ESG specialists at asset managers and banks, this dataset streamlines quantitative research workflows by consolidating pricing, fundamentals, and ESG data in a single, query-ready format. Analyze revenue trends alongside stock performance, evaluate net debt positions by sector, or screen companies based on governance scores and earnings growth—all within your Snowflake environment. The standardized schema and consistent identifiers make it straightforward to join tables and build repeatable analytical models.",
+   "sampleQuestions": [
+    "Which technology sector companies in North America had positive net income growth and an ESG score above 70 in the most recent quarter?",
+    "What was the average daily trading volume by market cap band for European issuers over the past six months?",
+    "How did revenue and EBITDA margin trends correlate with environmental pillar scores for mid-cap companies in APAC during the last fiscal year?",
+    "Which large-cap issuers experienced the highest volatility in closing prices while maintaining governance scores above 80?"
+   ],
+   "model": "claude-sonnet-4-5",
+   "createdAt": "2026-12-01 13:04",
+   "provenance": {
+    "source": "live",
+    "ms": 8153
+   }
+  },
+  "Premium": {
+   "tier": "Premium",
+   "title": "Northwind Issuer Intelligence – Premium",
+   "subtitle": "Enhanced corporate data: VWAP pricing, adjusted EBITDA, ESG scores, carbon metrics and credit events",
+   "description": "Northwind Issuer Intelligence Premium delivers comprehensive corporate reference data, daily pricing with volume-weighted averages, quarterly fundamentals including analyst-adjusted EBITDA, and monthly ESG scores with carbon intensity metrics. Track credit events across downgrades, upgrades, outlook changes and covenant waivers with severity classifications. Coverage spans thousands of issuers across North America, EMEA and APAC, categorized by sector, market capitalization band and country of incorporation.\n\nThis dataset supports portfolio analysis, risk monitoring and ESG integration workflows. Combine pricing data with fundamental performance metrics to assess valuation trends, monitor credit event timelines alongside financial health indicators, or screen issuers by carbon intensity and controversy exposure. All data is synthetic and provided for development, testing and demonstration purposes within your Snowflake environment.",
+   "sampleQuestions": [
+    "Which large-cap technology sector issuers in North America had controversy flags in the most recent month?",
+    "What is the average analyst-adjusted EBITDA margin by sector for the latest fiscal quarter?",
+    "Show me all high-severity credit events in EMEA during the past six months with the issuer's current market cap band",
+    "Which issuers have carbon intensity above 500 tonnes per million revenue and experienced a downgrade event this year?"
+   ],
+   "model": "claude-sonnet-4-5",
+   "createdAt": "2026-12-01 13:04",
+   "provenance": {
+    "source": "live",
+    "ms": 7892
+   }
+  }
+ },
+ "consumers": {
+  "C01": {
+   "consumer": {
+    "consumerId": "C01",
+    "consumerName": "Kelvaro Asset Management",
+    "tier": "Premium",
+    "region": "North America",
+    "segment": "Asset manager",
+    "customerSince": "2023-03-01",
+    "renewalDate": "2027-03-31",
+    "annualFeeUsd": 275000,
+    "daysToRenewal": 124,
+    "reads30d": 3687,
+    "priorAvg30d": 3600,
+    "changePct": 2.4,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 171,
+     "DAILY_PRICES": 126,
+     "ESG_SCORES": 211,
+     "FUNDAMENTALS_QUARTERLY": 305
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 169,
+     "DAILY_PRICES": 127,
+     "ESG_SCORES": 213,
+     "FUNDAMENTALS_QUARTERLY": 342
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 175,
+     "DAILY_PRICES": 139,
+     "ESG_SCORES": 217,
+     "FUNDAMENTALS_QUARTERLY": 315
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 149,
+     "DAILY_PRICES": 129,
+     "ESG_SCORES": 211,
+     "FUNDAMENTALS_QUARTERLY": 322
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 177,
+     "DAILY_PRICES": 112,
+     "ESG_SCORES": 221,
+     "FUNDAMENTALS_QUARTERLY": 336
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 178,
+     "DAILY_PRICES": 142,
+     "ESG_SCORES": 219,
+     "FUNDAMENTALS_QUARTERLY": 303
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 181,
+     "DAILY_PRICES": 132,
+     "ESG_SCORES": 215,
+     "FUNDAMENTALS_QUARTERLY": 314
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 166,
+     "DAILY_PRICES": 121,
+     "ESG_SCORES": 220,
+     "FUNDAMENTALS_QUARTERLY": 327
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 179,
+     "DAILY_PRICES": 138,
+     "ESG_SCORES": 218,
+     "FUNDAMENTALS_QUARTERLY": 314
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 152,
+     "DAILY_PRICES": 131,
+     "ESG_SCORES": 225,
+     "FUNDAMENTALS_QUARTERLY": 301
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 175,
+     "DAILY_PRICES": 117,
+     "ESG_SCORES": 248,
+     "FUNDAMENTALS_QUARTERLY": 318
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 175,
+     "DAILY_PRICES": 117,
+     "ESG_SCORES": 223,
+     "FUNDAMENTALS_QUARTERLY": 304
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 163,
+     "DAILY_PRICES": 134,
+     "ESG_SCORES": 213,
+     "FUNDAMENTALS_QUARTERLY": 351
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 169,
+     "DAILY_PRICES": 138,
+     "ESG_SCORES": 218,
+     "FUNDAMENTALS_QUARTERLY": 322
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 178,
+     "DAILY_PRICES": 126,
+     "ESG_SCORES": 225,
+     "FUNDAMENTALS_QUARTERLY": 353
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 179,
+     "DAILY_PRICES": 143,
+     "ESG_SCORES": 226,
+     "FUNDAMENTALS_QUARTERLY": 307
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 170,
+     "DAILY_PRICES": 128,
+     "ESG_SCORES": 223,
+     "FUNDAMENTALS_QUARTERLY": 325
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 165,
+     "DAILY_PRICES": 137,
+     "ESG_SCORES": 233,
+     "FUNDAMENTALS_QUARTERLY": 314
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 160,
+     "DAILY_PRICES": 126,
+     "ESG_SCORES": 245,
+     "FUNDAMENTALS_QUARTERLY": 292
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 173,
+     "DAILY_PRICES": 131,
+     "ESG_SCORES": 229,
+     "FUNDAMENTALS_QUARTERLY": 293
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 164,
+     "DAILY_PRICES": 133,
+     "ESG_SCORES": 214,
+     "FUNDAMENTALS_QUARTERLY": 298
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 166,
+     "DAILY_PRICES": 133,
+     "ESG_SCORES": 223,
+     "FUNDAMENTALS_QUARTERLY": 333
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 170,
+     "DAILY_PRICES": 126,
+     "ESG_SCORES": 226,
+     "FUNDAMENTALS_QUARTERLY": 309
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 183,
+     "DAILY_PRICES": 149,
+     "ESG_SCORES": 219,
+     "FUNDAMENTALS_QUARTERLY": 309
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 169,
+     "DAILY_PRICES": 126,
+     "ESG_SCORES": 238,
+     "FUNDAMENTALS_QUARTERLY": 313
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 150,
+     "DAILY_PRICES": 117,
+     "ESG_SCORES": 214,
+     "FUNDAMENTALS_QUARTERLY": 302
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "REVENUE_MUSD",
+     "minTier": "Basic",
+     "reads30d": 291,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 271,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "SOCIAL_SCORE",
+     "minTier": "Standard",
+     "reads30d": 249,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "FISCAL_QUARTER",
+     "minTier": "Basic",
+     "reads30d": 239,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "SECTOR",
+     "minTier": "Basic",
+     "reads30d": 238,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 227,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "EPS",
+     "minTier": "Standard",
+     "reads30d": 211,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "CONTROVERSY_FLAG",
+     "minTier": "Premium",
+     "reads30d": 165,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 579
+   }
+  },
+  "C02": {
+   "consumer": {
+    "consumerId": "C02",
+    "consumerName": "Dunvarra Partners",
+    "tier": "Standard",
+    "region": "North America",
+    "segment": "Hedge fund",
+    "customerSince": "2024-06-01",
+    "renewalDate": "2027-06-30",
+    "annualFeeUsd": 120000,
+    "daysToRenewal": 215,
+    "reads30d": 3095,
+    "priorAvg30d": 3041,
+    "changePct": 1.8,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 203,
+     "DAILY_PRICES": 85,
+     "ESG_SCORES": 104,
+     "FUNDAMENTALS_QUARTERLY": 291
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 223,
+     "DAILY_PRICES": 71,
+     "ESG_SCORES": 96,
+     "FUNDAMENTALS_QUARTERLY": 281
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 230,
+     "DAILY_PRICES": 71,
+     "ESG_SCORES": 102,
+     "FUNDAMENTALS_QUARTERLY": 303
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 215,
+     "DAILY_PRICES": 75,
+     "ESG_SCORES": 121,
+     "FUNDAMENTALS_QUARTERLY": 318
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 235,
+     "DAILY_PRICES": 71,
+     "ESG_SCORES": 106,
+     "FUNDAMENTALS_QUARTERLY": 324
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 221,
+     "DAILY_PRICES": 83,
+     "ESG_SCORES": 115,
+     "FUNDAMENTALS_QUARTERLY": 314
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 221,
+     "DAILY_PRICES": 76,
+     "ESG_SCORES": 99,
+     "FUNDAMENTALS_QUARTERLY": 274
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 232,
+     "DAILY_PRICES": 83,
+     "ESG_SCORES": 111,
+     "FUNDAMENTALS_QUARTERLY": 296
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 222,
+     "DAILY_PRICES": 92,
+     "ESG_SCORES": 116,
+     "FUNDAMENTALS_QUARTERLY": 303
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 232,
+     "DAILY_PRICES": 81,
+     "ESG_SCORES": 110,
+     "FUNDAMENTALS_QUARTERLY": 310
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 233,
+     "DAILY_PRICES": 82,
+     "ESG_SCORES": 126,
+     "FUNDAMENTALS_QUARTERLY": 308
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 207,
+     "DAILY_PRICES": 81,
+     "ESG_SCORES": 118,
+     "FUNDAMENTALS_QUARTERLY": 301
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 225,
+     "DAILY_PRICES": 77,
+     "ESG_SCORES": 109,
+     "FUNDAMENTALS_QUARTERLY": 294
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 217,
+     "DAILY_PRICES": 79,
+     "ESG_SCORES": 115,
+     "FUNDAMENTALS_QUARTERLY": 298
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 218,
+     "DAILY_PRICES": 82,
+     "ESG_SCORES": 98,
+     "FUNDAMENTALS_QUARTERLY": 317
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 219,
+     "DAILY_PRICES": 85,
+     "ESG_SCORES": 105,
+     "FUNDAMENTALS_QUARTERLY": 299
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 232,
+     "DAILY_PRICES": 76,
+     "ESG_SCORES": 110,
+     "FUNDAMENTALS_QUARTERLY": 323
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 219,
+     "DAILY_PRICES": 91,
+     "ESG_SCORES": 107,
+     "FUNDAMENTALS_QUARTERLY": 313
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 212,
+     "DAILY_PRICES": 71,
+     "ESG_SCORES": 107,
+     "FUNDAMENTALS_QUARTERLY": 288
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 225,
+     "DAILY_PRICES": 74,
+     "ESG_SCORES": 109,
+     "FUNDAMENTALS_QUARTERLY": 292
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 228,
+     "DAILY_PRICES": 67,
+     "ESG_SCORES": 111,
+     "FUNDAMENTALS_QUARTERLY": 296
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 222,
+     "DAILY_PRICES": 78,
+     "ESG_SCORES": 109,
+     "FUNDAMENTALS_QUARTERLY": 275
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 219,
+     "DAILY_PRICES": 88,
+     "ESG_SCORES": 115,
+     "FUNDAMENTALS_QUARTERLY": 289
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 216,
+     "DAILY_PRICES": 83,
+     "ESG_SCORES": 118,
+     "FUNDAMENTALS_QUARTERLY": 287
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 208,
+     "DAILY_PRICES": 90,
+     "ESG_SCORES": 116,
+     "FUNDAMENTALS_QUARTERLY": 299
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 210,
+     "DAILY_PRICES": 74,
+     "ESG_SCORES": 97,
+     "FUNDAMENTALS_QUARTERLY": 283
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "FISCAL_QUARTER",
+     "minTier": "Basic",
+     "reads30d": 325,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "NET_DEBT_MUSD",
+     "minTier": "Standard",
+     "reads30d": 302,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "PERIOD_END",
+     "minTier": "Basic",
+     "reads30d": 237,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "REGION",
+     "minTier": "Basic",
+     "reads30d": 223,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 218,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "GOV_SCORE",
+     "minTier": "Standard",
+     "reads30d": 199,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 195,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "ISSUER_NAME",
+     "minTier": "Basic",
+     "reads30d": 191,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 530
+   }
+  },
+  "C03": {
+   "consumer": {
+    "consumerId": "C03",
+    "consumerName": "Selvandi Securities",
+    "tier": "Standard",
+    "region": "EMEA",
+    "segment": "Broker-dealer",
+    "customerSince": "2024-01-15",
+    "renewalDate": "2027-01-31",
+    "annualFeeUsd": 120000,
+    "daysToRenewal": 65,
+    "reads30d": 3572,
+    "priorAvg30d": 3432,
+    "changePct": 4.1,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 184,
+     "DAILY_PRICES": 119,
+     "ESG_SCORES": 327,
+     "FUNDAMENTALS_QUARTERLY": 195
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 182,
+     "DAILY_PRICES": 116,
+     "ESG_SCORES": 303,
+     "FUNDAMENTALS_QUARTERLY": 170
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 195,
+     "DAILY_PRICES": 115,
+     "ESG_SCORES": 286,
+     "FUNDAMENTALS_QUARTERLY": 198
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 191,
+     "DAILY_PRICES": 116,
+     "ESG_SCORES": 293,
+     "FUNDAMENTALS_QUARTERLY": 180
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 199,
+     "DAILY_PRICES": 119,
+     "ESG_SCORES": 285,
+     "FUNDAMENTALS_QUARTERLY": 179
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 189,
+     "DAILY_PRICES": 122,
+     "ESG_SCORES": 322,
+     "FUNDAMENTALS_QUARTERLY": 199
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 208,
+     "DAILY_PRICES": 108,
+     "ESG_SCORES": 290,
+     "FUNDAMENTALS_QUARTERLY": 180
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 201,
+     "DAILY_PRICES": 112,
+     "ESG_SCORES": 307,
+     "FUNDAMENTALS_QUARTERLY": 178
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 193,
+     "DAILY_PRICES": 118,
+     "ESG_SCORES": 318,
+     "FUNDAMENTALS_QUARTERLY": 183
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 212,
+     "DAILY_PRICES": 118,
+     "ESG_SCORES": 325,
+     "FUNDAMENTALS_QUARTERLY": 194
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 194,
+     "DAILY_PRICES": 102,
+     "ESG_SCORES": 344,
+     "FUNDAMENTALS_QUARTERLY": 193
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 195,
+     "DAILY_PRICES": 105,
+     "ESG_SCORES": 310,
+     "FUNDAMENTALS_QUARTERLY": 186
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 187,
+     "DAILY_PRICES": 106,
+     "ESG_SCORES": 300,
+     "FUNDAMENTALS_QUARTERLY": 178
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 192,
+     "DAILY_PRICES": 101,
+     "ESG_SCORES": 325,
+     "FUNDAMENTALS_QUARTERLY": 192
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 200,
+     "DAILY_PRICES": 120,
+     "ESG_SCORES": 286,
+     "FUNDAMENTALS_QUARTERLY": 189
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 196,
+     "DAILY_PRICES": 115,
+     "ESG_SCORES": 307,
+     "FUNDAMENTALS_QUARTERLY": 187
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 191,
+     "DAILY_PRICES": 122,
+     "ESG_SCORES": 259,
+     "FUNDAMENTALS_QUARTERLY": 188
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 211,
+     "DAILY_PRICES": 106,
+     "ESG_SCORES": 316,
+     "FUNDAMENTALS_QUARTERLY": 181
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 208,
+     "DAILY_PRICES": 108,
+     "ESG_SCORES": 301,
+     "FUNDAMENTALS_QUARTERLY": 187
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 194,
+     "DAILY_PRICES": 111,
+     "ESG_SCORES": 332,
+     "FUNDAMENTALS_QUARTERLY": 188
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 182,
+     "DAILY_PRICES": 97,
+     "ESG_SCORES": 334,
+     "FUNDAMENTALS_QUARTERLY": 190
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 192,
+     "DAILY_PRICES": 120,
+     "ESG_SCORES": 292,
+     "FUNDAMENTALS_QUARTERLY": 178
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 191,
+     "DAILY_PRICES": 104,
+     "ESG_SCORES": 301,
+     "FUNDAMENTALS_QUARTERLY": 191
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 198,
+     "DAILY_PRICES": 121,
+     "ESG_SCORES": 339,
+     "FUNDAMENTALS_QUARTERLY": 197
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 198,
+     "DAILY_PRICES": 113,
+     "ESG_SCORES": 324,
+     "FUNDAMENTALS_QUARTERLY": 176
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 189,
+     "DAILY_PRICES": 110,
+     "ESG_SCORES": 297,
+     "FUNDAMENTALS_QUARTERLY": 175
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "ESG_SCORES",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 432,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "ESG_SCORE",
+     "minTier": "Basic",
+     "reads30d": 366,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "CLOSE_PX",
+     "minTier": "Basic",
+     "reads30d": 244,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "TICKER",
+     "minTier": "Basic",
+     "reads30d": 228,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "REGION",
+     "minTier": "Basic",
+     "reads30d": 195,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "GOV_SCORE",
+     "minTier": "Standard",
+     "reads30d": 192,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "TRADE_DATE",
+     "minTier": "Basic",
+     "reads30d": 178,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "NET_DEBT_MUSD",
+     "minTier": "Standard",
+     "reads30d": 178,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 442
+   }
+  },
+  "C04": {
+   "consumer": {
+    "consumerId": "C04",
+    "consumerName": "Quillby Securities",
+    "tier": "Basic",
+    "region": "North America",
+    "segment": "Broker-dealer",
+    "customerSince": "2025-02-01",
+    "renewalDate": "2027-02-28",
+    "annualFeeUsd": 48000,
+    "daysToRenewal": 93,
+    "reads30d": 2309,
+    "priorAvg30d": 2124,
+    "changePct": 8.7,
+    "maskedReads30d": 162,
+    "maskedColumns": "ESG_SCORES.CARBON_INTENSITY"
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 163,
+     "DAILY_PRICES": 61,
+     "ESG_SCORES": 66,
+     "FUNDAMENTALS_QUARTERLY": 162
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 197,
+     "DAILY_PRICES": 47,
+     "ESG_SCORES": 59,
+     "FUNDAMENTALS_QUARTERLY": 208
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 170,
+     "DAILY_PRICES": 52,
+     "ESG_SCORES": 53,
+     "FUNDAMENTALS_QUARTERLY": 202
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 192,
+     "DAILY_PRICES": 60,
+     "ESG_SCORES": 59,
+     "FUNDAMENTALS_QUARTERLY": 182
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 212,
+     "DAILY_PRICES": 63,
+     "ESG_SCORES": 57,
+     "FUNDAMENTALS_QUARTERLY": 173
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 177,
+     "DAILY_PRICES": 50,
+     "ESG_SCORES": 40,
+     "FUNDAMENTALS_QUARTERLY": 184
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 171,
+     "DAILY_PRICES": 62,
+     "ESG_SCORES": 42,
+     "FUNDAMENTALS_QUARTERLY": 184
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 191,
+     "DAILY_PRICES": 56,
+     "ESG_SCORES": 54,
+     "FUNDAMENTALS_QUARTERLY": 187
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 188,
+     "DAILY_PRICES": 60,
+     "ESG_SCORES": 52,
+     "FUNDAMENTALS_QUARTERLY": 187
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 181,
+     "DAILY_PRICES": 56,
+     "ESG_SCORES": 67,
+     "FUNDAMENTALS_QUARTERLY": 209
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 172,
+     "DAILY_PRICES": 44,
+     "ESG_SCORES": 63,
+     "FUNDAMENTALS_QUARTERLY": 177
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 195,
+     "DAILY_PRICES": 64,
+     "ESG_SCORES": 53,
+     "FUNDAMENTALS_QUARTERLY": 190
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 187,
+     "DAILY_PRICES": 63,
+     "ESG_SCORES": 59,
+     "FUNDAMENTALS_QUARTERLY": 197
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 178,
+     "DAILY_PRICES": 55,
+     "ESG_SCORES": 54,
+     "FUNDAMENTALS_QUARTERLY": 201
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 169,
+     "DAILY_PRICES": 59,
+     "ESG_SCORES": 55,
+     "FUNDAMENTALS_QUARTERLY": 184
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 171,
+     "DAILY_PRICES": 55,
+     "ESG_SCORES": 55,
+     "FUNDAMENTALS_QUARTERLY": 177
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 181,
+     "DAILY_PRICES": 50,
+     "ESG_SCORES": 63,
+     "FUNDAMENTALS_QUARTERLY": 183
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 179,
+     "DAILY_PRICES": 57,
+     "ESG_SCORES": 95,
+     "FUNDAMENTALS_QUARTERLY": 196
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 175,
+     "DAILY_PRICES": 52,
+     "ESG_SCORES": 100,
+     "FUNDAMENTALS_QUARTERLY": 192
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 193,
+     "DAILY_PRICES": 55,
+     "ESG_SCORES": 92,
+     "FUNDAMENTALS_QUARTERLY": 210
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 178,
+     "DAILY_PRICES": 51,
+     "ESG_SCORES": 93,
+     "FUNDAMENTALS_QUARTERLY": 178
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 182,
+     "DAILY_PRICES": 63,
+     "ESG_SCORES": 92,
+     "FUNDAMENTALS_QUARTERLY": 193
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 182,
+     "DAILY_PRICES": 54,
+     "ESG_SCORES": 91,
+     "FUNDAMENTALS_QUARTERLY": 188
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 179,
+     "DAILY_PRICES": 63,
+     "ESG_SCORES": 93,
+     "FUNDAMENTALS_QUARTERLY": 199
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 194,
+     "DAILY_PRICES": 60,
+     "ESG_SCORES": 95,
+     "FUNDAMENTALS_QUARTERLY": 185
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 178,
+     "DAILY_PRICES": 58,
+     "ESG_SCORES": 82,
+     "FUNDAMENTALS_QUARTERLY": 171
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "PERIOD_END",
+     "minTier": "Basic",
+     "reads30d": 332,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "COUNTRY",
+     "minTier": "Basic",
+     "reads30d": 248,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "MARKET_CAP_BAND",
+     "minTier": "Basic",
+     "reads30d": 235,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "TICKER",
+     "minTier": "Basic",
+     "reads30d": 217,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "FISCAL_QUARTER",
+     "minTier": "Basic",
+     "reads30d": 197,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "REVENUE_MUSD",
+     "minTier": "Basic",
+     "reads30d": 178,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "AS_OF_MONTH",
+     "minTier": "Basic",
+     "reads30d": 173,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "CARBON_INTENSITY",
+     "minTier": "Premium",
+     "reads30d": 162,
+     "masked": true
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 475
+   }
+  },
+  "C05": {
+   "consumer": {
+    "consumerId": "C05",
+    "consumerName": "Ormavia Wealth",
+    "tier": "Basic",
+    "region": "EMEA",
+    "segment": "Wealth manager",
+    "customerSince": "2025-05-01",
+    "renewalDate": "2027-04-30",
+    "annualFeeUsd": 48000,
+    "daysToRenewal": 154,
+    "reads30d": 3061,
+    "priorAvg30d": 2942,
+    "changePct": 4,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 215,
+     "DAILY_PRICES": 69,
+     "ESG_SCORES": 232,
+     "FUNDAMENTALS_QUARTERLY": 198
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 208,
+     "DAILY_PRICES": 70,
+     "ESG_SCORES": 223,
+     "FUNDAMENTALS_QUARTERLY": 181
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 199,
+     "DAILY_PRICES": 76,
+     "ESG_SCORES": 231,
+     "FUNDAMENTALS_QUARTERLY": 213
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 217,
+     "DAILY_PRICES": 78,
+     "ESG_SCORES": 227,
+     "FUNDAMENTALS_QUARTERLY": 166
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 214,
+     "DAILY_PRICES": 76,
+     "ESG_SCORES": 238,
+     "FUNDAMENTALS_QUARTERLY": 198
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 212,
+     "DAILY_PRICES": 76,
+     "ESG_SCORES": 209,
+     "FUNDAMENTALS_QUARTERLY": 183
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 224,
+     "DAILY_PRICES": 71,
+     "ESG_SCORES": 199,
+     "FUNDAMENTALS_QUARTERLY": 208
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 234,
+     "DAILY_PRICES": 79,
+     "ESG_SCORES": 209,
+     "FUNDAMENTALS_QUARTERLY": 186
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 198,
+     "DAILY_PRICES": 76,
+     "ESG_SCORES": 195,
+     "FUNDAMENTALS_QUARTERLY": 182
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 210,
+     "DAILY_PRICES": 75,
+     "ESG_SCORES": 199,
+     "FUNDAMENTALS_QUARTERLY": 180
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 216,
+     "DAILY_PRICES": 75,
+     "ESG_SCORES": 185,
+     "FUNDAMENTALS_QUARTERLY": 197
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 207,
+     "DAILY_PRICES": 72,
+     "ESG_SCORES": 219,
+     "FUNDAMENTALS_QUARTERLY": 185
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 230,
+     "DAILY_PRICES": 67,
+     "ESG_SCORES": 240,
+     "FUNDAMENTALS_QUARTERLY": 190
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 193,
+     "DAILY_PRICES": 75,
+     "ESG_SCORES": 221,
+     "FUNDAMENTALS_QUARTERLY": 178
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 195,
+     "DAILY_PRICES": 81,
+     "ESG_SCORES": 206,
+     "FUNDAMENTALS_QUARTERLY": 197
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 207,
+     "DAILY_PRICES": 76,
+     "ESG_SCORES": 225,
+     "FUNDAMENTALS_QUARTERLY": 213
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 202,
+     "DAILY_PRICES": 73,
+     "ESG_SCORES": 217,
+     "FUNDAMENTALS_QUARTERLY": 188
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 199,
+     "DAILY_PRICES": 72,
+     "ESG_SCORES": 233,
+     "FUNDAMENTALS_QUARTERLY": 178
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 220,
+     "DAILY_PRICES": 76,
+     "ESG_SCORES": 216,
+     "FUNDAMENTALS_QUARTERLY": 185
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 216,
+     "DAILY_PRICES": 75,
+     "ESG_SCORES": 246,
+     "FUNDAMENTALS_QUARTERLY": 169
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 211,
+     "DAILY_PRICES": 84,
+     "ESG_SCORES": 206,
+     "FUNDAMENTALS_QUARTERLY": 200
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 220,
+     "DAILY_PRICES": 75,
+     "ESG_SCORES": 185,
+     "FUNDAMENTALS_QUARTERLY": 183
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 218,
+     "DAILY_PRICES": 72,
+     "ESG_SCORES": 213,
+     "FUNDAMENTALS_QUARTERLY": 191
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 214,
+     "DAILY_PRICES": 71,
+     "ESG_SCORES": 243,
+     "FUNDAMENTALS_QUARTERLY": 200
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 202,
+     "DAILY_PRICES": 83,
+     "ESG_SCORES": 225,
+     "FUNDAMENTALS_QUARTERLY": 187
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 192,
+     "DAILY_PRICES": 73,
+     "ESG_SCORES": 219,
+     "FUNDAMENTALS_QUARTERLY": 174
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "ESG_SCORES",
+     "column": "ESG_SCORE",
+     "minTier": "Basic",
+     "reads30d": 524,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "AS_OF_MONTH",
+     "minTier": "Basic",
+     "reads30d": 296,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 260,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "ISSUER_NAME",
+     "minTier": "Basic",
+     "reads30d": 245,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "TICKER",
+     "minTier": "Basic",
+     "reads30d": 225,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "REVENUE_MUSD",
+     "minTier": "Basic",
+     "reads30d": 204,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "FISCAL_QUARTER",
+     "minTier": "Basic",
+     "reads30d": 193,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "MARKET_CAP_BAND",
+     "minTier": "Basic",
+     "reads30d": 175,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 482
+   }
+  },
+  "C06": {
+   "consumer": {
+    "consumerId": "C06",
+    "consumerName": "Trevanti Capital",
+    "tier": "Premium",
+    "region": "EMEA",
+    "segment": "Asset manager",
+    "customerSince": "2022-09-01",
+    "renewalDate": "2027-09-30",
+    "annualFeeUsd": 275000,
+    "daysToRenewal": 307,
+    "reads30d": 4895,
+    "priorAvg30d": 4688,
+    "changePct": 4.4,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 240,
+     "DAILY_PRICES": 88,
+     "ESG_SCORES": 537,
+     "FUNDAMENTALS_QUARTERLY": 262
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 235,
+     "DAILY_PRICES": 93,
+     "ESG_SCORES": 517,
+     "FUNDAMENTALS_QUARTERLY": 258
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 221,
+     "DAILY_PRICES": 87,
+     "ESG_SCORES": 544,
+     "FUNDAMENTALS_QUARTERLY": 272
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 225,
+     "DAILY_PRICES": 92,
+     "ESG_SCORES": 516,
+     "FUNDAMENTALS_QUARTERLY": 258
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 218,
+     "DAILY_PRICES": 79,
+     "ESG_SCORES": 557,
+     "FUNDAMENTALS_QUARTERLY": 265
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 215,
+     "DAILY_PRICES": 85,
+     "ESG_SCORES": 464,
+     "FUNDAMENTALS_QUARTERLY": 270
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 209,
+     "DAILY_PRICES": 87,
+     "ESG_SCORES": 481,
+     "FUNDAMENTALS_QUARTERLY": 278
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 218,
+     "DAILY_PRICES": 76,
+     "ESG_SCORES": 507,
+     "FUNDAMENTALS_QUARTERLY": 258
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 243,
+     "DAILY_PRICES": 90,
+     "ESG_SCORES": 536,
+     "FUNDAMENTALS_QUARTERLY": 277
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 213,
+     "DAILY_PRICES": 80,
+     "ESG_SCORES": 534,
+     "FUNDAMENTALS_QUARTERLY": 264
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 216,
+     "DAILY_PRICES": 87,
+     "ESG_SCORES": 513,
+     "FUNDAMENTALS_QUARTERLY": 243
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 229,
+     "DAILY_PRICES": 82,
+     "ESG_SCORES": 522,
+     "FUNDAMENTALS_QUARTERLY": 272
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 219,
+     "DAILY_PRICES": 83,
+     "ESG_SCORES": 554,
+     "FUNDAMENTALS_QUARTERLY": 263
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 218,
+     "DAILY_PRICES": 83,
+     "ESG_SCORES": 528,
+     "FUNDAMENTALS_QUARTERLY": 277
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 223,
+     "DAILY_PRICES": 80,
+     "ESG_SCORES": 518,
+     "FUNDAMENTALS_QUARTERLY": 265
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 211,
+     "DAILY_PRICES": 86,
+     "ESG_SCORES": 504,
+     "FUNDAMENTALS_QUARTERLY": 245
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 239,
+     "DAILY_PRICES": 87,
+     "ESG_SCORES": 519,
+     "FUNDAMENTALS_QUARTERLY": 264
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 222,
+     "DAILY_PRICES": 83,
+     "ESG_SCORES": 498,
+     "FUNDAMENTALS_QUARTERLY": 294
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 250,
+     "DAILY_PRICES": 85,
+     "ESG_SCORES": 500,
+     "FUNDAMENTALS_QUARTERLY": 282
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 244,
+     "DAILY_PRICES": 83,
+     "ESG_SCORES": 526,
+     "FUNDAMENTALS_QUARTERLY": 276
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 242,
+     "DAILY_PRICES": 86,
+     "ESG_SCORES": 542,
+     "FUNDAMENTALS_QUARTERLY": 291
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 225,
+     "DAILY_PRICES": 85,
+     "ESG_SCORES": 483,
+     "FUNDAMENTALS_QUARTERLY": 245
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 238,
+     "DAILY_PRICES": 86,
+     "ESG_SCORES": 510,
+     "FUNDAMENTALS_QUARTERLY": 292
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 226,
+     "DAILY_PRICES": 98,
+     "ESG_SCORES": 559,
+     "FUNDAMENTALS_QUARTERLY": 271
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 214,
+     "DAILY_PRICES": 88,
+     "ESG_SCORES": 554,
+     "FUNDAMENTALS_QUARTERLY": 270
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 209,
+     "DAILY_PRICES": 78,
+     "ESG_SCORES": 463,
+     "FUNDAMENTALS_QUARTERLY": 257
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "ESG_SCORES",
+     "column": "CARBON_INTENSITY",
+     "minTier": "Premium",
+     "reads30d": 472,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "GOV_SCORE",
+     "minTier": "Standard",
+     "reads30d": 468,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "SOCIAL_SCORE",
+     "minTier": "Standard",
+     "reads30d": 434,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "ENV_SCORE",
+     "minTier": "Standard",
+     "reads30d": 292,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "PERIOD_END",
+     "minTier": "Basic",
+     "reads30d": 240,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "MARKET_CAP_BAND",
+     "minTier": "Basic",
+     "reads30d": 229,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "AS_OF_MONTH",
+     "minTier": "Basic",
+     "reads30d": 225,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "REVENUE_MUSD",
+     "minTier": "Basic",
+     "reads30d": 224,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 422
+   }
+  },
+  "C07": {
+   "consumer": {
+    "consumerId": "C07",
+    "consumerName": "Halvenna Investments",
+    "tier": "Standard",
+    "region": "EMEA",
+    "segment": "Pension fund",
+    "customerSince": "2024-10-01",
+    "renewalDate": "2027-09-30",
+    "annualFeeUsd": 120000,
+    "daysToRenewal": 307,
+    "reads30d": 2437,
+    "priorAvg30d": 2394,
+    "changePct": 1.8,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 131,
+     "DAILY_PRICES": 67,
+     "ESG_SCORES": 253,
+     "FUNDAMENTALS_QUARTERLY": 133
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 137,
+     "DAILY_PRICES": 67,
+     "ESG_SCORES": 225,
+     "FUNDAMENTALS_QUARTERLY": 127
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 130,
+     "DAILY_PRICES": 83,
+     "ESG_SCORES": 221,
+     "FUNDAMENTALS_QUARTERLY": 123
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 130,
+     "DAILY_PRICES": 71,
+     "ESG_SCORES": 236,
+     "FUNDAMENTALS_QUARTERLY": 123
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 126,
+     "DAILY_PRICES": 67,
+     "ESG_SCORES": 248,
+     "FUNDAMENTALS_QUARTERLY": 113
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 121,
+     "DAILY_PRICES": 74,
+     "ESG_SCORES": 238,
+     "FUNDAMENTALS_QUARTERLY": 125
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 121,
+     "DAILY_PRICES": 69,
+     "ESG_SCORES": 256,
+     "FUNDAMENTALS_QUARTERLY": 137
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 139,
+     "DAILY_PRICES": 88,
+     "ESG_SCORES": 235,
+     "FUNDAMENTALS_QUARTERLY": 111
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 134,
+     "DAILY_PRICES": 65,
+     "ESG_SCORES": 235,
+     "FUNDAMENTALS_QUARTERLY": 120
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 114,
+     "DAILY_PRICES": 66,
+     "ESG_SCORES": 229,
+     "FUNDAMENTALS_QUARTERLY": 121
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 120,
+     "DAILY_PRICES": 68,
+     "ESG_SCORES": 241,
+     "FUNDAMENTALS_QUARTERLY": 132
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 139,
+     "DAILY_PRICES": 87,
+     "ESG_SCORES": 238,
+     "FUNDAMENTALS_QUARTERLY": 114
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 134,
+     "DAILY_PRICES": 79,
+     "ESG_SCORES": 238,
+     "FUNDAMENTALS_QUARTERLY": 128
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 120,
+     "DAILY_PRICES": 67,
+     "ESG_SCORES": 230,
+     "FUNDAMENTALS_QUARTERLY": 122
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 120,
+     "DAILY_PRICES": 62,
+     "ESG_SCORES": 265,
+     "FUNDAMENTALS_QUARTERLY": 129
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 140,
+     "DAILY_PRICES": 85,
+     "ESG_SCORES": 230,
+     "FUNDAMENTALS_QUARTERLY": 113
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 134,
+     "DAILY_PRICES": 73,
+     "ESG_SCORES": 211,
+     "FUNDAMENTALS_QUARTERLY": 128
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 110,
+     "DAILY_PRICES": 74,
+     "ESG_SCORES": 234,
+     "FUNDAMENTALS_QUARTERLY": 137
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 131,
+     "DAILY_PRICES": 69,
+     "ESG_SCORES": 252,
+     "FUNDAMENTALS_QUARTERLY": 113
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 127,
+     "DAILY_PRICES": 68,
+     "ESG_SCORES": 233,
+     "FUNDAMENTALS_QUARTERLY": 132
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 129,
+     "DAILY_PRICES": 70,
+     "ESG_SCORES": 236,
+     "FUNDAMENTALS_QUARTERLY": 122
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 125,
+     "DAILY_PRICES": 88,
+     "ESG_SCORES": 244,
+     "FUNDAMENTALS_QUARTERLY": 124
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 144,
+     "DAILY_PRICES": 67,
+     "ESG_SCORES": 254,
+     "FUNDAMENTALS_QUARTERLY": 128
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 113,
+     "DAILY_PRICES": 59,
+     "ESG_SCORES": 225,
+     "FUNDAMENTALS_QUARTERLY": 116
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 123,
+     "DAILY_PRICES": 77,
+     "ESG_SCORES": 233,
+     "FUNDAMENTALS_QUARTERLY": 134
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 123,
+     "DAILY_PRICES": 68,
+     "ESG_SCORES": 218,
+     "FUNDAMENTALS_QUARTERLY": 112
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "ESG_SCORES",
+     "column": "ESG_SCORE",
+     "minTier": "Basic",
+     "reads30d": 446,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "TRADE_DATE",
+     "minTier": "Basic",
+     "reads30d": 223,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "SOCIAL_SCORE",
+     "minTier": "Standard",
+     "reads30d": 222,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "ISSUER_NAME",
+     "minTier": "Basic",
+     "reads30d": 191,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "NET_DEBT_MUSD",
+     "minTier": "Standard",
+     "reads30d": 164,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "TICKER",
+     "minTier": "Basic",
+     "reads30d": 160,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "AS_OF_MONTH",
+     "minTier": "Basic",
+     "reads30d": 144,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 134,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 425
+   }
+  },
+  "C08": {
+   "consumer": {
+    "consumerId": "C08",
+    "consumerName": "Nebrisa Advisors",
+    "tier": "Basic",
+    "region": "APAC",
+    "segment": "Wealth manager",
+    "customerSince": "2025-07-01",
+    "renewalDate": "2027-06-30",
+    "annualFeeUsd": 48000,
+    "daysToRenewal": 215,
+    "reads30d": 3594,
+    "priorAvg30d": 3623,
+    "changePct": -0.8,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 61,
+     "DAILY_PRICES": 722,
+     "ESG_SCORES": 32,
+     "FUNDAMENTALS_QUARTERLY": 32
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 61,
+     "DAILY_PRICES": 646,
+     "ESG_SCORES": 32,
+     "FUNDAMENTALS_QUARTERLY": 44
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 58,
+     "DAILY_PRICES": 723,
+     "ESG_SCORES": 35,
+     "FUNDAMENTALS_QUARTERLY": 43
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 62,
+     "DAILY_PRICES": 734,
+     "ESG_SCORES": 36,
+     "FUNDAMENTALS_QUARTERLY": 42
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 60,
+     "DAILY_PRICES": 726,
+     "ESG_SCORES": 29,
+     "FUNDAMENTALS_QUARTERLY": 34
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 64,
+     "DAILY_PRICES": 666,
+     "ESG_SCORES": 32,
+     "FUNDAMENTALS_QUARTERLY": 42
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 60,
+     "DAILY_PRICES": 678,
+     "ESG_SCORES": 39,
+     "FUNDAMENTALS_QUARTERLY": 38
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 55,
+     "DAILY_PRICES": 748,
+     "ESG_SCORES": 35,
+     "FUNDAMENTALS_QUARTERLY": 33
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 59,
+     "DAILY_PRICES": 754,
+     "ESG_SCORES": 26,
+     "FUNDAMENTALS_QUARTERLY": 42
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 63,
+     "DAILY_PRICES": 612,
+     "ESG_SCORES": 35,
+     "FUNDAMENTALS_QUARTERLY": 38
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 56,
+     "DAILY_PRICES": 645,
+     "ESG_SCORES": 29,
+     "FUNDAMENTALS_QUARTERLY": 44
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 55,
+     "DAILY_PRICES": 761,
+     "ESG_SCORES": 30,
+     "FUNDAMENTALS_QUARTERLY": 36
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 60,
+     "DAILY_PRICES": 729,
+     "ESG_SCORES": 36,
+     "FUNDAMENTALS_QUARTERLY": 39
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 66,
+     "DAILY_PRICES": 671,
+     "ESG_SCORES": 31,
+     "FUNDAMENTALS_QUARTERLY": 40
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 55,
+     "DAILY_PRICES": 712,
+     "ESG_SCORES": 28,
+     "FUNDAMENTALS_QUARTERLY": 36
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 59,
+     "DAILY_PRICES": 757,
+     "ESG_SCORES": 30,
+     "FUNDAMENTALS_QUARTERLY": 41
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 52,
+     "DAILY_PRICES": 738,
+     "ESG_SCORES": 30,
+     "FUNDAMENTALS_QUARTERLY": 41
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 56,
+     "DAILY_PRICES": 705,
+     "ESG_SCORES": 33,
+     "FUNDAMENTALS_QUARTERLY": 43
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 59,
+     "DAILY_PRICES": 733,
+     "ESG_SCORES": 33,
+     "FUNDAMENTALS_QUARTERLY": 38
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 64,
+     "DAILY_PRICES": 756,
+     "ESG_SCORES": 27,
+     "FUNDAMENTALS_QUARTERLY": 34
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 59,
+     "DAILY_PRICES": 768,
+     "ESG_SCORES": 32,
+     "FUNDAMENTALS_QUARTERLY": 41
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 61,
+     "DAILY_PRICES": 732,
+     "ESG_SCORES": 32,
+     "FUNDAMENTALS_QUARTERLY": 46
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 57,
+     "DAILY_PRICES": 661,
+     "ESG_SCORES": 35,
+     "FUNDAMENTALS_QUARTERLY": 43
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 55,
+     "DAILY_PRICES": 724,
+     "ESG_SCORES": 35,
+     "FUNDAMENTALS_QUARTERLY": 37
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 57,
+     "DAILY_PRICES": 679,
+     "ESG_SCORES": 29,
+     "FUNDAMENTALS_QUARTERLY": 42
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 63,
+     "DAILY_PRICES": 649,
+     "ESG_SCORES": 30,
+     "FUNDAMENTALS_QUARTERLY": 34
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "DAILY_PRICES",
+     "column": "CLOSE_PX",
+     "minTier": "Basic",
+     "reads30d": 1298,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "TRADE_DATE",
+     "minTier": "Basic",
+     "reads30d": 769,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "VOLUME",
+     "minTier": "Basic",
+     "reads30d": 500,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 449,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "COUNTRY",
+     "minTier": "Basic",
+     "reads30d": 71,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "NET_INCOME_MUSD",
+     "minTier": "Basic",
+     "reads30d": 71,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 62,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "ISSUER_NAME",
+     "minTier": "Basic",
+     "reads30d": 57,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 380
+   }
+  },
+  "C09": {
+   "consumer": {
+    "consumerId": "C09",
+    "consumerName": "Torvane Partners",
+    "tier": "Premium",
+    "region": "North America",
+    "segment": "Hedge fund",
+    "customerSince": "2023-01-15",
+    "renewalDate": "2027-01-15",
+    "annualFeeUsd": 275000,
+    "daysToRenewal": 49,
+    "reads30d": 151,
+    "priorAvg30d": 2337,
+    "changePct": -93.5,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 192,
+     "DAILY_PRICES": 48,
+     "ESG_SCORES": 220,
+     "FUNDAMENTALS_QUARTERLY": 209
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 212,
+     "DAILY_PRICES": 62,
+     "ESG_SCORES": 262,
+     "FUNDAMENTALS_QUARTERLY": 210
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 206,
+     "DAILY_PRICES": 52,
+     "ESG_SCORES": 249,
+     "FUNDAMENTALS_QUARTERLY": 226
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 211,
+     "DAILY_PRICES": 54,
+     "ESG_SCORES": 236,
+     "FUNDAMENTALS_QUARTERLY": 204
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 177,
+     "DAILY_PRICES": 57,
+     "ESG_SCORES": 226,
+     "FUNDAMENTALS_QUARTERLY": 206
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 201,
+     "DAILY_PRICES": 49,
+     "ESG_SCORES": 256,
+     "FUNDAMENTALS_QUARTERLY": 217
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 207,
+     "DAILY_PRICES": 51,
+     "ESG_SCORES": 258,
+     "FUNDAMENTALS_QUARTERLY": 228
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 195,
+     "DAILY_PRICES": 54,
+     "ESG_SCORES": 243,
+     "FUNDAMENTALS_QUARTERLY": 217
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 195,
+     "DAILY_PRICES": 55,
+     "ESG_SCORES": 265,
+     "FUNDAMENTALS_QUARTERLY": 214
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 182,
+     "DAILY_PRICES": 53,
+     "ESG_SCORES": 244,
+     "FUNDAMENTALS_QUARTERLY": 220
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 181,
+     "DAILY_PRICES": 57,
+     "ESG_SCORES": 273,
+     "FUNDAMENTALS_QUARTERLY": 190
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 221,
+     "DAILY_PRICES": 53,
+     "ESG_SCORES": 231,
+     "FUNDAMENTALS_QUARTERLY": 220
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 177,
+     "DAILY_PRICES": 53,
+     "ESG_SCORES": 267,
+     "FUNDAMENTALS_QUARTERLY": 216
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 206,
+     "DAILY_PRICES": 61,
+     "ESG_SCORES": 272,
+     "FUNDAMENTALS_QUARTERLY": 218
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 194,
+     "DAILY_PRICES": 56,
+     "ESG_SCORES": 253,
+     "FUNDAMENTALS_QUARTERLY": 226
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 196,
+     "DAILY_PRICES": 48,
+     "ESG_SCORES": 240,
+     "FUNDAMENTALS_QUARTERLY": 195
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 176,
+     "DAILY_PRICES": 53,
+     "ESG_SCORES": 254,
+     "FUNDAMENTALS_QUARTERLY": 204
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 96,
+     "DAILY_PRICES": 23,
+     "ESG_SCORES": 127,
+     "FUNDAMENTALS_QUARTERLY": 107
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 102,
+     "DAILY_PRICES": 20,
+     "ESG_SCORES": 131,
+     "FUNDAMENTALS_QUARTERLY": 116
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 99,
+     "DAILY_PRICES": 23,
+     "ESG_SCORES": 127,
+     "FUNDAMENTALS_QUARTERLY": 107
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 12,
+     "ESG_SCORES": 17,
+     "FUNDAMENTALS_QUARTERLY": 11
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 9,
+     "ESG_SCORES": 16,
+     "FUNDAMENTALS_QUARTERLY": 11
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 6,
+     "ESG_SCORES": 15,
+     "FUNDAMENTALS_QUARTERLY": 12
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 10,
+     "ESG_SCORES": 14,
+     "FUNDAMENTALS_QUARTERLY": 8
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 12,
+     "ESG_SCORES": 11,
+     "FUNDAMENTALS_QUARTERLY": 9
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 11,
+     "ESG_SCORES": 18,
+     "FUNDAMENTALS_QUARTERLY": 10
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "PERIOD_END",
+     "minTier": "Basic",
+     "reads30d": 27,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 19,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "ESG_SCORE",
+     "minTier": "Basic",
+     "reads30d": 17,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "EBITDA_MUSD",
+     "minTier": "Standard",
+     "reads30d": 17,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "COUNTRY",
+     "minTier": "Basic",
+     "reads30d": 16,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "TICKER",
+     "minTier": "Basic",
+     "reads30d": 15,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "AS_OF_MONTH",
+     "minTier": "Basic",
+     "reads30d": 15,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "SOCIAL_SCORE",
+     "minTier": "Standard",
+     "reads30d": 11,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 419
+   }
+  },
+  "C10": {
+   "consumer": {
+    "consumerId": "C10",
+    "consumerName": "Kairovo Asset Management",
+    "tier": "Standard",
+    "region": "APAC",
+    "segment": "Asset manager",
+    "customerSince": "2024-04-01",
+    "renewalDate": "2027-03-31",
+    "annualFeeUsd": 120000,
+    "daysToRenewal": 124,
+    "reads30d": 4247,
+    "priorAvg30d": 4122,
+    "changePct": 3,
+    "maskedReads30d": 38,
+    "maskedColumns": "DAILY_PRICES.VWAP"
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 67,
+     "DAILY_PRICES": 756,
+     "ESG_SCORES": 74,
+     "FUNDAMENTALS_QUARTERLY": 66
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 60,
+     "DAILY_PRICES": 737,
+     "ESG_SCORES": 65,
+     "FUNDAMENTALS_QUARTERLY": 80
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 56,
+     "DAILY_PRICES": 760,
+     "ESG_SCORES": 64,
+     "FUNDAMENTALS_QUARTERLY": 70
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 65,
+     "DAILY_PRICES": 720,
+     "ESG_SCORES": 71,
+     "FUNDAMENTALS_QUARTERLY": 76
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 63,
+     "DAILY_PRICES": 729,
+     "ESG_SCORES": 64,
+     "FUNDAMENTALS_QUARTERLY": 76
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 59,
+     "DAILY_PRICES": 795,
+     "ESG_SCORES": 68,
+     "FUNDAMENTALS_QUARTERLY": 77
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 59,
+     "DAILY_PRICES": 791,
+     "ESG_SCORES": 72,
+     "FUNDAMENTALS_QUARTERLY": 66
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 59,
+     "DAILY_PRICES": 779,
+     "ESG_SCORES": 80,
+     "FUNDAMENTALS_QUARTERLY": 70
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 57,
+     "DAILY_PRICES": 687,
+     "ESG_SCORES": 69,
+     "FUNDAMENTALS_QUARTERLY": 69
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 60,
+     "DAILY_PRICES": 780,
+     "ESG_SCORES": 67,
+     "FUNDAMENTALS_QUARTERLY": 76
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 62,
+     "DAILY_PRICES": 748,
+     "ESG_SCORES": 71,
+     "FUNDAMENTALS_QUARTERLY": 71
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 54,
+     "DAILY_PRICES": 838,
+     "ESG_SCORES": 72,
+     "FUNDAMENTALS_QUARTERLY": 75
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 62,
+     "DAILY_PRICES": 721,
+     "ESG_SCORES": 66,
+     "FUNDAMENTALS_QUARTERLY": 79
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 62,
+     "DAILY_PRICES": 754,
+     "ESG_SCORES": 66,
+     "FUNDAMENTALS_QUARTERLY": 73
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 57,
+     "DAILY_PRICES": 799,
+     "ESG_SCORES": 66,
+     "FUNDAMENTALS_QUARTERLY": 67
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 68,
+     "DAILY_PRICES": 744,
+     "ESG_SCORES": 70,
+     "FUNDAMENTALS_QUARTERLY": 77
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 59,
+     "DAILY_PRICES": 689,
+     "ESG_SCORES": 73,
+     "FUNDAMENTALS_QUARTERLY": 76
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 59,
+     "DAILY_PRICES": 692,
+     "ESG_SCORES": 70,
+     "FUNDAMENTALS_QUARTERLY": 72
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 55,
+     "DAILY_PRICES": 769,
+     "ESG_SCORES": 75,
+     "FUNDAMENTALS_QUARTERLY": 82
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 55,
+     "DAILY_PRICES": 813,
+     "ESG_SCORES": 65,
+     "FUNDAMENTALS_QUARTERLY": 72
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 67,
+     "DAILY_PRICES": 833,
+     "ESG_SCORES": 72,
+     "FUNDAMENTALS_QUARTERLY": 74
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 62,
+     "DAILY_PRICES": 744,
+     "ESG_SCORES": 77,
+     "FUNDAMENTALS_QUARTERLY": 78
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 60,
+     "DAILY_PRICES": 827,
+     "ESG_SCORES": 69,
+     "FUNDAMENTALS_QUARTERLY": 75
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 57,
+     "DAILY_PRICES": 685,
+     "ESG_SCORES": 67,
+     "FUNDAMENTALS_QUARTERLY": 76
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 56,
+     "DAILY_PRICES": 762,
+     "ESG_SCORES": 66,
+     "FUNDAMENTALS_QUARTERLY": 70
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 55,
+     "DAILY_PRICES": 774,
+     "ESG_SCORES": 62,
+     "FUNDAMENTALS_QUARTERLY": 72
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "DAILY_PRICES",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 1294,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "CLOSE_PX",
+     "minTier": "Basic",
+     "reads30d": 988,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "VOLUME",
+     "minTier": "Basic",
+     "reads30d": 573,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "TRADE_DATE",
+     "minTier": "Basic",
+     "reads30d": 482,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "SOCIAL_SCORE",
+     "minTier": "Standard",
+     "reads30d": 75,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 70,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "PERIOD_END",
+     "minTier": "Basic",
+     "reads30d": 70,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "GOV_SCORE",
+     "minTier": "Standard",
+     "reads30d": 64,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 435
+   }
+  },
+  "C11": {
+   "consumer": {
+    "consumerId": "C11",
+    "consumerName": "Fenwarra Capital",
+    "tier": "Basic",
+    "region": "APAC",
+    "segment": "Hedge fund",
+    "customerSince": "2025-09-01",
+    "renewalDate": "2027-08-31",
+    "annualFeeUsd": 48000,
+    "daysToRenewal": 277,
+    "reads30d": 3083,
+    "priorAvg30d": 2989,
+    "changePct": 3.1,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 43,
+     "DAILY_PRICES": 544,
+     "ESG_SCORES": 31,
+     "FUNDAMENTALS_QUARTERLY": 37
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 46,
+     "DAILY_PRICES": 566,
+     "ESG_SCORES": 35,
+     "FUNDAMENTALS_QUARTERLY": 45
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 40,
+     "DAILY_PRICES": 482,
+     "ESG_SCORES": 26,
+     "FUNDAMENTALS_QUARTERLY": 48
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 44,
+     "DAILY_PRICES": 600,
+     "ESG_SCORES": 31,
+     "FUNDAMENTALS_QUARTERLY": 48
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 45,
+     "DAILY_PRICES": 595,
+     "ESG_SCORES": 27,
+     "FUNDAMENTALS_QUARTERLY": 40
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 44,
+     "DAILY_PRICES": 547,
+     "ESG_SCORES": 30,
+     "FUNDAMENTALS_QUARTERLY": 41
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 39,
+     "DAILY_PRICES": 511,
+     "ESG_SCORES": 29,
+     "FUNDAMENTALS_QUARTERLY": 39
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 40,
+     "DAILY_PRICES": 567,
+     "ESG_SCORES": 27,
+     "FUNDAMENTALS_QUARTERLY": 42
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 47,
+     "DAILY_PRICES": 558,
+     "ESG_SCORES": 27,
+     "FUNDAMENTALS_QUARTERLY": 49
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 41,
+     "DAILY_PRICES": 577,
+     "ESG_SCORES": 29,
+     "FUNDAMENTALS_QUARTERLY": 44
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 45,
+     "DAILY_PRICES": 570,
+     "ESG_SCORES": 25,
+     "FUNDAMENTALS_QUARTERLY": 46
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 46,
+     "DAILY_PRICES": 627,
+     "ESG_SCORES": 29,
+     "FUNDAMENTALS_QUARTERLY": 41
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 45,
+     "DAILY_PRICES": 587,
+     "ESG_SCORES": 30,
+     "FUNDAMENTALS_QUARTERLY": 46
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 46,
+     "DAILY_PRICES": 634,
+     "ESG_SCORES": 28,
+     "FUNDAMENTALS_QUARTERLY": 43
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 41,
+     "DAILY_PRICES": 543,
+     "ESG_SCORES": 27,
+     "FUNDAMENTALS_QUARTERLY": 37
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 46,
+     "DAILY_PRICES": 568,
+     "ESG_SCORES": 28,
+     "FUNDAMENTALS_QUARTERLY": 48
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 42,
+     "DAILY_PRICES": 575,
+     "ESG_SCORES": 29,
+     "FUNDAMENTALS_QUARTERLY": 44
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 40,
+     "DAILY_PRICES": 605,
+     "ESG_SCORES": 29,
+     "FUNDAMENTALS_QUARTERLY": 43
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 35,
+     "DAILY_PRICES": 600,
+     "ESG_SCORES": 29,
+     "FUNDAMENTALS_QUARTERLY": 38
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 43,
+     "DAILY_PRICES": 609,
+     "ESG_SCORES": 32,
+     "FUNDAMENTALS_QUARTERLY": 45
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 47,
+     "DAILY_PRICES": 516,
+     "ESG_SCORES": 28,
+     "FUNDAMENTALS_QUARTERLY": 45
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 48,
+     "DAILY_PRICES": 586,
+     "ESG_SCORES": 26,
+     "FUNDAMENTALS_QUARTERLY": 50
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 44,
+     "DAILY_PRICES": 584,
+     "ESG_SCORES": 30,
+     "FUNDAMENTALS_QUARTERLY": 46
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 47,
+     "DAILY_PRICES": 562,
+     "ESG_SCORES": 34,
+     "FUNDAMENTALS_QUARTERLY": 39
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 39,
+     "DAILY_PRICES": 607,
+     "ESG_SCORES": 29,
+     "FUNDAMENTALS_QUARTERLY": 42
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 48,
+     "DAILY_PRICES": 545,
+     "ESG_SCORES": 27,
+     "FUNDAMENTALS_QUARTERLY": 47
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "DAILY_PRICES",
+     "column": "TRADE_DATE",
+     "minTier": "Basic",
+     "reads30d": 1161,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "CLOSE_PX",
+     "minTier": "Basic",
+     "reads30d": 629,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "VOLUME",
+     "minTier": "Basic",
+     "reads30d": 438,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 339,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "AS_OF_MONTH",
+     "minTier": "Basic",
+     "reads30d": 75,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "ISSUER_NAME",
+     "minTier": "Basic",
+     "reads30d": 70,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "FISCAL_QUARTER",
+     "minTier": "Basic",
+     "reads30d": 69,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "REGION",
+     "minTier": "Basic",
+     "reads30d": 63,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 430
+   }
+  },
+  "C12": {
+   "consumer": {
+    "consumerId": "C12",
+    "consumerName": "Ilvestra Research",
+    "tier": "Standard",
+    "region": "North America",
+    "segment": "Research firm",
+    "customerSince": "2024-08-01",
+    "renewalDate": "2027-07-31",
+    "annualFeeUsd": 120000,
+    "daysToRenewal": 246,
+    "reads30d": 4067,
+    "priorAvg30d": 4098,
+    "changePct": -0.7,
+    "maskedReads30d": 0,
+    "maskedColumns": null
+   },
+   "weekly": [
+    {
+     "week": "2026-06-01",
+     "COMPANY_REFERENCE": 188,
+     "DAILY_PRICES": 147,
+     "ESG_SCORES": 183,
+     "FUNDAMENTALS_QUARTERLY": 465
+    },
+    {
+     "week": "2026-06-08",
+     "COMPANY_REFERENCE": 182,
+     "DAILY_PRICES": 163,
+     "ESG_SCORES": 168,
+     "FUNDAMENTALS_QUARTERLY": 447
+    },
+    {
+     "week": "2026-06-15",
+     "COMPANY_REFERENCE": 179,
+     "DAILY_PRICES": 145,
+     "ESG_SCORES": 177,
+     "FUNDAMENTALS_QUARTERLY": 472
+    },
+    {
+     "week": "2026-06-22",
+     "COMPANY_REFERENCE": 183,
+     "DAILY_PRICES": 152,
+     "ESG_SCORES": 171,
+     "FUNDAMENTALS_QUARTERLY": 456
+    },
+    {
+     "week": "2026-06-29",
+     "COMPANY_REFERENCE": 187,
+     "DAILY_PRICES": 144,
+     "ESG_SCORES": 183,
+     "FUNDAMENTALS_QUARTERLY": 479
+    },
+    {
+     "week": "2026-07-06",
+     "COMPANY_REFERENCE": 193,
+     "DAILY_PRICES": 168,
+     "ESG_SCORES": 176,
+     "FUNDAMENTALS_QUARTERLY": 440
+    },
+    {
+     "week": "2026-07-13",
+     "COMPANY_REFERENCE": 188,
+     "DAILY_PRICES": 175,
+     "ESG_SCORES": 196,
+     "FUNDAMENTALS_QUARTERLY": 423
+    },
+    {
+     "week": "2026-07-20",
+     "COMPANY_REFERENCE": 183,
+     "DAILY_PRICES": 133,
+     "ESG_SCORES": 173,
+     "FUNDAMENTALS_QUARTERLY": 453
+    },
+    {
+     "week": "2026-07-27",
+     "COMPANY_REFERENCE": 176,
+     "DAILY_PRICES": 144,
+     "ESG_SCORES": 180,
+     "FUNDAMENTALS_QUARTERLY": 449
+    },
+    {
+     "week": "2026-08-03",
+     "COMPANY_REFERENCE": 175,
+     "DAILY_PRICES": 135,
+     "ESG_SCORES": 192,
+     "FUNDAMENTALS_QUARTERLY": 477
+    },
+    {
+     "week": "2026-08-10",
+     "COMPANY_REFERENCE": 161,
+     "DAILY_PRICES": 146,
+     "ESG_SCORES": 191,
+     "FUNDAMENTALS_QUARTERLY": 474
+    },
+    {
+     "week": "2026-08-17",
+     "COMPANY_REFERENCE": 173,
+     "DAILY_PRICES": 134,
+     "ESG_SCORES": 171,
+     "FUNDAMENTALS_QUARTERLY": 423
+    },
+    {
+     "week": "2026-08-24",
+     "COMPANY_REFERENCE": 190,
+     "DAILY_PRICES": 152,
+     "ESG_SCORES": 174,
+     "FUNDAMENTALS_QUARTERLY": 475
+    },
+    {
+     "week": "2026-08-31",
+     "COMPANY_REFERENCE": 170,
+     "DAILY_PRICES": 160,
+     "ESG_SCORES": 173,
+     "FUNDAMENTALS_QUARTERLY": 394
+    },
+    {
+     "week": "2026-09-07",
+     "COMPANY_REFERENCE": 162,
+     "DAILY_PRICES": 138,
+     "ESG_SCORES": 164,
+     "FUNDAMENTALS_QUARTERLY": 471
+    },
+    {
+     "week": "2026-09-14",
+     "COMPANY_REFERENCE": 156,
+     "DAILY_PRICES": 160,
+     "ESG_SCORES": 188,
+     "FUNDAMENTALS_QUARTERLY": 456
+    },
+    {
+     "week": "2026-09-21",
+     "COMPANY_REFERENCE": 170,
+     "DAILY_PRICES": 156,
+     "ESG_SCORES": 177,
+     "FUNDAMENTALS_QUARTERLY": 436
+    },
+    {
+     "week": "2026-09-28",
+     "COMPANY_REFERENCE": 167,
+     "DAILY_PRICES": 152,
+     "ESG_SCORES": 186,
+     "FUNDAMENTALS_QUARTERLY": 451
+    },
+    {
+     "week": "2026-10-05",
+     "COMPANY_REFERENCE": 181,
+     "DAILY_PRICES": 161,
+     "ESG_SCORES": 206,
+     "FUNDAMENTALS_QUARTERLY": 476
+    },
+    {
+     "week": "2026-10-12",
+     "COMPANY_REFERENCE": 188,
+     "DAILY_PRICES": 142,
+     "ESG_SCORES": 171,
+     "FUNDAMENTALS_QUARTERLY": 458
+    },
+    {
+     "week": "2026-10-19",
+     "COMPANY_REFERENCE": 186,
+     "DAILY_PRICES": 152,
+     "ESG_SCORES": 185,
+     "FUNDAMENTALS_QUARTERLY": 478
+    },
+    {
+     "week": "2026-10-26",
+     "COMPANY_REFERENCE": 177,
+     "DAILY_PRICES": 160,
+     "ESG_SCORES": 176,
+     "FUNDAMENTALS_QUARTERLY": 436
+    },
+    {
+     "week": "2026-11-02",
+     "COMPANY_REFERENCE": 153,
+     "DAILY_PRICES": 145,
+     "ESG_SCORES": 197,
+     "FUNDAMENTALS_QUARTERLY": 449
+    },
+    {
+     "week": "2026-11-09",
+     "COMPANY_REFERENCE": 184,
+     "DAILY_PRICES": 161,
+     "ESG_SCORES": 173,
+     "FUNDAMENTALS_QUARTERLY": 443
+    },
+    {
+     "week": "2026-11-16",
+     "COMPANY_REFERENCE": 180,
+     "DAILY_PRICES": 122,
+     "ESG_SCORES": 186,
+     "FUNDAMENTALS_QUARTERLY": 415
+    },
+    {
+     "week": "2026-11-23",
+     "COMPANY_REFERENCE": 165,
+     "DAILY_PRICES": 132,
+     "ESG_SCORES": 153,
+     "FUNDAMENTALS_QUARTERLY": 398
+    }
+   ],
+   "topColumns": [
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "PERIOD_END",
+     "minTier": "Basic",
+     "reads30d": 367,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "NET_INCOME_MUSD",
+     "minTier": "Basic",
+     "reads30d": 357,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 352,
+     "masked": false
+    },
+    {
+     "table": "ESG_SCORES",
+     "column": "ISSUER_ID",
+     "minTier": "Basic",
+     "reads30d": 218,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "EPS",
+     "minTier": "Standard",
+     "reads30d": 216,
+     "masked": false
+    },
+    {
+     "table": "DAILY_PRICES",
+     "column": "TRADE_DATE",
+     "minTier": "Basic",
+     "reads30d": 209,
+     "masked": false
+    },
+    {
+     "table": "COMPANY_REFERENCE",
+     "column": "TICKER",
+     "minTier": "Basic",
+     "reads30d": 208,
+     "masked": false
+    },
+    {
+     "table": "FUNDAMENTALS_QUARTERLY",
+     "column": "EBITDA_MUSD",
+     "minTier": "Standard",
+     "reads30d": 206,
+     "masked": false
+    }
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 413
+   }
+  }
+ },
+ "ask": {
+  "Standard|Which five Energy issuers have the highest carbon intensity in the latest month?": {
+   "tier": "Standard",
+   "question": "Which five Energy issuers have the highest carbon intensity in the latest month?",
+   "text": "I can't rank the Energy issuers by carbon intensity because none of the 5 rows for November 2026 (the latest month) has a value. Carbon intensity is a Premium-tier field, and it's not included in your subscription tier, so it comes back empty. The Energy issuers in that month are Dolmera Energy (DOLM), Lumbrak Resources (LUMB), Rastelle Petroleum (RAST), Zelmora Renewables (ZELM) and Kestrava Gas (KEST), but this list isn't a carbon-intensity ranking.",
+   "sql": "WITH __esg AS (\n  SELECT\n    as_of_month,\n    issuer_id,\n    carbon_intensity,\n    esg_score\n  FROM DATA_PRODUCT_DEMO.PRODUCT.ESG_SCORES\n), __co AS (\n  SELECT\n    issuer_id,\n    issuer_name,\n    sector,\n    ticker\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.issuer_name,\n  c.ticker,\n  e.as_of_month,\n  e.carbon_intensity,\n  e.esg_score\nFROM __esg AS e\nLEFT JOIN __co AS c\n  ON e.issuer_id = c.issuer_id\nWHERE\n  c.sector = 'Energy'\n  AND e.as_of_month = (\n    SELECT\n      MAX(as_of_month)\n    FROM __esg\n  )\nORDER BY\n  e.carbon_intensity DESC NULLS LAST\nLIMIT 5 /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "ISSUER_NAME",
+     "TICKER",
+     "AS_OF_MONTH",
+     "CARBON_INTENSITY",
+     "ESG_SCORE"
+    ],
+    "rows": [
+     [
+      "Dolmera Energy",
+      "DOLM",
+      "2026-11-01",
+      null,
+      61.1
+     ],
+     [
+      "Lumbrak Resources",
+      "LUMB",
+      "2026-11-01",
+      null,
+      40.5
+     ],
+     [
+      "Rastelle Petroleum",
+      "RAST",
+      "2026-11-01",
+      null,
+      46
+     ],
+     [
+      "Zelmora Renewables",
+      "ZELM",
+      "2026-11-01",
+      null,
+      64.7
+     ],
+     [
+      "Kestrava Gas",
+      "KEST",
+      "2026-11-01",
+      null,
+      59.6
+     ]
+    ]
+   },
+   "emptyColumns": [
+    "CARBON_INTENSITY"
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 15779
+   }
+  },
+  "Basic|Which five Energy issuers have the highest carbon intensity in the latest month?": {
+   "tier": "Basic",
+   "question": "Which five Energy issuers have the highest carbon intensity in the latest month?",
+   "text": "I can't rank Energy issuers by carbon intensity because the value is empty (NULL) for every one of them in the latest month (November 2026). Carbon intensity isn't included in your subscriber tier; it's a Premium-tier field. The query did return Energy issuers for that month, including Dolmera Energy (DOLM), Lumbrak Resources (LUMB), Rastelle Petroleum (RAST), Zelmora Renewables (ZELM) and Kestrava Gas (KEST), but with no carbon values their order means nothing, so they aren't the top five.",
+   "sql": "WITH __esg AS (\n  SELECT\n    as_of_month,\n    issuer_id,\n    carbon_intensity\n  FROM DATA_PRODUCT_DEMO.PRODUCT.ESG_SCORES\n), __co AS (\n  SELECT\n    issuer_id,\n    issuer_name,\n    sector,\n    ticker\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.issuer_name,\n  c.ticker,\n  e.as_of_month,\n  e.carbon_intensity\nFROM __esg AS e\nJOIN __co AS c\n  ON e.issuer_id = c.issuer_id\nWHERE\n  c.sector = 'Energy'\n  AND e.as_of_month = (\n    SELECT\n      MAX(as_of_month)\n    FROM __esg\n  )\nORDER BY\n  e.carbon_intensity DESC NULLS LAST\nLIMIT 5 /* Generated by Cortex */;",
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 16539
+   }
+  },
+  "Premium|Which five Energy issuers have the highest carbon intensity in the latest month?": {
+   "tier": "Premium",
+   "question": "Which five Energy issuers have the highest carbon intensity in the latest month?",
+   "text": "In November 2026, the latest month in the data, Dolmera Energy (DOLM) had the highest carbon intensity of any Energy issuer at 456.4 tonnes CO2e per USD million of revenue. Next came Rastelle Petroleum (407.4), Zelmora Renewables (322.0), Lumbrak Resources (278.7) and Kestrava Gas (259.3).",
+   "sql": "WITH __esg AS (\n  SELECT\n    as_of_month,\n    issuer_id,\n    carbon_intensity,\n    esg_score\n  FROM DATA_PRODUCT_DEMO.PRODUCT.ESG_SCORES\n), __co AS (\n  SELECT\n    issuer_id,\n    issuer_name,\n    sector,\n    ticker\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.issuer_name,\n  c.ticker,\n  e.as_of_month,\n  e.carbon_intensity,\n  e.esg_score\nFROM __esg AS e\nLEFT JOIN __co AS c\n  ON e.issuer_id = c.issuer_id\nWHERE\n  c.sector = 'Energy'\n  AND e.as_of_month = (\n    SELECT\n      MAX(as_of_month)\n    FROM __esg\n  )\nORDER BY\n  e.carbon_intensity DESC NULLS LAST\nLIMIT 5 /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "ISSUER_NAME",
+     "TICKER",
+     "AS_OF_MONTH",
+     "CARBON_INTENSITY",
+     "ESG_SCORE"
+    ],
+    "rows": [
+     [
+      "Dolmera Energy",
+      "DOLM",
+      "2026-11-01",
+      456.4,
+      61.1
+     ],
+     [
+      "Rastelle Petroleum",
+      "RAST",
+      "2026-11-01",
+      407.4,
+      46
+     ],
+     [
+      "Zelmora Renewables",
+      "ZELM",
+      "2026-11-01",
+      322,
+      64.7
+     ],
+     [
+      "Lumbrak Resources",
+      "LUMB",
+      "2026-11-01",
+      278.7,
+      40.5
+     ],
+     [
+      "Kestrava Gas",
+      "KEST",
+      "2026-11-01",
+      259.3,
+      59.6
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 16633
+   }
+  },
+  "Premium|What was total revenue by sector in 2026-Q3?": {
+   "tier": "Premium",
+   "question": "What was total revenue by sector in 2026-Q3?",
+   "text": "In 2026-Q3, Health Care had the most revenue at $19,266.9M, just ahead of Financials at $18,883.4M and Technology at $18,028.9M. Utilities had the least at $9,235.6M. All eight sectors together brought in about $113,405.7M.",
+   "sql": "WITH __fq AS (\n  SELECT\n    fiscal_quarter,\n    issuer_id,\n    revenue_musd\n  FROM DATA_PRODUCT_DEMO.PRODUCT.FUNDAMENTALS_QUARTERLY\n), __co AS (\n  SELECT\n    issuer_id,\n    sector\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.sector,\n  SUM(f.revenue_musd) AS total_revenue_musd\nFROM __fq AS f\nLEFT JOIN __co AS c\n  ON f.issuer_id = c.issuer_id\nWHERE\n  f.fiscal_quarter = '2026-Q3'\nGROUP BY\n  c.sector\nORDER BY\n  total_revenue_musd DESC NULLS LAST /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "SECTOR",
+     "TOTAL_REVENUE_MUSD"
+    ],
+    "rows": [
+     [
+      "Health Care",
+      19266.9
+     ],
+     [
+      "Financials",
+      18883.4
+     ],
+     [
+      "Technology",
+      18028.9
+     ],
+     [
+      "Energy",
+      14932.1
+     ],
+     [
+      "Materials",
+      12045.1
+     ],
+     [
+      "Industrials",
+      11529
+     ],
+     [
+      "Consumer",
+      9484.7
+     ],
+     [
+      "Utilities",
+      9235.6
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 12579
+   }
+  },
+  "Basic|What was total revenue by sector in 2026-Q3?": {
+   "tier": "Basic",
+   "question": "What was total revenue by sector in 2026-Q3?",
+   "text": "In 2026-Q3, total revenue across all eight sectors was about $113.4 billion ($113,405.7M). Health Care was highest at $19,266.9M, just ahead of Financials ($18,883.4M) and Technology ($18,028.9M). Utilities was lowest at $9,235.6M.",
+   "sql": "WITH __fq AS (\n  SELECT\n    fiscal_quarter,\n    issuer_id,\n    revenue_musd\n  FROM DATA_PRODUCT_DEMO.PRODUCT.FUNDAMENTALS_QUARTERLY\n), __co AS (\n  SELECT\n    issuer_id,\n    sector\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.sector,\n  SUM(f.revenue_musd) AS total_revenue_musd\nFROM __fq AS f\nLEFT JOIN __co AS c\n  ON f.issuer_id = c.issuer_id\nWHERE\n  f.fiscal_quarter = '2026-Q3'\nGROUP BY\n  c.sector\nORDER BY\n  total_revenue_musd DESC NULLS LAST /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "SECTOR",
+     "TOTAL_REVENUE_MUSD"
+    ],
+    "rows": [
+     [
+      "Health Care",
+      19266.9
+     ],
+     [
+      "Financials",
+      18883.4
+     ],
+     [
+      "Technology",
+      18028.9
+     ],
+     [
+      "Energy",
+      14932.1
+     ],
+     [
+      "Materials",
+      12045.1
+     ],
+     [
+      "Industrials",
+      11529
+     ],
+     [
+      "Consumer",
+      9484.7
+     ],
+     [
+      "Utilities",
+      9235.6
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 13079
+   }
+  },
+  "Standard|What was total revenue by sector in 2026-Q3?": {
+   "tier": "Standard",
+   "question": "What was total revenue by sector in 2026-Q3?",
+   "text": "Total revenue across all sectors in 2026-Q3 was about **$113.4 billion** (USD 113,405.7M). Health Care was highest at $19.27B, with Financials ($18.88B) and Technology ($18.03B) close behind. Utilities was lowest at $9.24B, just under Consumer at $9.48B.",
+   "sql": "WITH __fq AS (\n  SELECT\n    fiscal_quarter,\n    issuer_id,\n    revenue_musd\n  FROM DATA_PRODUCT_DEMO.PRODUCT.FUNDAMENTALS_QUARTERLY\n), __co AS (\n  SELECT\n    issuer_id,\n    sector\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  co.sector,\n  SUM(fq.revenue_musd) AS total_revenue_musd\nFROM __fq AS fq\nLEFT JOIN __co AS co\n  ON fq.issuer_id = co.issuer_id\nWHERE\n  fq.fiscal_quarter = '2026-Q3'\nGROUP BY\n  co.sector\nORDER BY\n  total_revenue_musd DESC NULLS LAST /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "SECTOR",
+     "TOTAL_REVENUE_MUSD"
+    ],
+    "rows": [
+     [
+      "Health Care",
+      19266.9
+     ],
+     [
+      "Financials",
+      18883.4
+     ],
+     [
+      "Technology",
+      18028.9
+     ],
+     [
+      "Energy",
+      14932.1
+     ],
+     [
+      "Materials",
+      12045.1
+     ],
+     [
+      "Industrials",
+      11529
+     ],
+     [
+      "Consumer",
+      9484.7
+     ],
+     [
+      "Utilities",
+      9235.6
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 14799
+   }
+  },
+  "Basic|Which five issuers had the highest reported EBITDA in 2026-Q3?": {
+   "tier": "Basic",
+   "question": "Which five issuers had the highest reported EBITDA in 2026-Q3?",
+   "text": "I can't name the top five issuers for 2026-Q3 because the data has no reported EBITDA values to rank. The field came back empty (NULL) for every issuer, which means reported EBITDA isn't included in your subscription tier. The five issuers the query returned (Arvelt Systems, Brisvane Bancorp, Corvanti Therapeutics, Dolmera Energy and Estrivo Industrial) are just the first rows listed, not a ranking.",
+   "sql": "WITH __fq AS (\n  SELECT\n    fiscal_quarter,\n    issuer_id,\n    ebitda_musd\n  FROM DATA_PRODUCT_DEMO.PRODUCT.FUNDAMENTALS_QUARTERLY\n), __co AS (\n  SELECT\n    issuer_id,\n    issuer_name,\n    ticker\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.issuer_name,\n  c.ticker,\n  f.ebitda_musd\nFROM __fq AS f\nLEFT JOIN __co AS c\n  ON f.issuer_id = c.issuer_id\nWHERE\n  f.fiscal_quarter = '2026-Q3'\nORDER BY\n  f.ebitda_musd DESC NULLS LAST\nLIMIT 5 /* Generated by Cortex */;",
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 11789
+   }
+  },
+  "Standard|Which five issuers had the highest reported EBITDA in 2026-Q3?": {
+   "tier": "Standard",
+   "question": "Which five issuers had the highest reported EBITDA in 2026-Q3?",
+   "text": "Jalvorn Shipping (JALV) reported the highest EBITDA in 2026-Q3 at $2,097.3M. Next were Gorvista Power at $1,530.2M, Lumbrak Resources at $1,286.8M, Zelmora Renewables at $1,210.6M and Arvelt Systems at $1,085.7M.",
+   "sql": "WITH __fq AS (\n  SELECT\n    fiscal_quarter,\n    issuer_id,\n    ebitda_musd\n  FROM DATA_PRODUCT_DEMO.PRODUCT.FUNDAMENTALS_QUARTERLY\n), __co AS (\n  SELECT\n    issuer_id,\n    issuer_name,\n    ticker\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.issuer_name,\n  c.ticker,\n  f.ebitda_musd\nFROM __fq AS f\nLEFT JOIN __co AS c\n  ON f.issuer_id = c.issuer_id\nWHERE\n  f.fiscal_quarter = '2026-Q3'\nORDER BY\n  f.ebitda_musd DESC NULLS LAST\nLIMIT 5 /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "ISSUER_NAME",
+     "TICKER",
+     "EBITDA_MUSD"
+    ],
+    "rows": [
+     [
+      "Jalvorn Shipping",
+      "JALV",
+      2097.3
+     ],
+     [
+      "Gorvista Power",
+      "GORV",
+      1530.2
+     ],
+     [
+      "Lumbrak Resources",
+      "LUMB",
+      1286.8
+     ],
+     [
+      "Zelmora Renewables",
+      "ZELM",
+      1210.6
+     ],
+     [
+      "Arvelt Systems",
+      "ARVE",
+      1085.7
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 13679
+   }
+  },
+  "Premium|Which five issuers had the highest reported EBITDA in 2026-Q3?": {
+   "tier": "Premium",
+   "question": "Which five issuers had the highest reported EBITDA in 2026-Q3?",
+   "text": "Jalvorn Shipping (JALV) reported the highest EBITDA in 2026-Q3 at $2,097.3M. Next came Gorvista Power ($1,530.2M), Lumbrak Resources ($1,286.8M), Zelmora Renewables ($1,210.6M) and Arvelt Systems ($1,085.7M). These are reported EBITDA figures, not analyst-adjusted ones.",
+   "sql": "WITH __fq AS (\n  SELECT\n    fiscal_quarter,\n    issuer_id,\n    ebitda_musd\n  FROM DATA_PRODUCT_DEMO.PRODUCT.FUNDAMENTALS_QUARTERLY\n), __co AS (\n  SELECT\n    issuer_id,\n    issuer_name,\n    ticker\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.issuer_name,\n  c.ticker,\n  f.ebitda_musd\nFROM __fq AS f\nLEFT JOIN __co AS c\n  ON f.issuer_id = c.issuer_id\nWHERE\n  f.fiscal_quarter = '2026-Q3'\nORDER BY\n  f.ebitda_musd DESC NULLS LAST\nLIMIT 5 /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "ISSUER_NAME",
+     "TICKER",
+     "EBITDA_MUSD"
+    ],
+    "rows": [
+     [
+      "Jalvorn Shipping",
+      "JALV",
+      2097.3
+     ],
+     [
+      "Gorvista Power",
+      "GORV",
+      1530.2
+     ],
+     [
+      "Lumbrak Resources",
+      "LUMB",
+      1286.8
+     ],
+     [
+      "Zelmora Renewables",
+      "ZELM",
+      1210.6
+     ],
+     [
+      "Arvelt Systems",
+      "ARVE",
+      1085.7
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 13787
+   }
+  },
+  "Premium|Which EMEA issuers have the lowest environmental pillar score in the latest month?": {
+   "tier": "Premium",
+   "question": "Which EMEA issuers have the lowest environmental pillar score in the latest month?",
+   "text": "In November 2026 (the latest month), Oskerra Software (OSKE, GB) had the lowest environmental pillar score among EMEA issuers, at 33.0. Pelvanto Bank (PELV, DE) came next at 42.9, then Rastelle Petroleum (RAST, GB) at 44.7. The table lists the 10 EMEA issuers with the lowest scores, ending with Tolmira Foods at 71.7.",
+   "sql": "WITH __esg AS (\n  SELECT\n    as_of_month,\n    issuer_id,\n    env_score\n  FROM DATA_PRODUCT_DEMO.PRODUCT.ESG_SCORES\n), __co AS (\n  SELECT\n    country,\n    issuer_id,\n    issuer_name,\n    region,\n    ticker\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.issuer_name,\n  c.ticker,\n  c.country,\n  e.as_of_month,\n  e.env_score\nFROM __esg AS e\nLEFT JOIN __co AS c\n  ON e.issuer_id = c.issuer_id\nWHERE\n  c.region = 'EMEA'\n  AND e.as_of_month = (\n    SELECT\n      MAX(as_of_month)\n    FROM __esg\n  )\nORDER BY\n  e.env_score ASC\nLIMIT 10 /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "ISSUER_NAME",
+     "TICKER",
+     "COUNTRY",
+     "AS_OF_MONTH",
+     "ENV_SCORE"
+    ],
+    "rows": [
+     [
+      "Oskerra Software",
+      "OSKE",
+      "GB",
+      "2026-11-01",
+      33
+     ],
+     [
+      "Pelvanto Bank",
+      "PELV",
+      "DE",
+      "2026-11-01",
+      42.9
+     ],
+     [
+      "Rastelle Petroleum",
+      "RAST",
+      "GB",
+      "2026-11-01",
+      44.7
+     ],
+     [
+      "Quorvik Pharma",
+      "QUOR",
+      "NL",
+      "2026-11-01",
+      48.7
+     ],
+     [
+      "Wendrix Digital",
+      "WEND",
+      "NL",
+      "2026-11-01",
+      52
+     ],
+     [
+      "Zelmora Renewables",
+      "ZELM",
+      "DE",
+      "2026-11-01",
+      55.7
+     ],
+     [
+      "Xalvero Assurance",
+      "XALV",
+      "FR",
+      "2026-11-01",
+      58.1
+     ],
+     [
+      "Ulvenor Utilities",
+      "ULVE",
+      "FR",
+      "2026-11-01",
+      58.3
+     ],
+     [
+      "Varkesh Chemicals",
+      "VARK",
+      "DE",
+      "2026-11-01",
+      69
+     ],
+     [
+      "Tolmira Foods",
+      "TOLM",
+      "FR",
+      "2026-11-01",
+      71.7
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 15480
+   }
+  },
+  "Basic|Which EMEA issuers have the lowest environmental pillar score in the latest month?": {
+   "tier": "Basic",
+   "question": "Which EMEA issuers have the lowest environmental pillar score in the latest month?",
+   "text": "I can't rank EMEA issuers by environmental pillar score: the field came back empty for all 10 issuers returned for the latest month (November 2026). The environmental pillar score is not included in your subscription tier. The data product lists it as a Standard tier and above field.\n\nThe 10 issuers in the table below have November 2026 ESG records, but their environmental scores are blank. If you want a ranking you can use now, I can rank EMEA issuers by overall ESG score instead.",
+   "sql": "WITH __esg AS (\n  SELECT\n    as_of_month,\n    issuer_id,\n    env_score\n  FROM DATA_PRODUCT_DEMO.PRODUCT.ESG_SCORES\n), __co AS (\n  SELECT\n    country,\n    issuer_id,\n    issuer_name,\n    region,\n    sector,\n    ticker\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.issuer_name,\n  c.ticker,\n  c.country,\n  c.sector,\n  e.as_of_month,\n  e.env_score\nFROM __esg AS e\nLEFT JOIN __co AS c\n  ON e.issuer_id = c.issuer_id\nWHERE\n  c.region = 'EMEA'\n  AND e.as_of_month = (\n    SELECT\n      MAX(as_of_month)\n    FROM __esg\n  )\nORDER BY\n  e.env_score ASC\nLIMIT 10 /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "ISSUER_NAME",
+     "TICKER",
+     "COUNTRY",
+     "SECTOR",
+     "AS_OF_MONTH",
+     "ENV_SCORE"
+    ],
+    "rows": [
+     [
+      "Oskerra Software",
+      "OSKE",
+      "GB",
+      "Technology",
+      "2026-11-01",
+      null
+     ],
+     [
+      "Pelvanto Bank",
+      "PELV",
+      "DE",
+      "Financials",
+      "2026-11-01",
+      null
+     ],
+     [
+      "Quorvik Pharma",
+      "QUOR",
+      "NL",
+      "Health Care",
+      "2026-11-01",
+      null
+     ],
+     [
+      "Rastelle Petroleum",
+      "RAST",
+      "GB",
+      "Energy",
+      "2026-11-01",
+      null
+     ],
+     [
+      "Selvarn Engineering",
+      "SELV",
+      "DE",
+      "Industrials",
+      "2026-11-01",
+      null
+     ],
+     [
+      "Tolmira Foods",
+      "TOLM",
+      "FR",
+      "Consumer",
+      "2026-11-01",
+      null
+     ],
+     [
+      "Ulvenor Utilities",
+      "ULVE",
+      "FR",
+      "Utilities",
+      "2026-11-01",
+      null
+     ],
+     [
+      "Varkesh Chemicals",
+      "VARK",
+      "DE",
+      "Materials",
+      "2026-11-01",
+      null
+     ],
+     [
+      "Wendrix Digital",
+      "WEND",
+      "NL",
+      "Technology",
+      "2026-11-01",
+      null
+     ],
+     [
+      "Xalvero Assurance",
+      "XALV",
+      "FR",
+      "Financials",
+      "2026-11-01",
+      null
+     ]
+    ]
+   },
+   "emptyColumns": [
+    "ENV_SCORE"
+   ],
+   "provenance": {
+    "source": "live",
+    "ms": 15660
+   }
+  },
+  "Standard|Which EMEA issuers have the lowest environmental pillar score in the latest month?": {
+   "tier": "Standard",
+   "question": "Which EMEA issuers have the lowest environmental pillar score in the latest month?",
+   "text": "For November 2026, the latest month, Oskerra Software (OSKE, GB) has the lowest environmental pillar score among EMEA issuers at 33.0. Pelvanto Bank (PELV, DE) is next at 42.9, then Rastelle Petroleum (RAST, GB) at 44.7 and Quorvik Pharma (QUOR, NL) at 48.7; the table below shows the 10 lowest.",
+   "sql": "WITH __esg AS (\n  SELECT\n    as_of_month,\n    issuer_id,\n    env_score\n  FROM DATA_PRODUCT_DEMO.PRODUCT.ESG_SCORES\n), __co AS (\n  SELECT\n    country,\n    issuer_id,\n    issuer_name,\n    region,\n    ticker\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  c.issuer_name,\n  c.ticker,\n  c.country,\n  e.as_of_month,\n  e.env_score\nFROM __esg AS e\nLEFT JOIN __co AS c\n  ON e.issuer_id = c.issuer_id\nWHERE\n  c.region = 'EMEA'\n  AND e.as_of_month = (\n    SELECT\n      MAX(as_of_month)\n    FROM __esg\n  )\nORDER BY\n  e.env_score ASC\nLIMIT 10 /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "ISSUER_NAME",
+     "TICKER",
+     "COUNTRY",
+     "AS_OF_MONTH",
+     "ENV_SCORE"
+    ],
+    "rows": [
+     [
+      "Oskerra Software",
+      "OSKE",
+      "GB",
+      "2026-11-01",
+      33
+     ],
+     [
+      "Pelvanto Bank",
+      "PELV",
+      "DE",
+      "2026-11-01",
+      42.9
+     ],
+     [
+      "Rastelle Petroleum",
+      "RAST",
+      "GB",
+      "2026-11-01",
+      44.7
+     ],
+     [
+      "Quorvik Pharma",
+      "QUOR",
+      "NL",
+      "2026-11-01",
+      48.7
+     ],
+     [
+      "Wendrix Digital",
+      "WEND",
+      "NL",
+      "2026-11-01",
+      52
+     ],
+     [
+      "Zelmora Renewables",
+      "ZELM",
+      "DE",
+      "2026-11-01",
+      55.7
+     ],
+     [
+      "Xalvero Assurance",
+      "XALV",
+      "FR",
+      "2026-11-01",
+      58.1
+     ],
+     [
+      "Ulvenor Utilities",
+      "ULVE",
+      "FR",
+      "2026-11-01",
+      58.3
+     ],
+     [
+      "Varkesh Chemicals",
+      "VARK",
+      "DE",
+      "2026-11-01",
+      69
+     ],
+     [
+      "Tolmira Foods",
+      "TOLM",
+      "FR",
+      "2026-11-01",
+      71.7
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 15776
+   }
+  },
+  "Premium|What was the average closing price of Technology issuers by month in 2026?": {
+   "tier": "Premium",
+   "question": "What was the average closing price of Technology issuers by month in 2026?",
+   "text": "Across the 7 Technology issuers, the average closing price rose from about $101.92 in January 2026 to $108.91 in November. It bottomed at $100.11 in May and peaked at $109.43 in October. November only runs to the data's cutoff date of November 27, and there's no December data yet.",
+   "sql": "WITH __px AS (\n  SELECT\n    trade_date,\n    issuer_id,\n    close_px\n  FROM DATA_PRODUCT_DEMO.PRODUCT.DAILY_PRICES\n), __co AS (\n  SELECT\n    issuer_id,\n    sector\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  DATE_TRUNC('MONTH', p.trade_date) AS month,\n  AVG(p.close_px) AS avg_close,\n  COUNT(DISTINCT p.issuer_id) AS issuers\nFROM __px AS p\nLEFT JOIN __co AS c\n  ON p.issuer_id = c.issuer_id\nWHERE\n  c.sector = 'Technology'\n  AND p.trade_date >= '2026-01-01'\n  AND p.trade_date < '2027-01-01'\nGROUP BY\n  1\nORDER BY\n  1 /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "MONTH",
+     "AVG_CLOSE",
+     "ISSUERS"
+    ],
+    "rows": [
+     [
+      "2026-01-01",
+      101.92142857,
+      7
+     ],
+     [
+      "2026-02-01",
+      102.77328571,
+      7
+     ],
+     [
+      "2026-03-01",
+      104.08733766,
+      7
+     ],
+     [
+      "2026-04-01",
+      102.1137013,
+      7
+     ],
+     [
+      "2026-05-01",
+      100.11292517,
+      7
+     ],
+     [
+      "2026-06-01",
+      103.53935065,
+      7
+     ],
+     [
+      "2026-07-01",
+      104.77906832,
+      7
+     ],
+     [
+      "2026-08-01",
+      105.25993197,
+      7
+     ],
+     [
+      "2026-09-01",
+      107.43811688,
+      7
+     ],
+     [
+      "2026-10-01",
+      109.42961039,
+      7
+     ],
+     [
+      "2026-11-01",
+      108.90707143,
+      7
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 12072
+   }
+  },
+  "Basic|What was the average closing price of Technology issuers by month in 2026?": {
+   "tier": "Basic",
+   "question": "What was the average closing price of Technology issuers by month in 2026?",
+   "text": "For the 7 Technology issuers, the average closing price went from about $104.69 in August 2026 to a high of $109.43 in October, then dipped slightly to $108.91 in November. The 2026 price data only starts in August, so there are no averages for January through July. November only covers trading days up to the data's as-of date of November 27.",
+   "sql": "WITH __px AS (\n  SELECT\n    trade_date,\n    issuer_id,\n    close_px\n  FROM DATA_PRODUCT_DEMO.PRODUCT.DAILY_PRICES\n), __co AS (\n  SELECT\n    issuer_id,\n    sector\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  DATE_TRUNC('MONTH', px.trade_date) AS month,\n  AVG(px.close_px) AS avg_close,\n  COUNT(DISTINCT px.issuer_id) AS issuers\nFROM __px AS px\nJOIN __co AS co\n  ON px.issuer_id = co.issuer_id\nWHERE\n  co.sector = 'Technology'\n  AND px.trade_date >= '2026-01-01'\n  AND px.trade_date < '2027-01-01'\nGROUP BY\n  1\nORDER BY\n  1 /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "MONTH",
+     "AVG_CLOSE",
+     "ISSUERS"
+    ],
+    "rows": [
+     [
+      "2026-08-01",
+      104.69142857,
+      7
+     ],
+     [
+      "2026-09-01",
+      107.43811688,
+      7
+     ],
+     [
+      "2026-10-01",
+      109.42961039,
+      7
+     ],
+     [
+      "2026-11-01",
+      108.90707143,
+      7
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 12804
+   }
+  },
+  "Standard|What was the average closing price of Technology issuers by month in 2026?": {
+   "tier": "Standard",
+   "question": "What was the average closing price of Technology issuers by month in 2026?",
+   "text": "In 2026, the average closing price for Technology issuers went from about $101.92 in January to $108.91 in November, with a high of about $109.43 in October and a low of about $100.11 in May. Each month covers the same 7 Technology issuers, and there's no December data yet because the data runs through 2026-11-27.",
+   "sql": "WITH __px AS (\n  SELECT\n    trade_date,\n    issuer_id,\n    close_px\n  FROM DATA_PRODUCT_DEMO.PRODUCT.DAILY_PRICES\n), __co AS (\n  SELECT\n    issuer_id,\n    sector\n  FROM DATA_PRODUCT_DEMO.PRODUCT.COMPANY_REFERENCE\n)\nSELECT\n  DATE_TRUNC('MONTH', p.trade_date) AS month_start,\n  AVG(p.close_px) AS avg_close,\n  COUNT(DISTINCT p.issuer_id) AS issuers,\n  COUNT(*) AS obs\nFROM __px AS p\nJOIN __co AS c\n  ON p.issuer_id = c.issuer_id\nWHERE\n  c.sector = 'Technology'\n  AND p.trade_date >= '2026-01-01'\n  AND p.trade_date < '2027-01-01'\nGROUP BY\n  1\nORDER BY\n  1 /* Generated by Cortex */;",
+   "table": {
+    "columns": [
+     "MONTH_START",
+     "AVG_CLOSE",
+     "ISSUERS",
+     "OBS"
+    ],
+    "rows": [
+     [
+      "2026-01-01",
+      101.92142857,
+      7,
+      154
+     ],
+     [
+      "2026-02-01",
+      102.77328571,
+      7,
+      140
+     ],
+     [
+      "2026-03-01",
+      104.08733766,
+      7,
+      154
+     ],
+     [
+      "2026-04-01",
+      102.1137013,
+      7,
+      154
+     ],
+     [
+      "2026-05-01",
+      100.11292517,
+      7,
+      147
+     ],
+     [
+      "2026-06-01",
+      103.53935065,
+      7,
+      154
+     ],
+     [
+      "2026-07-01",
+      104.77906832,
+      7,
+      161
+     ],
+     [
+      "2026-08-01",
+      105.25993197,
+      7,
+      147
+     ],
+     [
+      "2026-09-01",
+      107.43811688,
+      7,
+      154
+     ],
+     [
+      "2026-10-01",
+      109.42961039,
+      7,
+      154
+     ],
+     [
+      "2026-11-01",
+      108.90707143,
+      7,
+      140
+     ]
+    ]
+   },
+   "emptyColumns": [],
+   "provenance": {
+    "source": "live",
+    "ms": 17327
+   }
+  }
+ }
+}

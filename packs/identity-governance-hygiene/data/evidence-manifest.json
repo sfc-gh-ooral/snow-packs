@@ -1,0 +1,46 @@
+{
+  "seed": 20261210,
+  "as_of_date": "2026-12-01",
+  "counts": {
+    "identities": 240,
+    "applications": 6,
+    "accounts": 240,
+    "entitlements": 18,
+    "directory_groups": 6,
+    "assignments": 665,
+    "authentication_methods": 268,
+    "remediation_proposals": 107
+  },
+  "use_cases": [
+    {
+      "use_case": "OWNERLESS_ACCESS",
+      "label": "Ownerless access",
+      "findings": 15
+    },
+    {
+      "use_case": "STALE_LEAVER_ACCESS",
+      "label": "Stale leaver access",
+      "findings": 13
+    },
+    {
+      "use_case": "WEAK_AUTHENTICATION",
+      "label": "Weak authentication",
+      "findings": 46
+    },
+    {
+      "use_case": "EXCESSIVE_ACCESS",
+      "label": "Excessive access",
+      "findings": 29
+    },
+    {
+      "use_case": "POOR_DESCRIPTION",
+      "label": "Poor descriptions",
+      "findings": 4
+    }
+  ],
+  "open_findings": 107,
+  "critical_findings": 30,
+  "due_findings": 71,
+  "overdue_findings": 36,
+  "featured_identity": "ID-0013"
+}

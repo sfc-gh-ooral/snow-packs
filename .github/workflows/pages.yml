@@ -1,0 +1,123 @@
+name: Deploy site
+
+# Builds the whole site and publishes it with GitHub Pages: the home page, one catalog page per
+# industry, and every pack's landing page and hosted example.
+#
+#   plan      lists the packs that have a hosted example to build
+#   examples  builds each of those in parallel (one job per pack) with the Pages base path
+#   build     assembles the site from the catalog, the packs' docs/, and the built examples
+#   deploy    publishes it
+#
+# If any example fails, nothing is deployed and the previous site stays up.
+# Requires Settings > Pages > Source = "GitHub Actions".
+#
+# Pull requests that touch the site build run everything except the final deploy, so a broken build
+# is found before it reaches main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/pages.yml
+      - scripts/build_site.py
+      - scripts/build_example.sh
+      - home.html
+      - home.css
+      - home.js
+      - soon.html
+      - index.html
+      - verticals.json
+      - packs.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      packs: ${{ steps.list.outputs.packs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: |
+          ids=$(for dir in packs/*/; do
+                  id=$(basename "$dir")
+                  if [ -f "$dir/package.json" ] && grep -q '"build:example"' "$dir/package.json"; then echo "$id"; fi
+                done)
+          echo "packs=$(printf '%s\n' $ids | jq -R . | jq -sc 'map(select(length>0))')" >> "$GITHUB_OUTPUT"
+
+  examples:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        pack: ${{ fromJson(needs.plan.outputs.packs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: packs/${{ matrix.pack }}/package-lock.json
+      - name: Build the hosted example for ${{ matrix.pack }}
+        working-directory: packs/${{ matrix.pack }}
+        env:
+          PAGES_BASE_PATH: /snow-packs/packs/${{ matrix.pack }}/try
+        run: |
+          npm ci --no-audit --no-fund
+          bash "$GITHUB_WORKSPACE/scripts/build_example.sh"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: example-${{ matrix.pack }}
+          path: packs/${{ matrix.pack }}/docs/try
+          retention-days: 1
+          if-no-files-found: error
+
+  build:
+    needs: examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: example-*
+          path: _examples
+      - name: Put each built example in its pack
+        run: |
+          for dir in _examples/example-*/; do
+            id=$(basename "$dir"); id=${id#example-}
+            rm -rf "packs/$id/docs/try"
+            mv "$dir" "packs/$id/docs/try"
+          done
+      - name: Assemble site
+        run: python scripts/build_site.py --skip-builds --site-base /snow-packs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: ${{ github.event_name != 'pull_request' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
