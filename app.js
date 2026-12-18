@@ -12,6 +12,11 @@
   const drawer = document.querySelector("#drawer-content");
   const copyStatus = document.querySelector("#copy-status");
   const selection = { industry: "", function: "", outcome: "" };
+  // Industry pages (finserv/, hcls/ ...) live one folder down and set data-root="../"
+  // and data-vertical="<id>"; the main catalog sets neither.
+  const ROOT = document.documentElement.dataset.root || "";
+  const VERTICAL = document.documentElement.dataset.vertical || "";
+  const rooted = src => (/^(?:[a-z]+:|\/)/i.test(src) ? src : ROOT + src);
   let packs = [];
   let openPackId = "";
 
@@ -198,7 +203,7 @@
       for (const shot of [...column, ...column]) {
         const tile = element("figure", "wall-tile");
         const img = element("img");
-        img.src = shot.src;
+        img.src = rooted(shot.src);
         img.alt = "";
         img.width = 960;
         img.height = 600;
@@ -388,7 +393,7 @@
       frame.setAttribute("aria-hidden", "true");
       slides = pack.images.map((image, n) => {
         const img = element("img");
-        img.src = image.src;
+        img.src = rooted(image.src);
         img.alt = image.alt;
         img.width = 960;
         img.height = 600;
@@ -529,7 +534,7 @@
     const caption = element("p", "drawer-caption");
     const thumbs = element("div", "drawer-thumbs");
     const select = n => {
-      main.src = pack.images[n].src;
+      main.src = rooted(pack.images[n].src);
       main.alt = pack.images[n].alt;
       caption.textContent = pack.images[n].alt;
       thumbs.querySelectorAll("button").forEach((thumb, i) => thumb.setAttribute("aria-current", String(i === n)));
@@ -539,7 +544,7 @@
       thumb.type = "button";
       thumb.setAttribute("aria-label", `Show screenshot ${n + 1}: ${image.alt}`);
       const img = element("img");
-      img.src = image.src;
+      img.src = rooted(image.src);
       img.alt = "";
       img.width = 160;
       img.height = 100;
@@ -725,9 +730,16 @@
     outcomeTiles.replaceChildren();
     grid.replaceChildren();
     try {
-      const response = await fetch("./packs.json", { credentials: "omit", cache: "no-cache" });
+      const response = await fetch(`${ROOT || "./"}packs.json`, { credentials: "omit", cache: "no-cache" });
       if (!response.ok) throw new Error(`Catalog request failed (${response.status}).`);
       packs = validateCatalog(await response.json());
+      if (VERTICAL) {
+        const verticals = await fetch(`${ROOT}verticals.json`, { credentials: "omit", cache: "no-cache" });
+        if (!verticals.ok) throw new Error(`Verticals request failed (${verticals.status}).`);
+        const industries = (await verticals.json())[VERTICAL]?.industries;
+        if (!Array.isArray(industries)) throw new Error("Unknown vertical.");
+        packs = packs.filter(pack => industries.includes(pack.industry));
+      }
       const { pack, shared } = applyUrl();
       if (HERO_WALL) buildHeroWall();
       buildOutcomes();

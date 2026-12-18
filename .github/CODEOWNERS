@@ -1,2 +1,14 @@
-# Snowflake owners. Snowflake requires more than one employee listed.
-* @sfc-gh-ooral @sfc-gh-ccordeiro
+# One owner line per pack folder lists that pack's owner(s) plus a backup Snowflake employee.
+# GitHub only enforces owners who have write access to this repository. In a repository
+# owned by an organization, use a team (for example @org/finserv-packs) instead of people.
+# The last matching pattern wins, so keep pack folders below the default line.
+
+# Default and repository-level files: the maintainers.
+*                                  @sfc-gh-ooral @sfc-gh-ccordeiro
+/.github/                          @sfc-gh-ooral @sfc-gh-ccordeiro
+/scripts/                          @sfc-gh-ooral @sfc-gh-ccordeiro
+/verticals.json                    @sfc-gh-ooral @sfc-gh-ccordeiro
+
+# Packs.
+/packs/auto-finance-portfolio-analytics/  @sfc-gh-ooral @sfc-gh-ccordeiro
+/packs/attack-path-analysis/              @sfc-gh-siprasad @sfc-gh-ooral

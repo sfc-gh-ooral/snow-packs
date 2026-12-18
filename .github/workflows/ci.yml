@@ -20,9 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate packs.json and app.js
+      - name: Validate packs.json, verticals.json and app.js
         run: |
           python -m json.tool packs.json > /dev/null
+          python -m json.tool verticals.json > /dev/null
           node --check app.js
       - name: Install Playwright
         run: |
@@ -30,3 +31,54 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Browser regression tests
         run: python -m unittest discover -s tests -v
+
+  changed-packs:
+    # Lists the pack folders a pull request touches, so only those are built and checked.
+    runs-on: ubuntu-latest
+    outputs:
+      packs: ${{ steps.list.outputs.packs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: list
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null; then
+            ids=$(ls packs)
+          else
+            ids=$(git diff --name-only "$base" HEAD -- packs | cut -d/ -f2 | sort -u)
+          fi
+          echo "packs=$(printf '%s\n' $ids | jq -R . | jq -sc 'map(select(length>0))')" >> "$GITHUB_OUTPUT"
+
+  pack:
+    needs: changed-packs
+    if: ${{ needs.changed-packs.outputs.packs != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: ${{ fromJson(needs.changed-packs.outputs.packs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and check ${{ matrix.pack }}
+        run: |
+          cd packs/${{ matrix.pack }}
+          if [ -f package.json ]; then
+            npm ci --no-audit --no-fund
+            npx tsc --noEmit
+            PAGES_BASE_PATH=/snow-packs/packs/${{ matrix.pack }}/try npm run build:example
+            # Fail if the hosted example still mentions a hard-coded repo name
+            if grep -rIl "sfguide-" docs/try 2>/dev/null | head -1 | grep -q .; then
+              echo "::error::docs/try still contains an old sfguide-* path"; exit 1
+            fi
+          fi
+          if [ -f scripts/check_parity.py ]; then python scripts/check_parity.py; fi
+          if [ -f docs/try/test_paths.js ]; then node docs/try/test_paths.js; fi

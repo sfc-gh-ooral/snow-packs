@@ -462,9 +462,9 @@
       { "src": "assets/packs/auto-finance-portfolio-analytics-6.jpg", "alt": "Ask the portfolio: Cortex Analyst via a Cortex Agent answers which dealers have the highest first-payment default rate, using a verified query" },
       { "src": "assets/packs/auto-finance-portfolio-analytics-7.jpg", "alt": "Dealer performance: watchlist of first-payment defaults and year-over-year decline-rate rises across 1,500 dealers" }
     ],
-    "pagesUrl": "https://sfc-gh-ooral.github.io/sfguide-auto-finance-portfolio-analytics/",
-    "demoUrl": "https://sfc-gh-ooral.github.io/sfguide-auto-finance-portfolio-analytics/try/",
-    "repoUrl": "https://github.com/sfc-gh-ooral/sfguide-auto-finance-portfolio-analytics",
+    "pagesUrl": "https://sfc-gh-ooral.github.io/snow-packs/packs/auto-finance-portfolio-analytics/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/snow-packs/packs/auto-finance-portfolio-analytics/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/auto-finance-portfolio-analytics",
     "author": "Oz Oral",
     "updated": "2026-11"
   },
@@ -1805,9 +1805,9 @@
         "alt": "Path explorer in Sample mode: the route drawn hop by hop with evidence per move and an explanation labelled Sample AI response"
       }
     ],
-    "pagesUrl": "https://sfc-gh-siprasad.github.io/sfguide-attack-path-analysis/",
-    "demoUrl": "https://sfc-gh-siprasad.github.io/sfguide-attack-path-analysis/try/",
-    "repoUrl": "https://github.com/sfc-gh-siprasad/sfguide-attack-path-analysis",
+    "pagesUrl": "https://sfc-gh-ooral.github.io/snow-packs/packs/attack-path-analysis/",
+    "demoUrl": "https://sfc-gh-ooral.github.io/snow-packs/packs/attack-path-analysis/try/",
+    "repoUrl": "https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/attack-path-analysis",
     "author": "Siddharth Prasad",
     "updated": "2026-12"
   },

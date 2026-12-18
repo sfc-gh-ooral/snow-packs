@@ -1,0 +1,17 @@
+{
+  "finserv": {
+    "title": "Financial Services",
+    "blurb": "Explore familiar financial services challenges through working examples, from catching financial crime and answering regulators to understanding why customers call. Find an idea worth bringing to your team.",
+    "industries": ["Banking", "Payments", "Financial Services", "Insurance", "Wealth Management", "Capital Markets", "Asset Management"]
+  },
+  "hcls": {
+    "title": "Healthcare and Life Sciences",
+    "blurb": "Explore familiar healthcare and life sciences challenges through working examples, from patient access and claims to clinical operations and research. Find an idea worth bringing to your team.",
+    "industries": ["Healthcare", "Life Sciences", "Pharma"]
+  },
+  "retail": {
+    "title": "Retail and Consumer Goods",
+    "blurb": "Explore familiar retail and consumer goods challenges through working examples, from demand and merchandising to loyalty and supply chain. Find an idea worth bringing to your team.",
+    "industries": ["Retail", "Consumer Goods"]
+  }
+}

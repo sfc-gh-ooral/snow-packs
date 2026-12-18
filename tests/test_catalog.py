@@ -223,7 +223,10 @@ class CatalogTests(unittest.TestCase):
 
     def test_customer_facing_content_and_navigation(self):
         self.open()
-        self.assertEqual(self.page.locator('a[href*="github.com/sfc-gh-ooral/snow-packs"]').count(), 0)
+        # No link to the catalog repo itself (issues, README, root). A pack's own folder inside this
+        # repo, /tree/main/packs/<id>, is that pack's source and is allowed.
+        links = self.page.locator('a[href*="github.com/sfc-gh-ooral/snow-packs"]').evaluate_all("els => els.map(e => e.href)")
+        self.assertEqual([url for url in links if "/tree/main/packs/" not in url], [])
         self.assertEqual(self.page.locator("#customers, #contribute").count(), 0)
         copy = self.page.locator("body").inner_text().lower()
         for phrase in ["solution engineers", "customers ask", "landing page", "contribute a pack", "propose a pack", "field-built", "maturity", "demo", "poc-ready", "pilot-ready"]:
