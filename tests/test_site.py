@@ -114,23 +114,13 @@ class SiteTests(unittest.TestCase):
         for text in soon.all_inner_texts():
             self.assertIn("Coming soon", text)
 
-    def test_home_stats_match_packs_json(self):
+    def test_home_has_no_stats_strip_featured_section_or_every_industry_subtitle(self):
         page, _, _ = self.open()
-        nums = [int(n) for n in page.locator(".stat-num").all_inner_texts()]
-        features = {f for p in self.published for f in p["features"]}
-        self.assertEqual(nums, [len(self.published), sum(bool(p.get("demoUrl")) for p in self.published),
-                                len(features), len(self.verticals)])
-
-    def test_home_featured_packs_follow_the_catalog_order_and_links(self):
-        page, _, _ = self.open()
-        featured = sorted((p for p in self.catalog if p.get("featured") and p.get("images")), key=lambda p: p["featured"])[:4]
-        cards = page.locator(".feature-card")
-        self.assertEqual(cards.count(), len(featured))
-        for card, pack in zip(cards.all(), featured):
-            self.assertIn(pack["title"], card.inner_text())
-            self.assertEqual(card.get_by_role("link", name=re.compile("^View ")).get_attribute("href"), pack["pagesUrl"])
-            if pack.get("demoUrl"):
-                self.assertEqual(card.get_by_role("link", name=re.compile("^Try ")).get_attribute("href"), pack["demoUrl"])
+        self.assertEqual(page.locator(".stats, .stat-num, .featured-section, .feature-card, #featured").count(), 0)
+        copy = page.locator("body").inner_text().lower()
+        for phrase in ["for every industry", "working examples to learn from", "you can try in your browser", "packs to start with", "worth a look"]:
+            self.assertNotIn(phrase, copy)
+        self.assertEqual(page.locator(".hero-subtitle").count(), 0)
 
     def test_home_has_no_sideways_scroll_and_no_broken_images_in_both_themes(self):
         for width, scheme in [(390, "light"), (390, "dark"), (1440, "light"), (1440, "dark")]:
