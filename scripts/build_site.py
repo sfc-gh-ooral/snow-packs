@@ -115,34 +115,6 @@ def tile_html(vid, vertical, packs, prefix, collage=None):
             f'<span class="tile-meta"><span>Coming soon</span><span class="tile-go" aria-hidden="true">→</span></span></article>')
 
 
-def stats_html(packs, verticals):
-    published = [pack for pack in packs if not pack.get("workInProgress")]
-    live = sum(v["status"] == "live" for v in verticals.values())
-    features = {feature for pack in published for feature in pack.get("features", [])}
-    stats = [(len(published), "working examples to learn from"),
-             (sum(bool(pack.get("demoUrl")) for pack in published), "you can try in your browser with sample data"),
-             (len(features), "Snowflake features on show"),
-             (len(verticals), f"industries planned, {live} open now")]
-    return "".join(f'<li><span class="stat-num">{num}</span><span class="stat-label">{esc(label)}</span></li>'
-                   for num, label in stats)
-
-
-def featured_html(packs, limit=4):
-    picks = sorted((pack for pack in packs if pack.get("featured") and pack.get("images")), key=lambda pack: pack["featured"])[:limit]
-    cards = []
-    for pack in picks:
-        links = (f'<a href="{esc(pack["pagesUrl"])}" target="_blank" rel="noopener noreferrer" '
-                 f'aria-label="View {esc(pack["title"])} (opens in a new tab)">View pack</a>')
-        if pack.get("demoUrl"):
-            links += (f'<a href="{esc(pack["demoUrl"])}" target="_blank" rel="noopener noreferrer" '
-                      f'aria-label="Try {esc(pack["title"])} (opens in a new tab)">Try it &#8599;</a>')
-        cards.append(f'<article class="feature-card"><img src="{esc(pack["images"][0]["src"])}" alt="{esc(pack["images"][0]["alt"])}" '
-                     f'width="960" height="600" loading="lazy" decoding="async"><div class="feature-body">'
-                     f'<span class="badge">{esc(pack["industry"])}</span><h3>{esc(pack["title"])}</h3>'
-                     f'<p>{esc(pack["summary"])}</p><div class="feature-links">{links}</div></div></article>')
-    return "".join(cards)
-
-
 def wall_json(packs, limit=24):
     sources = sorted((pack for pack in packs if not pack.get("workInProgress") and pack.get("images")),
                      key=lambda pack: -len(pack["images"]))
@@ -161,9 +133,7 @@ def home_page(home_html, index_html, packs, verticals):
     tiles = "".join(tile_html(vid, v, packs, "", collage) for vid, v in ordered)
     tiles += ('<article class="industry-tile is-more"><h3>More industries are on the way.</h3>'
               '<p>Each one follows the same pattern: a working example, a hosted sample, and a setup guide.</p></article>')
-    page = home_html.replace("<!--STATS-->", stats_html(packs, verticals))
-    page = page.replace("<!--INDUSTRY_TILES-->", tiles)
-    page = page.replace("<!--FEATURED-->", featured_html(packs))
+    page = home_html.replace("<!--INDUSTRY_TILES-->", tiles)
     page = page.replace("<!--WALL-->", wall_json(packs))
     return page.replace("<!--FOOTER-->", footer_html(index_html, ""))
 

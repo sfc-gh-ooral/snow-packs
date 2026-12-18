@@ -8,6 +8,21 @@ A pack has three parts: a **landing page** (the guide), an **app** customers can
 
 **Must** items are required before listing. **Should** items are strongly recommended; call out any you skip in your pull request.
 
+## Read this first
+
+Snow Packs is **one repository**. Snowflake limits how many public repositories we can have, so:
+
+- **Do not create a new repository for your pack.** Not for a draft, not for a demo, not to try something out. Every pack is a folder, `packs/<id>/`, in this repository, added by a pull request.
+- **Do not add a `LICENSE` file to your pack.** The Apache 2.0 license at the repository root covers every pack.
+- **Do not turn on GitHub Pages anywhere else.** The whole site, including your landing page and hosted example, is published from this repository when your pull request merges.
+- **Do not commit a built hosted example for a Next.js pack.** `docs/try/` is built in CI.
+- **Work on a branch or a fork, and open a pull request.** Don't push straight to `main`.
+- **Never put customer data, credentials, or real names in a pack, an issue, or a pull request.**
+
+If you built a pack in your own repository first, don't leave it public: bring it here (see [Moving a pack from its own repository](#moving-a-pack-from-its-own-repository)), then delete the old repository.
+
+Not sure where something goes? Open a draft pull request and ask.
+
 ## 1. Pick the use case
 
 - **Must:** Start from a business problem a specific industry recognizes (e.g., "reproduce a regulatory report as filed"), not from a feature ("a Time Travel demo").
@@ -238,7 +253,10 @@ Optional fields:
 
 ## Moving a pack from its own repository
 
-Existing packs were imported into this repository by `scripts/import_pack.py`. The old per-pack repositories (`sfguide-<name>`) will be taken down. Pack owners should not delete anything, including old repositories and their Pages sites, until told.
+Every existing pack was imported into this repository on December 18, 2026, from the default branch of its old repository, without git history. Authorship is kept in each pack's README and in `packs.json`.
+
+- **Existing pack owners:** your pack is already here at `packs/<id>/`, with its landing page and hosted example at the new URLs. Check it, then **delete your old `sfguide-*` repository** so we stay within the public-repository limit. Send any further changes as a pull request to your pack folder. If your old repository has an open pull request or an unmerged branch (for example a rebuild), tell the maintainer before deleting it, so that work can be imported first.
+- **Anyone with a pack in a repository of their own that isn't here yet:** don't publish it. Add it as a folder in this repository by pull request. Maintainers can import a repository with `scripts/import_pack.py` (it copies the code without history, rewrites the old URLs, and makes a Next.js pack's base path a build input), or you can copy the files yourself and follow [section 2](#2-pack-folder-setup). Then delete the old repository.
 
 ## Keep it current
 

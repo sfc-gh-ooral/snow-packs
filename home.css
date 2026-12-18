@@ -1,12 +1,5 @@
 /* Snow Packs home and coming-soon pages. Built on styles.css tokens so both themes match the catalog. */
 
-/* At a glance */
-.stats { background: var(--surface); border-block: 1px solid var(--line); }
-.stats ul { list-style: none; margin: 0; padding: 30px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-.stats li { display: flex; flex-direction: column; gap: 4px; padding-left: 18px; border-left: 2px solid var(--blue); }
-.stat-num { font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 800; letter-spacing: -.045em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
-.stat-label { font-size: .8rem; font-weight: 600; color: var(--muted); line-height: 1.4; }
-
 /* Industry tiles */
 .industries-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .industry-tile { --tile: #11567f; position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
@@ -47,36 +40,20 @@
 .industry-tile.is-live:hover .collage img:nth-child(1) { transform: rotate(-6deg) translateY(-4px); }
 .industry-tile.is-live:hover .collage img:nth-child(3) { transform: rotate(7deg) translateY(-4px); }
 
-/* Featured packs */
-.featured-section { background: var(--surface); border-block: 1px solid var(--line); }
-.feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.feature-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease; }
-.feature-card:hover { transform: translateY(-3px); box-shadow: 0 18px 44px #12394c1a; }
-.feature-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-bottom: 1px solid var(--line); }
-.feature-body { display: flex; flex-direction: column; gap: 8px; flex: 1; padding: 16px 18px 18px; }
-.feature-body .badge { align-self: flex-start; }
-.feature-body h3 { margin: 0; font-size: .98rem; letter-spacing: -.015em; line-height: 1.3; }
-.feature-body p { margin: 0; font-size: .8rem; line-height: 1.5; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.feature-links { margin-top: auto; padding-top: 10px; display: flex; gap: 14px; flex-wrap: wrap; font-size: .78rem; font-weight: 700; }
-.feature-links a { color: var(--accent); text-underline-offset: 3px; }
-
 /* Coming-soon page art */
 .soon-art .soon-icon { width: 44px; height: 44px; color: var(--blue); margin: 14px 0 6px; }
 
 @media (max-width: 1000px) {
-  .stats ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .industries-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .industry-tile.is-live { grid-template-columns: 1fr; }
   .collage { min-height: 220px; order: -1; }
-  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
-  .stats ul { gap: 20px; padding: 24px 0; }
-  .industries-grid, .feature-grid { grid-template-columns: 1fr; }
+  .industries-grid { grid-template-columns: 1fr; }
   .industry-tile.is-live { padding: 26px 22px 24px; }
   .collage { min-height: 190px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .industry-tile:hover, .feature-card:hover { transform: none; }
+  .industry-tile:hover { transform: none; }
   .industry-tile:hover .tile-go, .industry-tile.is-live:hover .collage img { transform: none; }
 }
