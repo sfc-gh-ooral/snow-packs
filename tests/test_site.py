@@ -171,6 +171,22 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn(phrase, copy)
         self.assertEqual(page.locator('a[href*="github.com/sfc-gh-ooral/snow-packs"]').count(), 0)
 
+    def test_links_shared_before_the_move_still_open_the_catalog_view(self):
+        pack = next(p for p in self.catalog if p.get("images") and not p.get("workInProgress"))
+        for query, check in [(f"?pack={pack['id']}", lambda page: page.locator("#pack-dialog[open]").count() == 1),
+                             ("?industry=Banking", lambda page: page.locator("#filter-industry").input_value() == "Banking"),
+                             ("?q=fraud", lambda page: page.locator("#search").input_value() == "fraud")]:
+            page, failures, errors = self.open(query)
+            self.assertIn("/snow-packs/finserv/", page.url, query)
+            self.assertIn(query.split("=")[0], page.url)
+            self.assertTrue(check(page), query)
+            self.assertEqual((failures, errors), ([], []))
+
+    def test_home_without_a_query_stays_on_the_home_page(self):
+        page, _, _ = self.open()
+        self.assertTrue(page.url.endswith("/snow-packs/"))
+        self.assertEqual(page.locator(".industries-grid").count(), 1)
+
     # ---- industry pages
 
     def test_live_vertical_pages_filter_the_catalog(self):

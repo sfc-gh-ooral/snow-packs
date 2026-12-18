@@ -21,6 +21,10 @@
   <meta property="og:image:alt" content="Snow Packs. Ideas for your industry. A head start for your business. See, try, deploy.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://sfc-gh-ooral.github.io/snow-packs/assets/social-card.png">
+  <script>
+    // Links shared before the catalog moved to finserv/ (?pack=, ?industry=, ?q=, ...) keep working.
+    if (/[?&](q|outcome|industry|function|pack)=/.test(location.search)) location.replace("finserv/" + location.search + location.hash);
+  </script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home.css">
   <script src="home.js" defer></script>
