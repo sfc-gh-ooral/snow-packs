@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Institutional Client Reporting · Snowflake example</title>
+<meta name="description" content="Give each institutional client live performance, holdings and fee reporting from one governed source, an AI-drafted quarterly letter, and the same data as a Snowflake share. Synthetic data.">
+<style>
+@font-face { font-family: "Newsreader"; src: url(fonts/newsreader-latin.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url(fonts/ibm-plex-sans-latin.woff2) format("woff2"); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(fonts/ibm-plex-mono-latin.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+:root { --bg:#EEF1F4; --surface:#fff; --surface-2:#F4F6F8; --rail:#16202A; --ink:#16202A; --ink-2:#4A5563; --muted:#5B6573; --border:#D7DDE4;
+  --ox:#8A2433; --ox-soft:#F6E3E6; --teal:#1C5F68; --teal-soft:#DCEDEF; --brass:#82600F; --brass-soft:#F5EBD3; --danger:#B3261E; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#11151A; --surface:#181E25; --surface-2:#1F2630; --rail:#0B0F13; --ink:#E6EBF0; --ink-2:#A7B2BF; --muted:#95A1AE; --border:#2B3440;
+  --ox:#EE8F9C; --ox-soft:#3A1D23; --teal:#74C6CD; --teal-soft:#15343A; --brass:#E2B866; --brass-soft:#362B12; --danger:#F28B82; color-scheme: dark; } }
+* { box-sizing: border-box; }
+html { overflow-x: clip; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "IBM Plex Sans", system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+a { color: var(--ox); }
+code, pre { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .86em; }
+code { background: var(--surface-2); padding: .05em .35em; border-radius: 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+.top { background: var(--rail); color: #E6EBF0; }
+.top .wrap { display:flex; align-items:center; gap:12px; height:60px; }
+.top a { color:#E6EBF0; text-decoration:none; }
+.top nav { margin-left:auto; display:flex; gap:16px; font-size:14px; white-space:nowrap; }
+.brand { display:flex; align-items:center; gap:10px; font-family:"Newsreader", Georgia, serif; font-size:19px; }
+.hero { background: var(--rail); color:#E6EBF0; padding: 46px 0 64px; }
+.eyebrow { font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color: var(--muted); }
+.hero .eyebrow { color:#D9707F; }
+h1, h2, h3 { font-family: "Newsreader", Georgia, serif; font-weight: 400; letter-spacing: -.01em; line-height: 1.1; }
+h1 { font-size: clamp(36px, 6vw, 60px); margin: 10px 0 16px; max-width: 16ch; }
+.hero p.lede { font-size: 19px; color: #C7D0DA; max-width: 62ch; margin: 0 0 22px; }
+.cta { display:flex; flex-wrap:wrap; gap:10px; margin-bottom: 26px; }
+.btn { display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:4px; font-weight:600; font-size:15px; text-decoration:none; border:1px solid rgba(255,255,255,.25); color:#E6EBF0; }
+.btn.primary { background:#8A2433; border-color:#8A2433; color:#fff; }
+.meta { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; max-width: 900px; }
+.meta div { border-top: 1px solid rgba(255,255,255,.2); padding-top: 8px; font-size: 14px; color:#C7D0DA; }
+.meta b { display:block; color:#fff; font-weight:600; }
+.shot { margin: -36px auto 0; max-width: 1120px; padding: 0 22px; }
+.shot img { width:100%; height:auto; border-radius:6px; border:1px solid var(--border); box-shadow: 0 20px 50px -24px rgba(0,0,0,.45); display:block; }
+figure { margin: 0; min-width: 0; }
+figcaption { font-size: 14px; color: var(--ink-2); margin-top: 8px; }
+figcaption b { color: var(--ink); }
+section { padding: 56px 0 8px; }
+h2 { font-size: clamp(28px, 4vw, 38px); margin: 0 0 12px; }
+.sub { color: var(--ink-2); max-width: 70ch; margin: 0 0 26px; }
+.stories { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.story { background:var(--surface); border:1px solid var(--border); border-top: 3px solid var(--ox); border-radius: 6px; padding: 16px; min-width:0; }
+.story h3 { font-size: 21px; margin: 4px 0 6px; }
+.story p { margin: 0; font-size: 15px; color: var(--ink-2); }
+.grid2 { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 26px 22px; }
+.grid2 > * { min-width: 0; }
+.grid2 img { width:100%; height:auto; border-radius:6px; border:1px solid var(--border); display:block; }
+table { width:100%; border-collapse: collapse; font-size: 15px; background: var(--surface); border:1px solid var(--border); border-radius:6px; }
+th, td { text-align:left; padding: 10px 12px; border-bottom:1px solid var(--border); vertical-align: top; }
+th { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--ink); }
+.scroll { overflow-x:auto; position:relative; }
+.flow { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+.flow div { background: var(--surface); border:1px solid var(--border); border-radius:6px; padding: 14px; font-size: 14px; min-width:0; }
+.flow b { display:block; font-family:"Newsreader", Georgia, serif; font-weight:400; font-size: 19px; margin-bottom: 4px; }
+pre { background: var(--surface); border:1px solid var(--border); border-radius:6px; padding: 14px; overflow-x:auto; }
+.note { background: var(--brass-soft); border-left: 3px solid var(--brass); padding: 14px 16px; border-radius: 4px; font-size: 15px; }
+footer { margin-top: 56px; border-top: 1px solid var(--border); padding: 22px 0 40px; color: var(--muted); font-size: 13.5px; }
+@media (max-width: 760px) { .flow { grid-template-columns: 1fr 1fr; } .top nav a.hide-sm { display:none; } }
+@media (max-width: 480px) { .brand { font-size:16px; } .flow { grid-template-columns: 1fr; } .hero p.lede { font-size: 17px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="5" fill="#8A2433"/><rect x="8" y="7" width="15" height="19" rx="1.5" fill="#fff"/><rect x="10.5" y="9" width="13" height="17" rx="1" fill="#F0D6DA" opacity=".9"/><rect x="8" y="7" width="3" height="19" fill="#5E1622"/><path d="M14 13h6M14 16h6M14 19h4" stroke="#8A2433" stroke-width="1.4" stroke-linecap="round"/></svg>Institutional Client Reporting</a>
+  <nav><a href="try/">Try it</a><a class="hide-sm" href="#how">How it works</a><a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/institutional-client-reporting">Repository</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div class="eyebrow">Asset Management · Investments · Snowflake example</div>
+  <h1>Quarter-end client reporting from one governed source</h1>
+  <p class="lede">An asset manager reports to pension funds, endowments and insurers every quarter. Performance comes from one system, fees from another, letters from a word processor, and data feeds are built per client. This example puts them on one set of governed views: the firm checks every mandate, each client sees only its own numbers in a portal and in its own Snowflake share, and a quarterly letter is drafted by AI from that client's figures and checked before anyone approves it.</p>
+  <div class="cta"><a class="btn primary" href="try/">Try it, no account needed</a><a class="btn" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/institutional-client-reporting">View the code</a></div>
+  <div class="meta">
+    <div><b>Prerequisites</b>Enterprise Edition or higher, ACCOUNTADMIN to run setup, Cortex AI in your region</div>
+    <div><b>Time</b>About 90 seconds for setup on an XSMALL warehouse; the hosted example needs nothing</div>
+    <div><b>Expected cost</b>Under 0.1 warehouse credits for setup; about 0.1 credits per agent question</div>
+  </div>
+</div></div>
+
+<div class="shot"><figure>
+  <img src="images/01-firm.png" width="1440" height="900" alt="Firm view: $2.39B AUM across 8 mandates, 4 of 8 ahead of benchmark, one guideline breach, one fee exception and one report past SLA, above a sortable mandate table with Q3 returns versus benchmarks">
+  <figcaption><b>Firm view.</b> Every mandate against its benchmark, with guideline breaches, fee exceptions and late reports flagged. Returns and attribution come from <b>Dynamic Tables</b> (<code>RETURNS_DAILY</code>, <code>ATTRIBUTION_DAILY</code>) over the books of record.</figcaption>
+</figure></div>
+
+<main class="wrap">
+<section>
+  <h2>What the quarter turns up</h2>
+  <p class="sub">The synthetic book has four planted situations a reporting team should catch before anything reaches a client. Each one shows up in the app on this synthetic data.</p>
+  <div class="stories">
+    <div class="story"><div class="eyebrow">Guideline</div><h3>Ahead, but out of bounds</h3><p>A growth mandate beats its benchmark by 1.24 points in Q3 while its Technology weight is 33.26% against a 30% limit.</p></div>
+    <div class="story"><div class="eyebrow">Fees</div><h3>The wrong breakpoint</h3><p>One Q3 invoice used fee breakpoints of $100M / $150M instead of the contract's $50M / $150M and overbills by $18,175.64.</p></div>
+    <div class="story"><div class="eyebrow">Attribution</div><h3>One position did it all</h3><p>An endowment's excess return is 95% from a single overweight holding; without it the mandate is close to its benchmark.</p></div>
+    <div class="story"><div class="eyebrow">Workflow</div><h3>Stuck in review</h3><p>An insurer's Q3 report has sat in review for 14 days against a 5-day service level, waiting on performance sign-off.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>See it end to end</h2>
+  <p class="sub">Screenshots of the running app in Sample mode, recorded from a live run on Snowflake.</p>
+  <div class="grid2">
+    <figure><img src="images/02-mandate.png" width="1440" height="900" loading="lazy" alt="Mandate drill-down for the growth equity mandate: Q3 return +12.99% versus +11.75%, and a guideline table with Technology at 33.26% flagged as a breach of the 30% limit">
+      <figcaption><b>Mandate checks.</b> Sector and position limits and tiered fee checks per mandate, computed in SQL views over the dynamic tables.</figcaption></figure>
+    <figure><img src="images/03-exceptions.png" width="1440" height="900" loading="lazy" alt="Exceptions list with the Technology breach, the overbilled invoice with its breakpoints, and the report in review for 14 days, beside a month-end AUM chart and the report pipeline">
+      <figcaption><b>To clear before reports go out.</b> Breaches, fee exceptions and late reports from <code>OPS.REPORT_STATUS</code>, each linked to its fix.</figcaption></figure>
+    <figure><img src="images/04-client.png" width="1440" height="900" loading="lazy" alt="Client view for the endowment with a ribbon reading Row access policy applied, querying as ICR_CLIENT_C02, clients visible 1 of 6, KPIs and a growth-of-100 chart against the benchmark">
+      <figcaption><b>Client view.</b> Queried as the client's own role; a <b>row access policy</b> on the client-facing secure views returns only its rows.</figcaption></figure>
+    <figure><img src="images/05-attribution.png" width="1440" height="900" loading="lazy" alt="Q3 attribution with a note that Tessavane Biologics contributed +1.08 pp of the +1.14 pp active return (95%), a sector allocation and selection bar chart, and a top-contributor table">
+      <figcaption><b>Attribution.</b> Brinson-Fachler sector effects and position contributions from the <code>ATTRIBUTION_DAILY</code> and <code>POSITION_DAILY</code> <b>dynamic tables</b>.</figcaption></figure>
+    <figure><img src="images/06-ask.png" width="1440" height="900" loading="lazy" alt="A client question, which three holdings contributed most to excess return in Q3, answered with Tessavane Biologics, Gorsewell Bancorp and Arvetta Systems and a result table, labeled Sample AI response">
+      <figcaption><b>Client questions.</b> A <b>Cortex Agent</b> uses <b>Cortex Analyst</b> over a <b>semantic view</b>, running as the client role so the answer can only use that client's data.</figcaption></figure>
+    <figure><img src="images/07-letter.png" width="1440" height="900" loading="lazy" alt="Quarterly letter draft for the foundation with the report stage bar, a figure check showing 14 of 14 figures matching the fact pack, and the fact pack listing returns, attribution and fees">
+      <figcaption><b>Quarterly letter.</b> Drafted with <b>Cortex AI_COMPLETE</b> from a fact pack of the client's own figures; every figure is checked before the Approve button unlocks.</figcaption></figure>
+    <figure><img src="images/08-deliver.png" width="1440" height="900" loading="lazy" alt="Deliver as a share: share ICR_C02 with 10 secure views, 411 rows for the client of 2,740 across all clients, a per-view row count as firm and as client, and the share's grants">
+      <figcaption><b>Deliver as a share.</b> A real <b>Secure Data Sharing</b> share per client carries the same secure views; the policy uses <code>INVOKER_SHARE()</code> so each share returns one client's rows.</figcaption></figure>
+  </div>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <div class="flow">
+    <div><b>Books of record</b>Clients, mandates, holdings, prices, transactions, benchmarks and fee schedules in <code>CORE</code> (synthetic, deterministic).</div>
+    <div><b>Dynamic tables</b>Daily weights and returns, portfolio and benchmark returns, and sector attribution in <code>REPORTING</code>.</div>
+    <div><b>Governed views</b>Secure views in <code>CLIENT</code> with one row access policy: firm sees all, each client role or share sees its own.</div>
+    <div><b>Portal, letter, share</b>The app, AI_COMPLETE letters, a Cortex Agent for questions, and one share per client over the same views.</div>
+  </div>
+  <div class="scroll" style="margin-top:22px"><table>
+    <thead><tr><th>Snowflake capability</th><th>Where it's used</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://docs.snowflake.com/en/user-guide/dynamic-tables-about">Dynamic Tables</a></td><td><code>POSITION_DAILY</code>, <code>RETURNS_DAILY</code>, <code>ATTRIBUTION_DAILY</code> (target lag 1 day)</td></tr>
+      <tr><td><a href="https://docs.snowflake.com/en/user-guide/security-row-intro">Row access policies</a></td><td><code>OPS.CLIENT_ROWS</code> on every client-facing secure view</td></tr>
+      <tr><td><a href="https://docs.snowflake.com/en/user-guide/data-sharing-intro">Secure Data Sharing</a> (provider side)</td><td>Shares <code>ICR_C01_SHARE</code> to <code>ICR_C06_SHARE</code>, one per client</td></tr>
+      <tr><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete">Cortex AI_COMPLETE</a></td><td>Quarterly letter drafted from the client's fact pack</td></tr>
+      <tr><td><a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview">Semantic views</a>, <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst">Cortex Analyst</a>, <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Cortex Agents</a></td><td><code>CLIENT_REPORTING_SV</code> and <code>CLIENT_AGENT</code>, run as the client role</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin-top:22px"><b>About the shares.</b> A share can't be mounted in the account that created it, so this example creates each client's share with its real grants and previews it with a client role that holds exactly those grants. Add a client's account to its share to deliver it for real; the repository shows how.</p>
+</section>
+
+<section>
+  <h2>Run it yourself</h2>
+  <p class="sub">The app runs with no account on bundled synthetic data. For Live mode, run <code>sql/setup.sql</code> as ACCOUNTADMIN, set up key-pair auth in <code>.env.local</code> and restart. Full steps, objects created, cost and limits are in the <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/institutional-client-reporting#readme">README</a>; architecture, KPI formulas and how to map your own data are in the <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/institutional-client-reporting/BUILD-GUIDE.md">build guide</a>.</p>
+<pre>git clone https://github.com/sfc-gh-ooral/snow-packs
+cd snow-packs/packs/institutional-client-reporting
+npm install
+npm run dev    # http://localhost:3000, Sample mode</pre>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p><b>Disclaimer.</b> Synthetic data only. Fernhollow Asset Management, its clients, issuers and indexes are fictional. Performance and attribution methods are simplified and illustrative; this is not a GIPS-compliant calculation engine and not investment, legal or regulatory advice. An illustrative example, not an official Snowflake product, and not supported by Snowflake Support.</p>
+  <p>Fonts: Newsreader, IBM Plex Sans and IBM Plex Mono under the SIL Open Font License (see <code>docs/fonts</code>). Apache 2.0 licensed. Owner: Oz Oral.</p>
+</div></footer>
+</body>
+</html>

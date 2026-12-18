@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private Markets Deal Room · Snowflake example</title>
+<meta name="description" content="One workspace for deal flow and portfolio monitoring on Snowflake: read terms and KPIs from deal documents, flag covenant breaches, and ask questions across every file. Synthetic data.">
+<style>
+@font-face { font-family: "Libre Caslon Text"; font-weight: 400; font-display: swap; src: url(fonts/libre-caslon-text-400.woff2) format("woff2"); }
+@font-face { font-family: "Libre Caslon Text"; font-weight: 700; font-display: swap; src: url(fonts/libre-caslon-text-700.woff2) format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url(fonts/hanken-grotesk.woff2) format("woff2"); }
+@font-face { font-family: "Spline Sans Mono"; font-weight: 300 700; font-display: swap; src: url(fonts/spline-sans-mono.woff2) format("woff2"); }
+:root { --ink:#1b1714; --ink-2:#4f463d; --ink-3:#6e6457; --paper:#f7f3ec; --surface:#fffdf9; --surface-2:#f1ebe0; --rule:#e2d9cb; --rule-2:#cfc3b1;
+  --brass:#7d5a17; --brass-soft:#f2e6cc; --breach:#a42a1f; --breach-soft:#f8e1dd; --ok:#2c6a4b; --bar:#1b1714; --bar-ink:#f3eee6; --bar-dim:#b9ae9f; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --ink:#f3eee6; --ink-2:#cfc6ba; --ink-3:#a99e90; --paper:#131110; --surface:#1d1a17; --surface-2:#27231f; --rule:#38322c; --rule-2:#4a4239;
+  --brass:#d8b26a; --brass-soft:#3a2f1a; --breach:#f08a7e; --breach-soft:#3d1d19; --ok:#7fcba3; --bar:#0b0a09; } }
+* { box-sizing: border-box; }
+html { overflow-x: clip; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "Hanken Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--brass); }
+h1, h2, h3, .serif { font-family: "Libre Caslon Text", Georgia, serif; font-weight: 400; line-height: 1.2; }
+code, .mono { font-family: "Spline Sans Mono", ui-monospace, monospace; font-size: .86em; }
+code { background: var(--surface-2); padding: 0 4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+.bar { background: var(--bar); color: var(--bar-ink); }
+.bar .wrap { display: flex; align-items: center; gap: 14px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+.mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #d8b26a; color: #d8b26a; font: 700 15px "Libre Caslon Text", Georgia, serif; }
+.bar .name { font: 18px "Libre Caslon Text", Georgia, serif; }
+.bar nav { margin-left: auto; display: flex; gap: 16px; flex-wrap: wrap; }
+.bar nav a { color: var(--bar-dim); text-decoration: none; font-size: 14px; font-weight: 600; }
+.bar nav a:hover { color: var(--bar-ink); }
+.smallcaps { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--ink-3); }
+.hero { padding: 54px 0 34px; border-bottom: 1px solid var(--rule); }
+.hero h1 { font-size: clamp(34px, 5vw, 54px); margin: 10px 0 16px; max-width: 900px; }
+.hero p.lead { font-size: 19px; color: var(--ink-2); max-width: 760px; margin: 0 0 24px; }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: 1px solid var(--rule-2); background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn:hover { border-color: var(--brass); }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--rule); background: var(--surface); margin-top: 32px; }
+.facts > div { padding: 14px 18px; border-left: 1px solid var(--rule); min-width: 0; }
+.facts > div:first-child { border-left: 0; }
+.facts b { display: block; font: 400 17px "Spline Sans Mono", monospace; margin-top: 4px; }
+.facts span.note { font-size: 13px; color: var(--ink-3); }
+section { padding: 46px 0; border-bottom: 1px solid var(--rule); }
+section h2 { font-size: 30px; margin: 6px 0 14px; }
+section > .wrap > p { color: var(--ink-2); max-width: 780px; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); min-width: 0; }
+figure img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--rule); }
+figcaption { padding: 12px 16px 14px; font-size: 14px; color: var(--ink-2); }
+figcaption b { color: var(--ink); }
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 22px; }
+.shots figure.wide { grid-column: 1 / -1; }
+.stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+.card { background: var(--surface); border: 1px solid var(--rule); padding: 18px 20px; min-width: 0; }
+.card h3 { font-size: 19px; margin: 6px 0 8px; }
+.card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--surface); border: 1px solid var(--rule); }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); border-bottom-color: var(--rule-2); }
+.scroll { overflow-x: auto; position: relative; margin-top: 18px; }
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-top: 20px; border: 1px solid var(--rule); background: var(--surface); }
+.flow > div { padding: 14px 16px; border-left: 1px solid var(--rule); min-width: 0; }
+.flow > div:first-child { border-left: 0; }
+.flow b { display: block; font: 17px "Libre Caslon Text", Georgia, serif; margin: 4px 0; }
+.flow span { font-size: 13px; color: var(--ink-2); }
+pre { background: var(--surface-2); padding: 14px 16px; overflow-x: auto; font: 13px/1.55 "Spline Sans Mono", monospace; border: 1px solid var(--rule); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 18px; }
+.two > * { min-width: 0; }
+.disclaimer { background: var(--breach-soft); border: 1px solid var(--breach); padding: 14px 18px; font-size: 14px; margin-top: 26px; max-width: 900px; }
+footer { padding: 30px 0 48px; font-size: 14px; color: var(--ink-3); }
+@media (max-width: 860px) {
+  .facts, .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts > div, .flow > div { border-left: 0; border-top: 1px solid var(--rule); }
+  .shots, .stories, .two { grid-template-columns: minmax(0, 1fr); }
+  .bar nav { margin-left: 0; width: 100%; }
+}
+@media (max-width: 480px) { .facts, .flow { grid-template-columns: minmax(0, 1fr); } .hero p.lead { font-size: 17px; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <span class="mark" aria-hidden="true">PM</span>
+    <span class="name">Private Markets Deal Room</span>
+    <nav aria-label="Page">
+      <a href="try/">Try it</a>
+      <a href="#screens">Screens</a>
+      <a href="#how">How it works</a>
+      <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/private-markets-deal-room">Repository</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero"><div class="wrap">
+    <span class="smallcaps">Snowflake example · Asset management · Private equity</span>
+    <h1>Find the covenant breach in last quarter&rsquo;s report, and the past loss that looks like today&rsquo;s deal.</h1>
+    <p class="lead">A private equity team runs three buyout funds. Company results arrive as PDF reports, covenants live in credit term sheets, and deal history sits in old IC memos. This example puts it all in one workspace on Snowflake: it reads terms and KPIs from every document, checks them against plan and covenant limits, and answers questions across tables and files with citations.</p>
+    <div class="btns">
+      <a class="btn primary" href="try/">Try it in your browser (no account)</a>
+      <a class="btn" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/private-markets-deal-room">Run it on Snowflake</a>
+    </div>
+    <div class="facts">
+      <div><span class="smallcaps">Setup time</span><b>About 2 minutes</b><span class="note">One SQL script, run top to bottom</span></div>
+      <div><span class="smallcaps">Expected cost</span><b>About 0.8 credits</b><span class="note">For setup; each agent question about 0.13 more</span></div>
+      <div><span class="smallcaps">Documents</span><b>53 PDFs</b><span class="note">Reports, term sheets, IC memos</span></div>
+      <div><span class="smallcaps">Prerequisites</span><b>Any edition</b><span class="note">Cortex AI in your region, Node 20.19+</span></div>
+    </div>
+    <div class="disclaimer"><b>Synthetic data, illustrative logic.</b> Every fund, company, investor and document here is invented. Fund metrics are simplified (no carried interest or fee step-downs). This is not investment, legal, valuation or compliance advice, and it is not an official Snowflake product.</div>
+  </div></div>
+
+  <section id="screens"><div class="wrap">
+    <span class="smallcaps">The workspace</span>
+    <h2>Four screens for the investment team</h2>
+    <p>The same app runs in Sample mode on bundled data and in Live mode against your Snowflake account. Every screenshot below is from the no-account example on synthetic data.</p>
+    <div class="shots">
+      <figure class="wide"><img src="images/1-funds.jpg" width="1600" height="1000" alt="Funds and pipeline: a Needs attention banner with one covenant breach, one holding that missed plan twice and Healthcare Services at 39% of Fund III, total commitments, called, distributed and NAV, and net IRR, TVPI and DPI cards for Funds II, III and IV">
+        <figcaption><b>Funds and pipeline.</b> Net IRR, TVPI and DPI per fund come from SQL views over capital calls, distributions and NAV, with IRR computed by a JavaScript UDF. The banner rolls up breaches found in the documents.</figcaption></figure>
+      <figure><img src="images/2-deal.jpg" width="1600" height="1000" alt="Project Wren deal drawer: $410M enterprise value, $185M equity check, Healthcare Services would reach 47.2% of Fund IV if closed, the memo's thesis and risks, and similar past deals led by Project Marlow, written down and exited at 0.32x">
+        <figcaption><b>Similar past deals.</b> Cortex Search queries every IC memo with this deal&rsquo;s thesis and risks. Project Wren&rsquo;s closest match is a physical therapy roll-up that was written down.</figcaption></figure>
+      <figure><img src="images/3-documents.jpg" width="1600" height="1000" alt="Document intake: a list of 53 documents, the Brenvale Dental Partners Q3 2026 report with the adjusted EBITDA figure highlighted on the page, and the extracted fields next to it">
+        <figcaption><b>Document intake.</b> AI_EXTRACT reads each PDF from a stage with a directory table. Its citation option (Preview) returns a page box for every answer, drawn on the page. AI_PARSE_DOCUMENT supplies the full text for search, and runs again on every re-extract and upload.</figcaption></figure>
+      <figure><img src="images/4-monitoring.jpg" width="1600" height="1000" alt="Portfolio monitoring: one covenant breach, one holding that missed plan twice, one on watch, 28 of 28 reports extracted exactly, and a holdings table led by Ostrem Packaging Solutions at 5.29x net leverage against a 5.00x maximum">
+        <figcaption><b>Portfolio monitoring.</b> Covenant limits come from the term sheets and test figures from the latest reports, both read with AI_EXTRACT. Breaches sort first.</figcaption></figure>
+      <figure><img src="images/5-company.jpg" width="1600" height="1000" alt="Brenvale Dental Partners drawer: missed plan twice, net leverage 5.18x against a 6.25x maximum, and a chart of EBITDA plan against actuals where Q2 and Q3 2026 came from company report PDFs">
+        <figcaption><b>Company drill-down.</b> Q2 and Q3 2026 actuals exist only in the PDF reports. Once extracted, they sit next to the plan from the KPI table and show two misses in a row.</figcaption></figure>
+      <figure class="wide"><img src="images/6-ask.jpg" width="1600" height="1000" alt="Ask the deal room: the answer to which holdings missed EBITDA plan two quarters running names Brenvale Dental Partners, explains the misses from the company reports, shows a result table, and cites three PDF files">
+        <figcaption><b>Ask the deal room.</b> A Cortex Agent combines Cortex Analyst on a semantic view (tables) with Cortex Search (documents) and cites the PDF files it used.</figcaption></figure>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <span class="smallcaps">What the data hides</span>
+    <h2>Four planted stories</h2>
+    <p>The synthetic data set has four stories that only show up when documents and tables are read together.</p>
+    <div class="stories">
+      <div class="card"><span class="smallcaps">Visible only in the PDFs</span><h3>A holding missed plan twice</h3><p>Brenvale Dental Partners came in 14.5% and 18.3% below EBITDA plan in Q2 and Q3 2026. The portfolio system stops at Q1, so the misses only appear once the quarterly reports are extracted.</p></div>
+      <div class="card"><span class="smallcaps">Term sheet against report</span><h3>A leverage covenant is breached</h3><p>Ostrem Packaging Solutions funded an add-on with debt. Its term sheet caps net leverage at 5.00x; the Q3 report puts it at 5.29x.</p></div>
+      <div class="card"><span class="smallcaps">Across two funds</span><h3>Sector concentration</h3><p>Healthcare Services is 39% of Fund III commitments, over its 35% limit, and the largest sector in Fund IV too.</p></div>
+      <div class="card"><span class="smallcaps">Pipeline against history</span><h3>A deal that looks like a past loss</h3><p>Project Wren, a physical therapy roll-up at IC review, reads like Project Marlow, which was written down and exited at 0.32x. Closing it would also take Fund IV to 47% Healthcare Services.</p></div>
+    </div>
+  </div></section>
+
+  <section id="how"><div class="wrap">
+    <span class="smallcaps">How it works</span>
+    <h2>From PDF to answer, inside Snowflake</h2>
+    <div class="flow">
+      <div><span class="smallcaps">1 · Stage</span><b>Directory table</b><span>PDFs land on an encrypted stage; the directory table lists them for the AI functions.</span></div>
+      <div><span class="smallcaps">2 · Read</span><b>AI_PARSE_DOCUMENT</b><span>Full text of every file (OCR mode), split into chunks. Re-run live on re-extract and upload.</span></div>
+      <div><span class="smallcaps">3 · Extract</span><b>AI_EXTRACT</b><span>One field template per document type, with page citations (Preview).</span></div>
+      <div><span class="smallcaps">4 · Monitor</span><b>SQL views</b><span>Plan against actual, covenant tests, sector exposure, IRR and TVPI.</span></div>
+      <div><span class="smallcaps">5 · Ask</span><b>Cortex Agent</b><span>Cortex Analyst on a semantic view plus Cortex Search over the documents.</span></div>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Screen</th><th>Snowflake capability</th><th>Live timing on this data</th></tr></thead>
+        <tbody>
+          <tr><td>Document intake</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_extract">AI_EXTRACT</a> with citations (citations are Preview), <a href="https://docs.snowflake.com/en/sql-reference/functions/ai_parse_document">AI_PARSE_DOCUMENT</a>, <a href="https://docs.snowflake.com/en/user-guide/data-load-dirtables">directory tables</a></td><td>Re-extract and re-parse one PDF: about 8 s. Upload, extract and parse: about 9 s.</td></tr>
+          <tr><td>Funds and pipeline</td><td>SQL views, a JavaScript UDF for XIRR, <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview">Cortex Search</a> for similar deals</td><td>Similar past deals: 0.7 to 1.3 s</td></tr>
+          <tr><td>Portfolio monitoring</td><td>SQL views over extracted fields and the KPI plan table</td><td>About 1 s</td></tr>
+          <tr><td>Ask the deal room</td><td><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Cortex Agents</a>, <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst">Cortex Analyst</a> on a <a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview">semantic view</a>, Cortex Search</td><td>19 to 22 s per question</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <span class="smallcaps">Run it</span>
+    <h2>Two ways in</h2>
+    <div class="two">
+      <div class="card"><h3>No account: Sample mode</h3><p>Open the <a href="try/">hosted example</a>, or run it locally. Numbers, extracted fields and agent answers were captured from a live run; AI results are labeled &ldquo;Sample AI response&rdquo;.</p>
+        <pre>git clone https://github.com/sfc-gh-ooral/snow-packs
+cd snow-packs/packs/private-markets-deal-room
+npm ci &amp;&amp; npm run dev</pre></div>
+      <div class="card"><h3>Your account: Live mode</h3><p>Run <code>sql/setup.sql</code> in a Snowsight worksheet. It creates one role, one XSMALL warehouse and one database, and loads the synthetic files from this repository. Then add key-pair settings to <code>.env.local</code> and switch the header to Live. Full steps are in the <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/private-markets-deal-room#live-mode-deploy-to-your-account">README</a>; <code>sql/cleanup.sql</code> removes everything.</p></div>
+    </div>
+  </div></section>
+
+  <section><div class="wrap">
+    <span class="smallcaps">Make it yours</span>
+    <h2>Customize with Cortex Code</h2>
+    <p>Prompts to adapt the pack to your own documents and definitions. The <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/private-markets-deal-room/BUILD-GUIDE.md">build guide</a> has the full walkthrough.</p>
+    <div class="stories">
+      <div class="card"><p>&ldquo;Extract my KPI template from these company reports, and show me where each field was found before you change any table.&rdquo;</p></div>
+      <div class="card"><p>&ldquo;Add my covenant definitions, including EBITDA add-backs, and flag breaches and thin headroom.&rdquo;</p></div>
+      <div class="card"><p>&ldquo;Index my deal memos and answer questions with citations to the file.&rdquo;</p></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>Private Markets Deal Room is an illustrative example, provided as-is under the Apache 2.0 license. It is not an official Snowflake product and is not supported by Snowflake Support. All data is synthetic. Fonts: Libre Caslon Text, Hanken Grotesk and Spline Sans Mono under the SIL Open Font License (<a href="fonts/">fonts/</a>).</p>
+  <p><a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/private-markets-deal-room">Repository</a> · <a href="try/">Try it</a> · Owner: Oz Oral</p>
+</div></footer>
+</body>
+</html>

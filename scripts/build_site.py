@@ -49,11 +49,28 @@ def build_example(pack, base):
     run(["npm", "run", "build:example"], pack, env)
 
 
+# Never published, for any pack.
+SOURCE_IGNORE = ("__pycache__", "*.pyc", "node_modules", ".env*", ".pages-source", ".DS_Store", "*.md")
+# A pack that published its repo root also served its own source (its landing page shows the SQL, and its
+# Streamlit example runs in the browser from the .py files), so only the list above is left out for those.
+DOCS_IGNORE = SOURCE_IGNORE + ("DESIGN.md", "404.html")
+
+
+def publish_root(pack):
+    """The folder a pack publishes from: docs/ (default) or, for packs that published their repo root, the pack folder.
+    packs/<id>/.pages-source says which; import_pack.py writes it from the old repo's Pages settings."""
+    marker = pack / ".pages-source"
+    mode = marker.read_text(encoding="utf-8").strip() if marker.is_file() else "docs"
+    folder = pack if mode == "root" else pack / "docs"
+    if not (folder / "index.html").is_file():
+        raise SystemExit(f"{pack.name}: no landing page at {folder.relative_to(ROOT)}/index.html (pages source: {mode})")
+    return folder
+
+
 def copy_docs(pack, dest):
-    docs = pack / "docs"
-    if not docs.is_dir():
-        raise SystemExit(f"{pack.name}: no docs/ folder to publish")
-    shutil.copytree(docs, dest, ignore=shutil.ignore_patterns(*SKIP_NAMES, "*.md", "__pycache__"))
+    root = publish_root(pack)
+    ignore = SOURCE_IGNORE if root == pack else DOCS_IGNORE
+    shutil.copytree(root, dest, ignore=shutil.ignore_patterns(*ignore))
 
 
 def esc(text):

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity Governance Hygiene · Snowflake example</title>
+<meta name="description" content="Turn access and authentication signals into accountable review work with evidence, owners, and SLAs. A Snowflake example on synthetic data.">
+<style>
+:root{--bg:#0d1415;--surface:#131d1e;--raised:#182425;--line:rgba(160,205,198,.14);--text:#e8f0ed;--muted:#9fb3b0;--faint:#7d8e8c;--cyan:#38d8c8;--amber:#e7a64a;--red:#ef6f64;--green:#5ccf8f;--radius:14px}
+@media (prefers-color-scheme:light){:root{--bg:#eff4f1;--surface:#fff;--raised:#f6faf8;--line:rgba(31,60,61,.14);--text:#18282b;--muted:#53696a;--faint:#5f6d6b;--cyan:#006b64;--amber:#93590f;--red:#b3423d;--green:#227b51}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--cyan)}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;text-decoration:none;color:var(--text)}
+.mark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--cyan);color:#07201e}
+.top nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.top nav a{color:var(--muted);text-decoration:none}.top nav a:hover{color:var(--text)}
+.hero{padding:56px 0 30px}
+.eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:.12em;color:var(--cyan);text-transform:uppercase}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.02em;margin:14px 0 18px;max-width:17ch}
+.lede{font-size:19px;color:var(--muted);max-width:60ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--line)}
+.btn.primary{background:var(--cyan);color:#07201e;border-color:transparent}
+@media (prefers-color-scheme:light){.btn.primary{color:#fff}}
+.btn.ghost{color:var(--text);background:var(--surface)}
+.disclaimer{margin:18px 0 0;padding:12px 16px;border-left:3px solid var(--amber);background:var(--surface);border-radius:8px;color:var(--muted);font-size:14px;max-width:70ch}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 10px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.fact b{display:block;font-size:13px;color:var(--faint);font-weight:500;margin-bottom:4px}
+.fact span{font-size:15px}
+section{padding:46px 0}
+h2{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.01em;margin:0 0 10px}
+.sub{color:var(--muted);max-width:62ch;margin:0 0 26px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--muted);font-size:15px}
+.shot{margin:0 0 42px}
+.shot img{width:100%;height:auto;display:block;border-radius:var(--radius);border:1px solid var(--line);background:var(--raised)}
+.shot h3{font-size:21px;margin:0 0 6px}
+.shot figcaption{color:var(--muted);margin-top:12px;font-size:15px;max-width:62ch}
+.cap{display:inline-block;margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--cyan);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.phones{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:820px}
+.phones img{width:100%;height:auto;border-radius:18px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:500}
+tr:last-child td{border-bottom:0}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font-size:13.5px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cols2>*,.cols3>*,.facts>*{min-width:0}
+ul.clean{padding-left:18px;color:var(--muted)}ul.clean li{margin:4px 0}
+footer{padding:36px 0 60px;color:var(--faint);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:860px){.facts{grid-template-columns:1fr 1fr}.cols3,.cols2{grid-template-columns:1fr}.phones{grid-template-columns:1fr 1fr 1fr;gap:10px}.top nav{display:none}}
+@media (max-width:480px){.facts{grid-template-columns:1fr}.phones{grid-template-columns:1fr;max-width:300px}.hero{padding-top:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><span class="mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>Identity Governance Hygiene</a>
+  <nav aria-label="Page sections"><a href="#screens">Screens</a><a href="#capabilities">Capabilities</a><a href="#run">Run it</a><a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/identity-governance-hygiene">Repository</a></nav>
+</header>
+
+<main>
+<div class="hero">
+  <div class="eyebrow">Financial Services · Risk</div>
+  <h1>Turn identity hygiene gaps into accountable decisions.</h1>
+  <p class="lede">Northstar Services, a fictional firm, knows its access quality is drifting: people who left still hold access, admin rights sit with junior roles, entitlements have no owner, and some staff sign in with passwords only. The evidence is spread across directories, applications, and sign-in records. This example brings it together in Snowflake, detects five kinds of gaps with plain rules, and gives reviewers a queue where each finding carries its evidence, a proposed fix, an accountable owner, and an SLA, plus an agent that explains any person's risk in plain English.</p>
+  <div class="cta">
+    <a class="btn primary" href="try/">Try it in your browser</a>
+    <a class="btn ghost" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/identity-governance-hygiene">View the repository</a>
+    <a class="btn ghost" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/identity-governance-hygiene#live-mode-deploy-to-your-account">Deploy to your account</a>
+  </div>
+  <p class="disclaimer"><strong>Synthetic data, illustrative logic.</strong> Every person, application, and entitlement is fictional. The rules and SLAs are examples, not a policy, benchmark, or regulatory or compliance advice, and this isn't a production system. It is an illustrative example, not an official Snowflake product, and not supported by Snowflake Support.</p>
+  <div class="facts" aria-label="At a glance">
+    <div class="fact"><b>No account needed</b><span>Hosted example, or <code>npm run dev</code> with Node.js 20.19+</span></div>
+    <div class="fact"><b>Live mode needs</b><span>A Snowflake account with Cortex AI, and ACCOUNTADMIN to run setup</span></div>
+    <div class="fact"><b>Setup time (measured)</b><span>About 40 seconds for <code>sql/setup.sql</code></span></div>
+    <div class="fact"><b>Cost (measured)</b><span>0.118 warehouse credits for setup and a full walkthrough; about 0.09 AI credits per agent question</span></div>
+  </div>
+</div>
+
+<section aria-labelledby="problem">
+  <h2 id="problem">The gaps are known. The accountability isn't.</h2>
+  <p class="sub">Identity teams usually learn about hygiene gaps from an audit or an incident, and findings end up in spreadsheets with no owner or deadline.</p>
+  <div class="cols3">
+    <div class="card"><h3>Where is the risk?</h3><p>Leavers with live access, admin rights outside manager roles, and password-only sign-ins hide in different systems.</p></div>
+    <div class="card"><h3>Who owns the fix?</h3><p>An entitlement with no owner, or a blank description, can't be reviewed by anyone with confidence.</p></div>
+    <div class="card"><h3>What was decided?</h3><p>Auditors ask for the decision and who made it, not just the list of findings.</p></div>
+  </div>
+</section>
+
+<section id="screens" aria-labelledby="screens-h">
+  <h2 id="screens-h">From signal to decision</h2>
+  <p class="sub">Every screenshot below is the running app on its synthetic data, captured from the hosted example. On this data set the rules find 107 findings across 240 identities.</p>
+
+  <figure class="shot">
+    <h3>A control room for identity hygiene</h3>
+    <img src="images/01-overview.png" width="1600" height="1000" alt="Overview: 107 open remediation proposals, 30 critical, and a bar for each finding type: ownerless access 15, stale leaver access 13, weak authentication 46, excessive access 29, poor descriptions 4">
+    <figcaption>Open remediation, critical signals, and the finding count for each type, with the first decisions to make. <span class="cap">Snowflake views over the identity tables and the decision log</span></figcaption>
+  </figure>
+
+  <figure class="shot">
+    <h3>A queue where every finding has evidence, an owner, and an SLA</h3>
+    <img src="images/02-queue.png" width="1600" height="1000" alt="Remediation queue: findings sorted by severity with evidence, accountable owner, and due or overdue SLA tags, filterable by finding type">
+    <figcaption>Findings sorted by severity and due date, filterable by type and searchable. <span class="cap">REMEDIATION_QUEUE view: findings joined to the latest human decision</span></figcaption>
+  </figure>
+
+  <figure class="shot">
+    <h3>Review the evidence, then decide</h3>
+    <img src="images/03-proposal.png" width="1600" height="1000" alt="Proposal drawer: why the finding was raised, detection confidence, current versus proposed value, accountable owner, and Accept, Edit, Reject, and Escalate actions">
+    <figcaption>Each proposal shows why it was raised, its confidence, the current and proposed value, and the accountable owner. Accept, edit, reject, or escalate with a note. <span class="cap">Live: decisions inserted into AUDIT.REMEDIATION_DECISIONS as the signed-in user, by a least-privilege role</span></figcaption>
+  </figure>
+
+  <figure class="shot">
+    <h3>Identity 360 opens on the person who needs attention most</h3>
+    <img src="images/04-identity-360.png" width="1600" height="1000" alt="Identity 360 for Riley Blake: six access assignments with business labels such as Finance: Administer access, a password-only sign-in, and seven attached findings">
+    <figcaption>Access in business terms, sign-in methods with their assurance, and every attached finding. It preloads the identity with the most findings, and you can search by name or email. <span class="cap">Views over identities, access assignments, and sign-in methods</span></figcaption>
+  </figure>
+
+  <figure class="shot">
+    <h3>Ask the Identity Agent about this person</h3>
+    <img src="images/05-identity-agent.png" width="1600" height="1000" alt="Identity Agent panel: a plain-English summary of Riley Blake's access risk with the findings it relied on, a suggested review order, and the SQL generated by Cortex Analyst">
+    <figcaption>The agent answers from the data and shows the SQL it wrote. In the hosted example the answer is a recorded live answer, labelled Sample AI response. <span class="cap">Cortex Agents with Cortex Analyst on the semantic view IDENTITY_GOVERNANCE_SV</span></figcaption>
+  </figure>
+
+  <figure class="shot">
+    <h3>A decision trail for the auditors</h3>
+    <img src="images/06-decision-log.png" width="1600" height="1000" alt="Decision log: an accepted proposal with the reviewer and time it was recorded">
+    <figcaption>Every human decision with who made it and when. <span class="cap">AUDIT.REMEDIATION_DECISIONS, insert-only for the app role</span></figcaption>
+  </figure>
+
+  <h3>Works on a phone</h3>
+  <div class="phones">
+    <figure class="shot"><img src="images/p1-overview.png" width="585" height="1266" alt="Overview at phone width with the finding mix and a bottom tab bar"><figcaption>Overview</figcaption></figure>
+    <figure class="shot"><img src="images/p2-identity-360.png" width="585" height="1266" alt="Identity 360 at phone width showing access assignments"><figcaption>Identity 360</figcaption></figure>
+    <figure class="shot"><img src="images/p3-identity-agent.png" width="585" height="1266" alt="Identity Agent answer at phone width"><figcaption>Identity Agent</figcaption></figure>
+  </div>
+</section>
+
+<section id="capabilities" aria-labelledby="cap-h">
+  <h2 id="cap-h">Capability by screen</h2>
+  <p class="sub">Only capabilities this example uses and was tested with in Live mode.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Step</th><th>Snowflake capability</th></tr></thead>
+    <tbody>
+      <tr><td>Load the synthetic data</td><td><a href="https://docs.snowflake.com/en/developer-guide/git/git-overview">Git repository</a> clone of this repo, <code>COPY FILES</code> and <a href="https://docs.snowflake.com/en/sql-reference/sql/copy-into-table">COPY INTO</a> from gzipped CSVs</td></tr>
+      <tr><td>Overview, queue, Identity 360</td><td>Views over identities, access, sign-in methods, and findings, read with bind variables by a least-privilege role (<a href="https://docs.snowflake.com/en/user-guide/security-access-control-overview">access control</a>)</td></tr>
+      <tr><td>Record a decision</td><td>Insert-only grant on an audit table; the decided-by value is <code>CURRENT_USER()</code></td></tr>
+      <tr><td>Identity Agent</td><td><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Cortex Agents</a> called with <code>SNOWFLAKE.CORTEX.DATA_AGENT_RUN</code>, using <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst">Cortex Analyst</a> on a <a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview">semantic view</a></td></tr>
+      <tr><td>Sign in from the app</td><td><a href="https://docs.snowflake.com/en/user-guide/key-pair-auth">Key-pair authentication</a> or a programmatic access token, kept on the server</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="run" aria-labelledby="run-h">
+  <h2 id="run-h">Try it now, deploy it in minutes</h2>
+  <div class="cols2">
+    <div class="card">
+      <h3>No account</h3>
+      <p>Open the <a href="try/">hosted example</a>, or run it locally on the bundled synthetic data:</p>
+<pre>git clone https://github.com/sfc-gh-ooral/snow-packs
+cd snow-packs/packs/identity-governance-hygiene
+npm install
+npm run dev</pre>
+      <p>Agent answers in Sample mode are real answers recorded from the live agent, labelled Sample AI response.</p>
+    </div>
+    <div class="card">
+      <h3>Live in your account</h3>
+      <ul class="clean">
+        <li>Run <code>sql/setup.sql</code> in a Snowsight worksheet as ACCOUNTADMIN (Run All). It creates one database, warehouse, role, and Git integration.</li>
+        <li>Register a key pair on your user and set three lines in <code>.env.local</code>.</li>
+        <li><code>npm run dev</code>: the header switches to Live and agent answers show the role and measured latency.</li>
+        <li>Run <code>sql/cleanup.sql</code> when you are done.</li>
+      </ul>
+      <p><a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/identity-governance-hygiene#live-mode-deploy-to-your-account">Full steps, objects created, and limitations</a></p>
+    </div>
+  </div>
+  <div class="cols2" style="margin-top:18px">
+    <div class="card"><h3>Requirements</h3><ul class="clean"><li>Cortex AI in your region, or <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cross-region-inference">cross-region inference</a></li><li>ACCOUNTADMIN for setup; the app then runs as a least-privilege role</li><li>Node.js 20.19 or later</li></ul></div>
+    <div class="card"><h3>Customize with Cortex Code</h3><ul class="clean"><li>"Explain this pack's data model and map it to my development schema without changing any objects."</li><li>"Replace the generated source with my identity and entitlement tables. Propose least-privilege grants and reconciliation tests first."</li><li>"Add a new identity hygiene finding type across the generator, views, semantic view, and queue."</li></ul></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Licensed under Apache 2.0. Synthetic data only; an illustrative example, not an official Snowflake product, and not supported by Snowflake Support. Review and test before any production use.</p>
+  <p><a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/identity-governance-hygiene">Repository</a> · <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/identity-governance-hygiene/BUILD-GUIDE.md">Build guide</a> · <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Cortex Agents documentation</a> · Owner: Godert Cohen · Last reviewed: December 2026</p>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+subcategory,category,regulator_issue,description
+Overdraft or NSF fee,Fees or interest,Fees or interest,I was charged an overdraft fee of X even though I had enough money in my account.
+Monthly maintenance fee,Fees or interest,Fees or interest,A monthly service fee of X started appearing on my checking account without notice.
+Funds availability or hold,Managing an account,Managing an account,My paycheck deposit was put on hold for X days and I could not pay my rent.
+Online or mobile banking access,Managing an account,Managing an account,I have been locked out of online banking for a week and the reset link never arrives.
+Unauthorized transaction,Fraud or unauthorized activity,Problem with a purchase or transaction,"There are X charges on my account I did not make, totaling X."
+Account closed unexpectedly,Closing an account,Closing an account,My account was closed without warning and my balance of X has not been returned.
+Interest rate or APR,Fees or interest,Fees or interest,My APR went up from X% without any notice to me.
+Late fee,Fees or interest,Fees or interest,I paid on time and still got a late fee of X.
+Purchase dispute,Problem with a purchase or transaction,Problem with a purchase or transaction,I disputed a charge of X for an item that never arrived and the dispute was closed in the merchant's favor.
+Rewards not credited,Rewards,Rewards,My sign-up bonus of X points was never credited after I met the spending requirement.
+Credit limit decrease,Managing an account,Managing an account,My credit limit was cut from X with no warning and now my utilization is hurting my score.
+Credit reporting error,Credit reporting,Credit reporting,You reported a late payment to the credit bureaus that I never made.
+Escrow analysis or shortage,Loan servicing and payments,"Escrow, taxes, or insurance",My escrow analysis shows a shortage of X and my monthly payment went up by X.
+Payment not applied,Loan servicing and payments,Trouble during payment process,My payment of X cleared my bank but was never applied to my loan.
+Hardship or modification,Struggling to pay,Struggling to pay,I applied for a loan modification after losing my job and have heard nothing in X weeks.
+Application denied,Applying for credit,Applying for a loan,My loan application was denied and the letter did not explain the reason.
+Closing costs or fees at origination,Applying for credit,Applying for a loan,My closing costs were X higher than the estimate I was given.
+Repossession,Repossession,Repossession,My car was repossessed even though I was only X days behind and had a payment arrangement.
+GAP or add-on product refund,Fees or interest,Fees or interest,I paid off my auto loan early and never received the refund for the GAP coverage of X.
+Customer service,Customer service,Customer service,I have called X times about this and nobody calls me back.

@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Verified Bank Research — Try</title>
+<style>
+  :root { --navy:#11567F; --blue:#29B5E8; --muted:#4F6878; --line:#d0e8f2; --soft:#f4f9fc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif; color:#1b2a33; }
+  header { background:linear-gradient(160deg,#EAF5FB,#fff 70%); border-bottom:1px solid var(--line); padding:1.3rem 1.25rem; }
+  header h1 { color:var(--navy); margin:0; font-size:1.4rem; }
+  header p { color:var(--muted); margin:.3rem 0 0; font-size:.9rem; }
+  .banner { background:#FFF4E5; border:1px solid #F3D19E; color:#7a4a00; border-radius:10px; padding:.6rem .9rem; margin:1rem 1.25rem 0; font-size:.85rem; }
+  .banner a { color:#0B6AA2; }
+  .layout { display:grid; grid-template-columns:320px 1fr; gap:1.25rem; padding:1.25rem; }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:1rem; background:#fff; }
+  .panel h2 { font-size:1rem; color:var(--navy); margin:0 0 .7rem; }
+  label { display:block; font-size:.8rem; color:var(--muted); margin:.6rem 0 .2rem; font-weight:600; }
+  select, .multi { width:100%; padding:.4rem; border:1px solid var(--line); border-radius:8px; font-size:.85rem; }
+  .multi { height:120px; }
+  .chk { margin-top:.8rem; font-size:.82rem; color:#33505f; }
+  button { margin-top:.9rem; width:100%; background:var(--blue); border:1px solid var(--blue); color:#06293b; font-weight:700; padding:.6rem; border-radius:9px; cursor:pointer; }
+  button:hover { filter:brightness(.97); }
+  .cards { display:grid; grid-template-columns:repeat(2,1fr); gap:.8rem; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:.8rem; cursor:pointer; background:#fff; }
+  .card:hover { border-color:var(--blue); }
+  .badge { font-size:.8rem; font-weight:700; }
+  .ok { color:#1a7f37; } .warn { color:#b35900; }
+  .card .t { color:var(--navy); font-weight:600; margin:.2rem 0; }
+  .card .s { color:var(--muted); font-size:.78rem; }
+  .note { border:1px solid var(--line); border-radius:12px; padding:1.1rem 1.3rem; background:#fff; }
+  .note h1 { font-size:1.3rem; color:var(--navy); }
+  .note table { border-collapse:collapse; width:100%; margin:.6rem 0; font-size:.86rem; }
+  .note th,.note td { border:1px solid var(--line); padding:.35rem .5rem; text-align:left; }
+  .note th { background:var(--soft); color:var(--navy); }
+  .edits { background:#FDECEA; border:1px solid #F3B4AC; border-radius:8px; padding:.6rem .8rem; margin:.6rem 0; font-size:.82rem; }
+  .mock { color:var(--muted); font-size:.78rem; margin-top:.6rem; }
+  a.back { font-size:.85rem; color:#0B6AA2; cursor:pointer; }
+
+  /* ---- live subject snapshot ---- */
+  .block { border:1px solid var(--line); border-radius:12px; padding:1rem 1.1rem; background:#fff; margin-bottom:1rem; }
+  .block h2 { font-size:1.05rem; color:var(--navy); margin:0 0 .15rem; }
+  .block .sub { color:var(--muted); font-size:.82rem; margin:0 0 .7rem; }
+  .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:.6rem; }
+  .kpi { border:1px solid var(--line); border-radius:12px; padding:.7rem; background:#fff; }
+  .kpi .k { font-size:.72rem; color:var(--muted); font-weight:600; }
+  .kpi .v { color:var(--navy); font-weight:700; font-size:1.12rem; margin-top:.15rem; font-variant-numeric:tabular-nums; }
+  .kpi .d { font-size:.74rem; margin-top:.1rem; }
+  .up { color:#1a7f37; } .down { color:#b35900; } .flat { color:#8aa0ac; }
+  .d.pulse { display:inline-block; animation:pulse .5s ease; }
+  @keyframes pulse { 0%{transform:scale(1);} 40%{transform:scale(1.22);} 100%{transform:scale(1);} }
+  /* sparkline */
+  .spark { width:100%; height:30px; display:block; margin:.6rem 0 .2rem; }
+  .spark polyline { fill:none; stroke:var(--blue); stroke-width:1.8; vector-effect:non-scaling-stroke;
+    stroke-dasharray:var(--len); stroke-dashoffset:var(--len); animation:draw 1s ease-out .1s forwards; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  .sparkdot { fill:var(--navy); transform-box:fill-box; transform-origin:center; animation:dotin .6s ease-out .7s both; }
+  @keyframes dotin { from { transform:scale(0); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .sparklbl { font-size:.72rem; color:var(--muted); }
+  /* bench table with animated bars */
+  .bench { border-collapse:collapse; width:100%; font-size:.84rem; margin-top:.3rem; }
+  .bench th,.bench td { border:1px solid var(--line); padding:.35rem .5rem; text-align:left; vertical-align:top; }
+  .bench th { background:var(--soft); color:var(--navy); }
+  .bench td.num { font-variant-numeric:tabular-nums; }
+  .bar { height:6px; background:#eef5f9; border-radius:4px; margin-top:.3rem; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; border-radius:4px; transition:width .6s ease, background .6s ease; }
+
+  /* ---- reveal pipeline ---- */
+  button.running { opacity:.8; cursor:progress; }
+  .pipeline { border:1px dashed var(--blue); border-radius:12px; padding:1rem 1.2rem; background:#f4fbfe; }
+  .pipeline h2 { font-size:1.05rem; color:var(--navy); margin:.1rem 0 .7rem; }
+  .pipeline .step { display:flex; align-items:center; gap:.5rem; font-size:.92rem; color:#8aa0ac; margin:.35rem 0; }
+  .pipeline .step.active { color:var(--navy); font-weight:600; }
+  .pipeline .step.done { color:#1a7f37; font-weight:600; }
+  .spin { width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--blue); border-radius:50%; display:inline-block; animation:spin .7s linear infinite; flex:0 0 auto; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .claim { background:#FDECEA; border:1px solid #F3B4AC; border-radius:8px; padding:.45rem .7rem; margin:.5rem 0 0; font-size:.85rem; color:#8a1f12; max-height:90px; overflow:hidden; transition:opacity .5s ease, max-height .5s ease, padding .5s ease, margin .5s ease; }
+  .claim.struck { text-decoration:line-through; text-decoration-color:#c0392b; }
+  .claim.removed { opacity:0; max-height:0; padding-top:0; padding-bottom:0; margin:0; }
+  @keyframes flashnote { 0%{ box-shadow:0 0 0 3px rgba(41,181,232,0); } 18%{ box-shadow:0 0 0 4px rgba(41,181,232,.6); } 100%{ box-shadow:0 0 0 4px rgba(41,181,232,0); } }
+  .flash { animation:flashnote 1.3s ease-out 1; }
+
+  @media (max-width:760px){ .layout{grid-template-columns:1fr;} .cards{grid-template-columns:1fr;} .kpis{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Verified Bank Research</h1>
+  <p>Grounded, self-verifying research notes &mdash; running in your browser on synthetic data.</p>
+</header>
+<div class="banner">
+  <strong>Demo mode &mdash; synthetic data &amp; mock AI.</strong> Fictional banks; responses are illustrative, not live inference.
+  Real US call-report data is available free on the Snowflake Marketplace (Financial Data Package) &mdash; the
+  <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/verified-bank-research">repo</a> deploys this same app on it.
+</div>
+
+<div class="layout">
+  <aside class="panel">
+    <h2>Generate a note</h2>
+    <label>Subject bank</label>
+    <select id="subject"></select>
+    <label>Peers (cmd/ctrl-click)</label>
+    <select id="peers" class="multi" multiple></select>
+    <label>Reporting quarter</label>
+    <select id="quarter"></select>
+    <div class="chk"><label style="display:inline;"><input type="checkbox" id="breakit" /> Inject an unsupported/hedged claim (to test the verifier)</label></div>
+    <button id="run">Run verified workflow</button>
+    <p class="mock">The draft and verify steps run client-side on the baked synthetic facts.</p>
+  </aside>
+  <main>
+    <div id="snapshot" class="block">
+      <h2>Subject snapshot</h2>
+      <p class="sub" id="snapsub"></p>
+      <div class="kpis" id="kpis"></div>
+      <div class="sparklbl" id="sparklbl"></div>
+      <svg class="spark" id="spark" viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <table class="bench" id="benchtbl"></table>
+    </div>
+    <div id="gallery"></div>
+    <div id="report" style="display:none;"></div>
+  </main>
+</div>
+
+<script>
+const BANKS = [
+  {id:90001,name:"Summit National Bank",state:"NY",base:3200e9},
+  {id:90002,name:"Harbor Point Bank, N.A.",state:"MA",base:2100e9},
+  {id:90003,name:"Cascade Trust Company",state:"WA",base:1450e9},
+  {id:90004,name:"Meridian Commercial Bank",state:"IL",base:880e9},
+  {id:90005,name:"Granite State Bank & Trust",state:"NH",base:420e9},
+  {id:90006,name:"Blue Ridge National Bank",state:"NC",base:260e9},
+  {id:90007,name:"Pacifica Bank",state:"CA",base:155e9},
+  {id:90008,name:"Sunbelt Community Bank",state:"AZ",base:68e9},
+  {id:90009,name:"Lakeshore Federal Savings",state:"WI",base:31e9},
+  {id:90010,name:"Ironwood Savings Bank",state:"CO",base:12.5e9},
+  {id:90011,name:"Keystone Union Bank",state:"PA",base:5.4e9},
+  {id:90012,name:"Delta Regional Bank",state:"TN",base:2.3e9}
+];
+// 8 quarters back from 2026-06-30
+function quarters(){ const out=[]; let y=2026,m=6; for(let i=0;i<8;i++){ out.push(`${y}-${String(m).padStart(2,"0")}-${m===6?"30":m===3?"31":m===12?"31":"30"}`); m-=3; if(m<=0){m+=12;y--;} } return out; }
+const QS = quarters();
+// same deterministic formulas as setup_synthetic.sql
+function metrics(b, qAgo){
+  const assets = Math.round(b.base*(1-0.012*qAgo)*(1+0.004*(b.id%7)));
+  const roa = 0.006 + 0.0009*(b.id%9) - 0.0003*qAgo;
+  return { assets, deposits:Math.round(assets*0.72), niq:Math.round(assets*roa/4),
+           roa, roe:roa/0.10, eqta:0.10 };
+}
+const fmtB = v => "$"+(v/1e9).toLocaleString(undefined,{maximumFractionDigits:1})+"B";
+const pct = v => (v*100).toFixed(2)+"%";
+
+const SAMPLE_REPORTS = []; // seeded below
+
+function factPack(subject, peers, qIdx){
+  const qAgo = qIdx; const names=[subject,...peers];
+  return names.map(n=>{ const b=BANKS.find(x=>x.name===n); const m=metrics(b,qAgo); return {name:n,...m}; });
+}
+function draft(subject, fp, q){
+  const rows = fp.slice().sort((a,b)=>b.assets-a.assets);
+  const lead = rows[0].name;
+  let md = `# ${subject}: peer standing at ${q}\n\n`;
+  md += `**Takeaway.** Among the group, ${lead} leads on total assets; returns vary by scale.\n\n`;
+  md += `| Bank | Total assets | Deposits | Net income (qtr) | ROA | ROE |\n|---|---|---|---|---|---|\n`;
+  rows.forEach(r=> md += `| ${r.name} | ${fmtB(r.assets)} | ${fmtB(r.deposits)} | ${fmtB(r.niq)} | ${pct(r.roa)} | ${pct(r.roe)} |\n`);
+  const s = fp.find(r=>r.name===subject);
+  md += `\n- ${subject} reported ${fmtB(s.assets)} in total assets and ${fmtB(s.deposits)} in deposits for the quarter.\n`;
+  md += `- Profitability: ${pct(s.roa)} ROA and ${pct(s.roe)} ROE.\n`;
+  md += `- Equity-to-assets stood at ${pct(s.eqta)}.\n`;
+  md += `\n## Data Coverage\nSynthetic call-report data; quarter ${q}.\n`;
+  return md;
+}
+const HEDGE = ["likely","approximately","around","could","industry-leading","~"];
+function verify(md, fp){
+  const edits=[]; let hedges=0;
+  HEDGE.forEach(h=>{ if(md.toLowerCase().includes(h)){ hedges++; edits.push(`hedge/unsupported term: "${h}"`); }});
+  // numbers present that aren't derivable from the fact pack (very light check: flag a planted % like 10%)
+  if(/\b10% next year\b/i.test(md)) edits.push('unsupported forward estimate: "10% next year"');
+  return { status: edits.length? "needs_review":"verified", hedges, edits };
+}
+
+function renderNote(container, rec){
+  const v=rec.verify;
+  const badge = v.status==="verified" ? '<span class="badge ok">✅ Verified</span>' : '<span class="badge warn">⚠️ Needs review</span>';
+  let html = `<p><a class="back" onclick="showGallery()">← Back to gallery</a></p><div class="note">`;
+  html += `<p>${badge} &nbsp; residual hedges: ${v.hedges} &nbsp;|&nbsp; flagged: ${v.edits.length}</p>`;
+  if(v.edits.length){ html += `<div class="edits"><strong>Verifier removed / flagged:</strong><ul>`+v.edits.map(e=>`<li>${e}</li>`).join("")+`</ul></div>`; }
+  html += mdToHtml(rec.md) + `<p class="mock">Mock AI response — illustrative, not live inference.</p></div>`;
+  container.innerHTML = html;
+}
+function mdToHtml(md){
+  // tiny markdown: headings, tables, lists, bold
+  const lines = md.split("\n"); let html=""; let inTable=false, inList=false;
+  for(let i=0;i<lines.length;i++){ let L=lines[i];
+    if(/^\|/.test(L)){ const cells=L.split("|").slice(1,-1).map(c=>c.trim());
+      if(/^-+$/.test(cells.join(""))) continue;
+      if(!inTable){ html+="<table>"; inTable=true; const isHdr=lines[i+1]&&/^\|[-| ]+\|$/.test(lines[i+1]);
+        html+="<tr>"+cells.map(c=>`<th>${c}</th>`).join("")+"</tr>"; continue; }
+      html+="<tr>"+cells.map(c=>`<td>${c}</td>`).join("")+"</tr>"; continue;
+    } else if(inTable){ html+="</table>"; inTable=false; }
+    if(/^# /.test(L)){ html+=`<h1>${L.slice(2)}</h1>`; continue; }
+    if(/^## /.test(L)){ html+=`<h3>${L.slice(3)}</h3>`; continue; }
+    if(/^- /.test(L)){ if(!inList){html+="<ul>";inList=true;} html+=`<li>${inline(L.slice(2))}</li>`; continue; }
+    else if(inList){ html+="</ul>"; inList=false; }
+    if(L.trim()) html+=`<p>${inline(L)}</p>`;
+  }
+  if(inTable)html+="</table>"; if(inList)html+="</ul>"; return html;
+}
+const inline = s => s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+
+function showGallery(){ document.getElementById("report").style.display="none"; const g=document.getElementById("gallery"); g.style.display="block";
+  g.innerHTML = `<h2 style="color:#11567F;">Gallery</h2><div class="cards">`+
+    SAMPLE_REPORTS.map((r,i)=>{ const v=r.verify; const b=v.status==="verified"?'<span class="badge ok">✅ Verified</span>':'<span class="badge warn">⚠️ Needs review</span>';
+      return `<div class="card" onclick="openReport(${i})">${b}<div class="t">${r.subject}</div><div class="s">${r.quarter} · ${v.edits.length} flagged</div></div>`; }).join("")+`</div>`;
+}
+function openReport(i){ document.getElementById("gallery").style.display="none"; const r=document.getElementById("report"); r.style.display="block"; renderNote(r, SAMPLE_REPORTS[i]); }
+
+/* ---------- live subject snapshot (visual layer) ---------- */
+function ease(p){ return 1-Math.pow(1-p,3); }
+function tween(el, from, to, fmt, ms){
+  ms=ms||450; const t0=performance.now();
+  (function step(now){ let p=Math.min(1,(now-t0)/ms); const val=from+(to-from)*ease(p); el.textContent=fmt(val);
+    if(p<1) requestAnimationFrame(step); })(performance.now());
+}
+function pulse(el){ el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
+
+const KPI_DEFS = [
+  {k:"Total assets", f:fmtB,  g:m=>m.assets},
+  {k:"Deposits",     f:fmtB,  g:m=>m.deposits},
+  {k:"Net income (qtr)", f:fmtB, g:m=>m.niq},
+  {k:"ROA",          f:pct,   g:m=>m.roa},
+  {k:"ROE",          f:pct,   g:m=>m.roe}
+];
+let kpiCells=[], kpiLast=[]; // numeric last values for tweening
+let benchSig="", benchRows={};
+
+function buildKpis(){
+  const host=document.getElementById("kpis"); host.innerHTML="";
+  kpiCells=[]; kpiLast=[];
+  KPI_DEFS.forEach(def=>{ const el=document.createElement("div"); el.className="kpi";
+    el.innerHTML=`<div class="k">${def.k}</div><div class="v">—</div><div class="d flat">&middot;</div>`;
+    host.appendChild(el); kpiCells.push({v:el.querySelector(".v"), d:el.querySelector(".d")}); kpiLast.push(null); });
+}
+function roaColor(roa){ return roa>=0.011?"#1a7f37":roa>=0.009?"#b35900":"#c0392b"; }
+
+function buildBench(fp){
+  const sig=fp.map(r=>r.name).join("|");
+  const tbl=document.getElementById("benchtbl");
+  if(sig!==benchSig){
+    benchSig=sig; benchRows={};
+    tbl.innerHTML="<tr><th>Bank</th><th>Total assets</th><th>ROA</th></tr>";
+    fp.forEach(r=>{ const tr=document.createElement("tr");
+      tr.innerHTML=`<td>${r.name}</td>`+
+        `<td class="num"><span class="av">—</span><div class="bar"><i class="abar"></i></div></td>`+
+        `<td class="num"><span class="rv">—</span><div class="bar"><i class="rbar"></i></div></td>`;
+      tbl.appendChild(tr);
+      benchRows[r.name]={av:tr.querySelector(".av"),abar:tr.querySelector(".abar"),rv:tr.querySelector(".rv"),rbar:tr.querySelector(".rbar")};
+    });
+  }
+}
+function updateBench(fp){
+  const maxA=Math.max.apply(null,fp.map(r=>r.assets));
+  fp.forEach(r=>{ const c=benchRows[r.name]; if(!c) return;
+    c.av.textContent=fmtB(r.assets); c.rv.textContent=pct(r.roa);
+    // force a 0 width first paint so the transition animates on (re)build
+    requestAnimationFrame(()=>{ c.abar.style.background="var(--blue)"; c.abar.style.width=Math.max(4,(r.assets/maxA)*100).toFixed(1)+"%";
+      c.rbar.style.background=roaColor(r.roa); c.rbar.style.width=Math.min(100,(r.roa/0.015)*100).toFixed(1)+"%"; });
+  });
+}
+function buildSpark(b){
+  const svg=document.getElementById("spark"); const W=300,H=30,pad=3;
+  // chronological: oldest (qAgo=7) -> newest (qAgo=0)
+  const vals=[]; for(let i=QS.length-1;i>=0;i--) vals.push(metrics(b,i).assets);
+  const mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), rng=(mx-mn)||1;
+  const pts=vals.map((v,i)=>{ const x=pad+(W-2*pad)*(i/(vals.length-1)); const y=H-pad-(H-2*pad)*((v-mn)/rng); return [x,y]; });
+  const poly=pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  const last=pts[pts.length-1];
+  // approximate path length for draw animation
+  let len=0; for(let i=1;i<pts.length;i++){ len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]); }
+  svg.innerHTML=`<polyline points="${poly}" style="--len:${len.toFixed(0)}"/>`+
+    `<circle class="sparkdot" cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3"/>`;
+  document.getElementById("sparklbl").textContent="Total assets, last 8 quarters (oldest → newest)";
+}
+
+function renderSnapshot(){
+  const subject=document.getElementById("subject").value;
+  const peers=[...document.getElementById("peers").selectedOptions].map(o=>o.value).filter(n=>n!==subject);
+  const q=document.getElementById("quarter").value; const qIdx=QS.indexOf(q);
+  const fp=factPack(subject,peers,qIdx);
+  const b=BANKS.find(x=>x.name===subject); const m=metrics(b,qIdx);
+  const older = qIdx<QS.length-1 ? metrics(b,qIdx+1) : null;
+  document.getElementById("snapsub").textContent=`${subject} (${b.state}) · reporting ${q} · ${peers.length} peer${peers.length===1?"":"s"}`;
+  // KPI tiles — tween old->new, pulse the delta
+  KPI_DEFS.forEach((def,i)=>{ const to=def.g(m); const from=kpiLast[i]==null?to:kpiLast[i];
+    tween(kpiCells[i].v, from, to, def.f); kpiLast[i]=to;
+    const d=kpiCells[i].d;
+    if(older){ const ov=def.g(older); const diff=to-ov; const dir=diff>1e-9?"up":diff<-1e-9?"down":"flat";
+      const arrow=dir==="up"?"▲":dir==="down"?"▼":"▪"; const disp=def.f===pct?(Math.abs(diff)*100).toFixed(2)+" pp":fmtB(Math.abs(diff));
+      d.className="d "+dir; d.textContent=`${arrow} ${disp} vs prior qtr`; }
+    else { d.className="d flat"; d.textContent="· no prior quarter"; }
+    pulse(d);
+  });
+  buildSpark(b);
+  buildBench(fp); updateBench(fp);
+}
+
+const CLAIM_TEXT = "Deposits could likely grow ~10% next year with industry-leading margins.";
+const CLAIM_MD = "- Deposits could likely grow ~10% next year with industry-leading margins.";
+
+function seed(){
+  const subj="Summit National Bank"; const peers=["Harbor Point Bank, N.A.","Cascade Trust Company","Meridian Commercial Bank"];
+  const fp=factPack(subj,peers,0); const md=draft(subj,fp,QS[0]);
+  SAMPLE_REPORTS.push({subject:subj,quarter:QS[0],md,verify:verify(md,fp)});
+  // a pre-seeded Needs-review example
+  const subj2="Blue Ridge National Bank"; const peers2=["Pacifica Bank","Sunbelt Community Bank"];
+  const fp2=factPack(subj2,peers2,0); let md2=draft(subj2,fp2,QS[0]).replace("## Data Coverage",CLAIM_MD+"\n\n## Data Coverage");
+  SAMPLE_REPORTS.push({subject:subj2,quarter:QS[0],md:md2,verify:verify(md2,fp2)});
+}
+function initForm(){
+  const sel=document.getElementById("subject"), pe=document.getElementById("peers"), q=document.getElementById("quarter");
+  BANKS.forEach(b=>{ sel.add(new Option(b.name,b.name)); pe.add(new Option(b.name,b.name)); });
+  QS.forEach(x=>q.add(new Option(x,x)));
+  sel.value="Summit National Bank";
+  ["Harbor Point Bank, N.A.","Cascade Trust Company","Meridian Commercial Bank"].forEach(n=>{ for(const o of pe.options) if(o.value===n)o.selected=true; });
+  // live snapshot updates
+  sel.addEventListener("change",renderSnapshot);
+  pe.addEventListener("change",renderSnapshot);
+  q.addEventListener("change",renderSnapshot);
+
+  const runBtn=document.getElementById("run");
+  runBtn.onclick=()=>{
+    if(runBtn.disabled) return;
+    const subject=sel.value; const peers=[...pe.selectedOptions].map(o=>o.value).filter(n=>n!==subject);
+    const qIdx=QS.indexOf(q.value); const fp=factPack(subject,peers,qIdx);
+    let md=draft(subject,fp,q.value);
+    const broke=document.getElementById("breakit").checked;
+    if(broke){ md=md.replace("## Data Coverage",CLAIM_MD+"\n\n## Data Coverage"); }
+    const rec={subject,quarter:q.value,md,verify:verify(md,fp)};
+    const label=runBtn.textContent;
+    runBtn.disabled=true; runBtn.classList.add("running"); runBtn.textContent="Running analysis\u2026";
+    document.getElementById("gallery").style.display="none";
+    const rep=document.getElementById("report"); rep.style.display="block"; rep.classList.remove("flash");
+    rep.innerHTML=`<div class="pipeline"><h2>Generating verified note &mdash; ${subject}</h2>`+
+      `<div class="step active" id="st1"><span class="spin"></span> Drafting note from the benchmark&hellip;</div>`+
+      `<div class="step" id="st2">Verifying claims against the data&hellip;</div>`+
+      `<div class="step" id="st3">Gating unsupported statements&hellip;</div>`+
+      (broke?`<div class="claim" id="claimline">&ldquo;${CLAIM_TEXT}&rdquo;</div>`:``)+
+      `</div>`;
+    rep.scrollIntoView({behavior:"smooth",block:"start"});
+    const T = broke ? [700,1400,1850,2300,2650] : [700,1400,1400,1400,1900];
+    setTimeout(()=>{ const a=document.getElementById("st1"),b=document.getElementById("st2"); if(!a)return;
+      a.className="step done"; a.innerHTML="&#9989; Drafted note from the benchmark";
+      b.className="step active"; b.innerHTML='<span class="spin"></span> Verifying claims against the data&hellip;'; }, T[0]);
+    setTimeout(()=>{ const b=document.getElementById("st2"),c=document.getElementById("st3"); if(!b)return;
+      b.className="step done"; b.innerHTML="&#9989; Verified claims against the data";
+      if(broke){ c.className="step active"; c.innerHTML='<span class="spin"></span> Gating unsupported statements&hellip;'; } }, T[1]);
+    if(broke){
+      setTimeout(()=>{ const cl=document.getElementById("claimline"); if(cl) cl.classList.add("struck"); }, T[2]);
+      setTimeout(()=>{ const cl=document.getElementById("claimline"); if(cl) cl.classList.add("removed"); }, T[3]);
+    }
+    setTimeout(()=>{ const c=document.getElementById("st3"); if(c){ const n=rec.verify.edits.length;
+      c.className="step done"; c.innerHTML = n ? ("&#9888;&#65039; Flagged "+n+" unsupported statement"+(n>1?"s":"")+" \u2014 removed") : "&#9989; No unsupported statements"; } }, broke?T[3]:T[1]);
+    setTimeout(()=>{ SAMPLE_REPORTS.unshift(rec); openReport(0); rep.classList.add("flash");
+      runBtn.disabled=false; runBtn.classList.remove("running"); runBtn.textContent=label; }, T[4]);
+  };
+}
+seed(); initForm(); buildKpis(); renderSnapshot(); showGallery();
+</script>
+</body>
+</html>

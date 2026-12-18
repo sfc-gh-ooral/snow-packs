@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verified Bank Research — Snow Pack</title>
+  <meta name="description" content="Grounded, self-verifying research notes on US banks, built on Snowflake. The model can only cite governed data, and a verifier refuses unsupported claims." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">SNOW PACK · FINANCIAL SERVICES</p>
+      <h1>Verified Bank Research</h1>
+      <p class="lede">A research agent that writes a one-page note on a bank and its peers &mdash; where every number is pulled from governed call-report data, and a verifier refuses to ship an unsupported claim.</p>
+      <div class="cta">
+        <a class="btn primary" href="try/">Try it &mdash; no account</a>
+        <a class="btn" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/verified-bank-research">View the repo</a>
+      </div>
+      <p class="trust">Synthetic sample data. Mock AI responses are illustrative, not live inference.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="band">
+      <h2>The problem</h2>
+      <p>Every bank wants an LLM in front of its analysts. The blocker is always the same: <em>can we trust the numbers?</em> This pack shows an agent whose answers are grounded only in governed data, with a verification step that catches anything unsupported &mdash; the difference between a toy and something a compliance team will sign off.</p>
+    </section>
+
+    <section class="steps">
+      <article>
+        <h3>01 / See</h3>
+        <p>A gallery of research notes, each badged <strong>Verified</strong> or <strong>Needs review</strong>. Generate one from a subject bank, peers, and a quarter.</p>
+      </article>
+      <article>
+        <h3>02 / Try</h3>
+        <p>Explore in your browser on synthetic data &mdash; no account, no install. Or run one SQL script in your own account to try it on synthetic tables.</p>
+      </article>
+      <article>
+        <h3>03 / Deploy</h3>
+        <p>Mount the free Financial Data Package from the Marketplace, run <code>setup.sql</code>, and the same app runs on real FFIEC/FDIC data. Adapt to your tables with Cortex Code.</p>
+      </article>
+    </section>
+
+    <section class="band">
+      <h2>How it works</h2>
+      <ol class="how">
+        <li><strong>Semantic view</strong> &mdash; governed business meaning over the call-report data; Cortex Analyst answers natural-language questions against it.</li>
+        <li><strong>Fact pack</strong> &mdash; only the verified rows for the chosen banks; the agent's entire allowed universe of numbers.</li>
+        <li><strong>Grounded draft</strong> &mdash; the model writes the note under DATA RULES: copy figures exactly, no estimates, no hedging, no outside benchmarks.</li>
+        <li><strong>Verifier</strong> &mdash; a second pass checks every claim against the fact pack and flags the note Verified or Needs review.</li>
+      </ol>
+    </section>
+
+    <section class="band">
+      <h2>Capabilities</h2>
+      <ul class="tags">
+        <li>Cortex Agents</li><li>Cortex Analyst</li><li>Semantic Views</li>
+        <li>Cortex AI_COMPLETE</li><li>Streamlit in Snowflake</li><li>Snowflake SQL</li>
+      </ul>
+    </section>
+
+    <section class="shots" id="screens">
+      <h2>Screens</h2>
+      <div class="grid">
+        <figure><img src="assets/verified-bank-research-1.jpg" alt="Gallery of verified research notes with status badges" /></figure>
+        <figure><img src="assets/verified-bank-research-2.jpg" alt="A verified peer note: takeaway, comparison table, data coverage" /></figure>
+        <figure><img src="assets/verified-bank-research-3.jpg" alt="The verifier flagging a hedged draft as Needs review" /></figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p><strong>Verified Bank Research</strong> &middot; Owner: Javier Soliz &middot; Last reviewed: 2026-11</p>
+      <p>Apache 2.0. Illustrative example provided as-is, not an official Snowflake product, not supported by Snowflake Support. Contains no customer data. Review and test before any production use.</p>
+      <p><a href="try/">Try</a> &middot; <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/verified-bank-research">Repo</a> &middot; <a href="https://sfc-gh-ooral.github.io/snow-packs/">Snow Packs</a> &middot; <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/aisql">Learn more</a></p>
+    </div>
+  </footer>
+</body>
+</html>

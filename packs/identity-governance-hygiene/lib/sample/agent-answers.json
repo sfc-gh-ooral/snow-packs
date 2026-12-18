@@ -1,0 +1,390 @@
+{
+  "agent": "IDENTITY_GOVERNANCE_HYGIENE_DB.CORE.IDENTITY_GOVERNANCE_AGENT",
+  "identity_id": "ID-0013",
+  "recorded_at": "2026-12-11",
+  "answers": [
+    {
+      "question": "Summarize Riley Blake's access risk.",
+      "latency_ms": 23537,
+      "text": "Riley Blake has high access risk. Riley is an active Finance Associate with Administer rights on three CRITICAL systems (Payroll Hub, Finance and Client Workspace) and signs in with a password only, which is not phishing-resistant. All 7 findings on Riley are still open, and 3 are past their SLA.\n\n\n\n\n**Findings this is based on:**\n- **Excessive access (CRITICAL, 3 findings):** Payroll Hub Administer (overdue since Nov 25), Finance Administer (overdue since Nov 28) and Client Workspace Administer (due Dec 8). Each recommends stepping down to Manage access. Quinn Carter owns all three.\n- **Ownerless access (HIGH, 2 findings):** Payroll Hub Administer (overdue, proposed owner Quinn Ellis) and Client Workspace Administer (due Dec 1, proposed owner Alex Morgan).\n- **Weak authentication (HIGH):** Riley has only a password, and the recommendation is to enroll a passkey. Due Dec 6; Quinn Carter owns it.\n- **Poor descriptions (MEDIUM):** the People Directory View entitlement needs a business purpose and an approval owner. Due Dec 14; Jordan Parker owns it.\n\n**Suggested review order:**\n1. The two overdue CRITICAL Excessive access findings (Payroll Hub, then Finance).\n2. The overdue HIGH Ownerless access finding on Payroll Hub.\n3. The remaining findings in order of due date.\n\nThe three Administer rights all come through group membership, so the group assignments may also need review. Finance Manage access hasn't been used since Sep 23 and may be worth reviewing too. These are recommendations only; the accountable owner records each decision.\n\nSynthetic data, illustrative only.",
+      "sql": "WITH p AS (SELECT identity_id, display_name, title, department, lifecycle_state, left_on FROM __people WHERE display_name ILIKE 'Riley Blake')\nSELECT 'Identity' AS section, p.title || ' / ' || p.department AS item, p.lifecycle_state AS detail, CAST(p.left_on AS VARCHAR) AS extra, NULL AS due FROM p\nUNION ALL\nSELECT 'Access', a.entitlement_name, a.access_risk_level, a.assignment_source || ', last used ' || COALESCE(CAST(a.access_last_used_on AS VARCHAR),'never'), NULL FROM p JOIN __access a ON a.identity_id = p.identity_id\nUNION ALL\nSELECT 'Sign-in', au.auth_method, IFF(au.phishing_resistant,'phishing-resistant','not phishing-resistant'), NULL, NULL FROM p JOIN __auth au ON au.identity_id = p.identity_id\nUNION ALL\nSELECT 'Finding', f.finding_type || ': ' || f.finding_object, f.severity || ' / ' || f.decision_status || ' / ' || f.sla_state, f.proposed_value || ' (owner: ' || f.accountable_owner || ')', f.sla_due_on FROM p JOIN __findings f ON f.identity_id = p.identity_id\nORDER BY section, due",
+      "table": {
+        "columns": [
+          "SECTION",
+          "ITEM",
+          "DETAIL",
+          "EXTRA",
+          "DUE"
+        ],
+        "rows": [
+          [
+            "Access",
+            "Finance: Manage access",
+            "HIGH",
+            "GROUP, last used 2026-09-23",
+            ""
+          ],
+          [
+            "Access",
+            "Finance: Administer access",
+            "CRITICAL",
+            "GROUP, last used 2026-11-15",
+            ""
+          ],
+          [
+            "Access",
+            "People Directory: View access",
+            "MEDIUM",
+            "GROUP, last used 2026-11-20",
+            ""
+          ],
+          [
+            "Access",
+            "Client Workspace: Administer access",
+            "CRITICAL",
+            "GROUP, last used 2026-11-05",
+            ""
+          ],
+          [
+            "Access",
+            "Analytics Studio: View access",
+            "MEDIUM",
+            "DIRECT, last used 2026-10-28",
+            ""
+          ],
+          [
+            "Access",
+            "Payroll Hub: Administer access",
+            "CRITICAL",
+            "GROUP, last used 2026-11-13",
+            ""
+          ],
+          [
+            "Finding",
+            "Excessive access: Payroll Hub: Administer access",
+            "CRITICAL / OPEN / OVERDUE",
+            "Payroll Hub: Manage access (owner: Quinn Carter)",
+            "2026-11-25"
+          ],
+          [
+            "Finding",
+            "Ownerless access: Payroll Hub: Administer access",
+            "HIGH / OPEN / OVERDUE",
+            "Quinn Ellis (owner: Quinn Ellis)",
+            "2026-11-28"
+          ],
+          [
+            "Finding",
+            "Excessive access: Finance: Administer access",
+            "CRITICAL / OPEN / OVERDUE",
+            "Finance: Manage access (owner: Quinn Carter)",
+            "2026-11-28"
+          ],
+          [
+            "Finding",
+            "Ownerless access: Client Workspace: Administer access",
+            "HIGH / OPEN / DUE",
+            "Alex Morgan (owner: Alex Morgan)",
+            "2026-12-01"
+          ],
+          [
+            "Finding",
+            "Weak authentication: Riley Blake",
+            "HIGH / OPEN / DUE",
+            "Enroll a passkey (owner: Quinn Carter)",
+            "2026-12-06"
+          ],
+          [
+            "Finding",
+            "Excessive access: Client Workspace: Administer access",
+            "CRITICAL / OPEN / DUE",
+            "Client Workspace: Manage access (owner: Quinn Carter)",
+            "2026-12-08"
+          ],
+          [
+            "Finding",
+            "Poor descriptions: People Directory: View access",
+            "MEDIUM / OPEN / DUE",
+            "Describe business purpose and approval owner (owner: Jordan Parker)",
+            "2026-12-14"
+          ],
+          [
+            "Identity",
+            "Associate / Finance",
+            "ACTIVE",
+            "",
+            ""
+          ],
+          [
+            "Sign-in",
+            "PASSWORD",
+            "not phishing-resistant",
+            "",
+            ""
+          ]
+        ]
+      },
+      "tools": [
+        "IdentityAnalyst"
+      ]
+    },
+    {
+      "question": "Which of Riley Blake's findings should I review first?",
+      "latency_ms": 15588,
+      "text": "Start with **PROP-0075, Riley Blake's Payroll Hub: Administer access**. It's a CRITICAL Excessive access finding and it's been overdue since 2026-11-25. Riley Blake is an Associate, and other people in that role don't hold administrator access. The proposed fix is to reduce it to Manage access.\n\nRiley has 7 open findings. I sorted them by severity, then by SLA due date:\n\n\n\n\n**Suggested order:**\n1. **The 3 CRITICAL Excessive access findings, all owned by Quinn Carter.** Do Payroll Hub (PROP-0075) first, then Finance (PROP-0103, overdue since 11-28). Client Workspace (PROP-0076) is due 12-08. Each one proposes reducing Administer access to Manage access.\n2. **The 2 HIGH Ownerless access findings:**\n   - Payroll Hub admin (PROP-0003) is overdue. The suggested owner is Quinn Ellis.\n   - Client Workspace admin (PROP-0004) has a suggested owner of Alex Morgan.\n   - These are the same admin entitlements as in step 1, so it makes sense to review them alongside it.\n3. **The HIGH Weak authentication finding (PROP-0032).** Riley signs in with a password only, and the proposal is to enroll a passkey.\n4. **The MEDIUM Poor descriptions finding (PROP-0104).** People Directory: View access has a blank description.\n\nThese are only recommendations. The accountable owner listed on each finding has to record the decision.\n\nSynthetic data, illustrative only.",
+      "sql": "SELECT f.proposal_id, f.finding_type, f.severity, f.sla_due_on, f.sla_state, f.finding_object, f.proposed_value, f.accountable_owner, f.evidence\nFROM __findings f LEFT JOIN __people p ON f.identity_id = p.identity_id\nWHERE p.display_name ILIKE 'Riley Blake' AND f.decision_status = 'OPEN'\nORDER BY CASE f.severity WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 WHEN 'LOW' THEN 4 ELSE 5 END, f.sla_due_on",
+      "table": {
+        "columns": [
+          "PROPOSAL_ID",
+          "FINDING_TYPE",
+          "SEVERITY",
+          "SLA_DUE_ON",
+          "SLA_STATE",
+          "FINDING_OBJECT",
+          "PROPOSED_VALUE",
+          "ACCOUNTABLE_OWNER",
+          "EVIDENCE"
+        ],
+        "rows": [
+          [
+            "PROP-0075",
+            "Excessive access",
+            "CRITICAL",
+            "2026-11-25",
+            "OVERDUE",
+            "Payroll Hub: Administer access",
+            "Payroll Hub: Manage access",
+            "Quinn Carter",
+            "Riley Blake (Associate) holds administrator access that peers with this role do not hold."
+          ],
+          [
+            "PROP-0103",
+            "Excessive access",
+            "CRITICAL",
+            "2026-11-28",
+            "OVERDUE",
+            "Finance: Administer access",
+            "Finance: Manage access",
+            "Quinn Carter",
+            "Riley Blake (Associate) holds administrator access that peers with this role do not hold."
+          ],
+          [
+            "PROP-0076",
+            "Excessive access",
+            "CRITICAL",
+            "2026-12-08",
+            "DUE",
+            "Client Workspace: Administer access",
+            "Client Workspace: Manage access",
+            "Quinn Carter",
+            "Riley Blake (Associate) holds administrator access that peers with this role do not hold."
+          ],
+          [
+            "PROP-0003",
+            "Ownerless access",
+            "HIGH",
+            "2026-11-28",
+            "OVERDUE",
+            "Payroll Hub: Administer access",
+            "Quinn Ellis",
+            "Quinn Ellis",
+            "Riley Blake holds Payroll Hub: Administer access, which has no accountable owner in the entitlement catalog."
+          ],
+          [
+            "PROP-0004",
+            "Ownerless access",
+            "HIGH",
+            "2026-12-01",
+            "DUE",
+            "Client Workspace: Administer access",
+            "Alex Morgan",
+            "Alex Morgan",
+            "Riley Blake holds Client Workspace: Administer access, which has no accountable owner in the entitlement catalog."
+          ],
+          [
+            "PROP-0032",
+            "Weak authentication",
+            "HIGH",
+            "2026-12-06",
+            "DUE",
+            "Riley Blake",
+            "Enroll a passkey",
+            "Quinn Carter",
+            "Riley Blake signs in without a phishing-resistant method (password)."
+          ],
+          [
+            "PROP-0104",
+            "Poor descriptions",
+            "MEDIUM",
+            "2026-12-14",
+            "DUE",
+            "People Directory: View access",
+            "Describe business purpose and approval owner",
+            "Jordan Parker",
+            "People Directory: View access is assigned to 44 identities but has a blank catalog description."
+          ]
+        ]
+      },
+      "tools": [
+        "IdentityAnalyst"
+      ]
+    },
+    {
+      "question": "Why is Riley Blake in the remediation queue?",
+      "latency_ms": 14500,
+      "text": "Riley Blake is an active Finance Associate with **7 open findings** in the queue. The main reason is that they hold administrator access that other Associates don't have, and they sign in with a password only.\n\n\n\n\n**Why they're in the queue:**\n- **Excessive access (3 findings, all CRITICAL):** Riley has Administer access to Payroll Hub, Finance and Client Workspace, which other Associates don't hold. Each finding proposes lowering that access to Manage. The Payroll Hub and Finance findings are past their deadline (due Nov 25 and Nov 28).\n- **Ownerless access (2 findings, HIGH):** Two of those same admin entitlements, Payroll Hub and Client Workspace, have no accountable owner in the catalog. The Payroll Hub one is overdue.\n- **Weak authentication (1 finding, HIGH):** Riley signs in with a password only. The proposed fix is to enroll a passkey, which resists phishing.\n- **Poor descriptions (1 finding, MEDIUM):** This one is about the entitlement, not Riley. People Directory: View access has no description, and it's assigned to 44 people, including Riley.\n\n**What I'd suggest reviewing first:** the two overdue CRITICAL findings for Payroll Hub and Finance admin access (owner: Quinn Carter). Admin rights to payroll that peers don't have, plus a password-only sign-in, makes this a high-risk account. The decision on each finding should be made and recorded by its accountable owner.\n\nSynthetic data, illustrative only.",
+      "sql": "SELECT p.display_name, p.title, p.department, p.lifecycle_state, p.left_on, f.finding_type, f.severity, f.finding_object, f.evidence, f.current_value, f.proposed_value, f.confidence, f.decision_status, f.sla_due_on, f.sla_state, f.accountable_owner\nFROM __findings f LEFT JOIN __people p ON f.identity_id = p.identity_id\nWHERE p.display_name ILIKE '%Riley Blake%'\nORDER BY CASE f.severity WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 WHEN 'MEDIUM' THEN 3 ELSE 4 END, f.sla_due_on",
+      "table": {
+        "columns": [
+          "DISPLAY_NAME",
+          "TITLE",
+          "DEPARTMENT",
+          "LIFECYCLE_STATE",
+          "LEFT_ON",
+          "FINDING_TYPE",
+          "SEVERITY",
+          "FINDING_OBJECT",
+          "EVIDENCE",
+          "CURRENT_VALUE",
+          "PROPOSED_VALUE",
+          "CONFIDENCE",
+          "DECISION_STATUS",
+          "SLA_DUE_ON",
+          "SLA_STATE",
+          "ACCOUNTABLE_OWNER"
+        ],
+        "rows": [
+          [
+            "Riley Blake",
+            "Associate",
+            "Finance",
+            "ACTIVE",
+            "",
+            "Excessive access",
+            "CRITICAL",
+            "Payroll Hub: Administer access",
+            "Riley Blake (Associate) holds administrator access that peers with this role do not hold.",
+            "Payroll Hub: Administer access",
+            "Payroll Hub: Manage access",
+            0.73,
+            "OPEN",
+            "2026-11-25",
+            "OVERDUE",
+            "Quinn Carter"
+          ],
+          [
+            "Riley Blake",
+            "Associate",
+            "Finance",
+            "ACTIVE",
+            "",
+            "Excessive access",
+            "CRITICAL",
+            "Finance: Administer access",
+            "Riley Blake (Associate) holds administrator access that peers with this role do not hold.",
+            "Finance: Administer access",
+            "Finance: Manage access",
+            0.9,
+            "OPEN",
+            "2026-11-28",
+            "OVERDUE",
+            "Quinn Carter"
+          ],
+          [
+            "Riley Blake",
+            "Associate",
+            "Finance",
+            "ACTIVE",
+            "",
+            "Excessive access",
+            "CRITICAL",
+            "Client Workspace: Administer access",
+            "Riley Blake (Associate) holds administrator access that peers with this role do not hold.",
+            "Client Workspace: Administer access",
+            "Client Workspace: Manage access",
+            0.82,
+            "OPEN",
+            "2026-12-08",
+            "DUE",
+            "Quinn Carter"
+          ],
+          [
+            "Riley Blake",
+            "Associate",
+            "Finance",
+            "ACTIVE",
+            "",
+            "Ownerless access",
+            "HIGH",
+            "Payroll Hub: Administer access",
+            "Riley Blake holds Payroll Hub: Administer access, which has no accountable owner in the entitlement catalog.",
+            "No accountable owner",
+            "Quinn Ellis",
+            0.93,
+            "OPEN",
+            "2026-11-28",
+            "OVERDUE",
+            "Quinn Ellis"
+          ],
+          [
+            "Riley Blake",
+            "Associate",
+            "Finance",
+            "ACTIVE",
+            "",
+            "Ownerless access",
+            "HIGH",
+            "Client Workspace: Administer access",
+            "Riley Blake holds Client Workspace: Administer access, which has no accountable owner in the entitlement catalog.",
+            "No accountable owner",
+            "Alex Morgan",
+            0.86,
+            "OPEN",
+            "2026-12-01",
+            "DUE",
+            "Alex Morgan"
+          ],
+          [
+            "Riley Blake",
+            "Associate",
+            "Finance",
+            "ACTIVE",
+            "",
+            "Weak authentication",
+            "HIGH",
+            "Riley Blake",
+            "Riley Blake signs in without a phishing-resistant method (password).",
+            "Password only",
+            "Enroll a passkey",
+            0.89,
+            "OPEN",
+            "2026-12-06",
+            "DUE",
+            "Quinn Carter"
+          ],
+          [
+            "Riley Blake",
+            "Associate",
+            "Finance",
+            "ACTIVE",
+            "",
+            "Poor descriptions",
+            "MEDIUM",
+            "People Directory: View access",
+            "People Directory: View access is assigned to 44 identities but has a blank catalog description.",
+            "Description missing",
+            "Describe business purpose and approval owner",
+            0.76,
+            "OPEN",
+            "2026-12-14",
+            "DUE",
+            "Jordan Parker"
+          ]
+        ]
+      },
+      "tools": [
+        "IdentityAnalyst"
+      ]
+    }
+  ]
+}

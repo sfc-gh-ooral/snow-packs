@@ -404,7 +404,7 @@ class CatalogTests(unittest.TestCase):
         footer = self.page.locator(".site-footer").inner_text()
         for text in ["synthetic or publicly available data", "Nothing here is legal, regulatory, compliance, or financial advice",
                      "AI-generated output can be inaccurate", "credits and storage", "trademarks of Snowflake Inc.",
-                     "Each pack has its own license"]:
+                     "Covers every pack in this repository"]:
             self.assertIn(text, footer)
         newest = max(pack["updated"] for pack in self.published)
         self.assertGreaterEqual(self.page.locator(".site-footer time").get_attribute("datetime")[:7], newest)

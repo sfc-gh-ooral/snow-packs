@@ -7,67 +7,15 @@
     "icon": "M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18M12 3l9 5H3z",
     "tagline": "Fraud, risk, compliance, and client insight.",
     "blurb": "Explore familiar financial services challenges through working examples, from catching financial crime and answering regulators to understanding why customers call. Find an idea worth bringing to your team.",
-    "industries": ["Banking", "Payments", "Financial Services", "Insurance", "Wealth Management", "Capital Markets", "Asset Management"]
-  },
-  "hcls": {
-    "title": "Healthcare and Life Sciences",
-    "short": "Healthcare and Life Sciences",
-    "status": "soon",
-    "color": "#0f9488",
-    "icon": "M3 12h4l2-6 4 12 2-6h6",
-    "tagline": "Patient access, claims, clinical operations, and research.",
-    "blurb": "Explore familiar healthcare and life sciences challenges through working examples, from patient access and claims to clinical operations and research.",
-    "industries": ["Healthcare", "Life Sciences", "Pharma"]
-  },
-  "retail": {
-    "title": "Retail and Consumer Goods",
-    "short": "Retail and Consumer Goods",
-    "status": "soon",
-    "color": "#d0457f",
-    "icon": "M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0",
-    "tagline": "Demand, merchandising, loyalty, and supply chain.",
-    "blurb": "Explore familiar retail and consumer goods challenges through working examples, from demand and merchandising to loyalty and supply chain.",
-    "industries": ["Retail", "Consumer Goods"]
-  },
-  "manufacturing": {
-    "title": "Manufacturing and Industrial",
-    "short": "Manufacturing",
-    "status": "soon",
-    "color": "#c27a12",
-    "icon": "M4 20V9l5 3V9l5 3V6h6v14zM8 16h2M13 16h2M18 16h0",
-    "tagline": "Quality, maintenance, planning, and the supply network.",
-    "blurb": "Explore familiar manufacturing and industrial challenges through working examples, from quality and maintenance to planning and the supply network.",
-    "industries": ["Manufacturing", "Industrial", "Automotive"]
-  },
-  "media": {
-    "title": "Media and Entertainment",
-    "short": "Media and Entertainment",
-    "status": "soon",
-    "color": "#7c4ddb",
-    "icon": "M5 4h14v16H5zM10 9l5 3-5 3z",
-    "tagline": "Audiences, content, advertising, and engagement.",
-    "blurb": "Explore familiar media and entertainment challenges through working examples, from audience and content insight to advertising and engagement.",
-    "industries": ["Media", "Entertainment", "Advertising"]
-  },
-  "public-sector": {
-    "title": "Public Sector",
-    "short": "Public Sector",
-    "status": "soon",
-    "color": "#2f6fde",
-    "icon": "M12 3l9 5H3zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18",
-    "tagline": "Services, benefits, safety, and open data.",
-    "blurb": "Explore familiar public sector challenges through working examples, from citizen services and benefits to public safety and open data.",
-    "industries": ["Public Sector", "Government", "Education"]
-  },
-  "telecom": {
-    "title": "Telecommunications",
-    "short": "Telecommunications",
-    "status": "soon",
-    "color": "#0a8fb0",
-    "icon": "M12 20v-8M8 8a5.7 5.7 0 0 1 8 0M5 5a10 10 0 0 1 14 0M12 12h.01",
-    "tagline": "Networks, churn, usage, and customer experience.",
-    "blurb": "Explore familiar telecommunications challenges through working examples, from network quality and churn to usage and customer experience.",
-    "industries": ["Telecommunications", "Telecom"]
+    "industries": [
+      "Banking",
+      "Payments",
+      "Financial Services",
+      "Insurance",
+      "Wealth Management",
+      "Capital Markets",
+      "Asset Management"
+    ]
   },
   "energy": {
     "title": "Energy and Utilities",
@@ -77,6 +25,92 @@
     "icon": "M13 2L5 14h6l-1 8 8-12h-6z",
     "tagline": "Grid, demand, assets, and sustainability.",
     "blurb": "Explore familiar energy and utilities challenges through working examples, from grid and demand to assets and sustainability.",
-    "industries": ["Energy", "Utilities", "Oil and Gas"]
+    "industries": [
+      "Energy",
+      "Utilities",
+      "Oil and Gas"
+    ]
+  },
+  "hcls": {
+    "title": "Healthcare and Life Sciences",
+    "short": "Healthcare and Life Sciences",
+    "status": "soon",
+    "color": "#0f9488",
+    "icon": "M3 12h4l2-6 4 12 2-6h6",
+    "tagline": "Patient access, claims, clinical operations, and research.",
+    "blurb": "Explore familiar healthcare and life sciences challenges through working examples, from patient access and claims to clinical operations and research.",
+    "industries": [
+      "Healthcare",
+      "Life Sciences",
+      "Pharma"
+    ]
+  },
+  "manufacturing": {
+    "title": "Manufacturing and Industrial",
+    "short": "Manufacturing",
+    "status": "soon",
+    "color": "#c27a12",
+    "icon": "M4 20V9l5 3V9l5 3V6h6v14zM8 16h2M13 16h2M18 16h0",
+    "tagline": "Quality, maintenance, planning, and the supply network.",
+    "blurb": "Explore familiar manufacturing and industrial challenges through working examples, from quality and maintenance to planning and the supply network.",
+    "industries": [
+      "Manufacturing",
+      "Industrial",
+      "Automotive"
+    ]
+  },
+  "media": {
+    "title": "Media and Entertainment",
+    "short": "Media and Entertainment",
+    "status": "soon",
+    "color": "#7c4ddb",
+    "icon": "M5 4h14v16H5zM10 9l5 3-5 3z",
+    "tagline": "Audiences, content, advertising, and engagement.",
+    "blurb": "Explore familiar media and entertainment challenges through working examples, from audience and content insight to advertising and engagement.",
+    "industries": [
+      "Media",
+      "Entertainment",
+      "Advertising"
+    ]
+  },
+  "public-sector": {
+    "title": "Public Sector",
+    "short": "Public Sector",
+    "status": "soon",
+    "color": "#2f6fde",
+    "icon": "M12 3l9 5H3zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18",
+    "tagline": "Services, benefits, safety, and open data.",
+    "blurb": "Explore familiar public sector challenges through working examples, from citizen services and benefits to public safety and open data.",
+    "industries": [
+      "Public Sector",
+      "Government",
+      "Education"
+    ]
+  },
+  "retail": {
+    "title": "Retail and Consumer Goods",
+    "short": "Retail and Consumer Goods",
+    "status": "soon",
+    "color": "#d0457f",
+    "icon": "M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0",
+    "tagline": "Demand, merchandising, loyalty, and supply chain.",
+    "blurb": "Explore familiar retail and consumer goods challenges through working examples, from demand and merchandising to loyalty and supply chain.",
+    "industries": [
+      "Retail",
+      "Consumer Goods"
+    ]
+  },
+  "telecom": {
+    "title": "Telecommunications",
+    "short": "Telecommunications",
+    "status": "soon",
+    "color": "#0a8fb0",
+    "icon": "M12 20v-8M8 8a5.7 5.7 0 0 1 8 0M5 5a10 10 0 0 1 14 0M12 12h.01",
+    "tagline": "Networks, churn, usage, and customer experience.",
+    "blurb": "Explore familiar telecommunications challenges through working examples, from network quality and churn to usage and customer experience.",
+    "industries": [
+      "Telecommunications",
+      "Telecom"
+    ]
   }
 }

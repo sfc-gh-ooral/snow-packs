@@ -1,0 +1,12 @@
+{
+  "data/csv/identities.csv.gz": "e4fe4fc6d72e3b78875581e8cd33bb8b3354de2aca86435bdfc0013c65c64944",
+  "data/csv/applications.csv.gz": "19cc016ea0c9902b952ba61c368b95e9733f6305ba791217717adeff3dd055e0",
+  "data/csv/accounts.csv.gz": "785de27b73351b679e2613641cb4937002d4479d17b9e2674e4680f908855500",
+  "data/csv/entitlements.csv.gz": "850293df57f14fb78d88df4c3f115cbfce26d75c34361dee145c02d76f2caa53",
+  "data/csv/directory_groups.csv.gz": "8d5a8362b5991141a1f5a1c25bf75d4455a8aec9b8a0bb914315121ff2079695",
+  "data/csv/assignments.csv.gz": "cbc566acef30c991f4a2a683d9d43ad34d8725ce4e17348ebd8c0f49f00aeaf0",
+  "data/csv/authentication_methods.csv.gz": "630bdc595443118749b2fc8e6edf91168f144e725124a5b628da721f1a1e3d48",
+  "data/csv/remediation_proposals.csv.gz": "7c9ad4c3b9376d2d8e1ef39822ef61d3befd1ba9af343a75e5e908fd8f5d9bbf",
+  "lib/mock/identity.json": "a0347443caa21fef01968b657d2318794642a6682a6dac1de4c1bf32a7674542",
+  "data/evidence-manifest.json": "b936a55233b7c5e9fa524114ad02077e5bc30898f2a97f0109b74c64861dd068"
+}

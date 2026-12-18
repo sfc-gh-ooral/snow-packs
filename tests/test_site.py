@@ -240,11 +240,16 @@ class SiteTests(unittest.TestCase):
             self.assertTrue((ROOT / "packs" / pack["id"]).is_dir(), f"{pack['id']}: repoUrl folder missing")
 
     def test_site_does_not_publish_pack_source_or_notes(self):
-        published = [p.relative_to(self.site) for p in (self.site / "packs").rglob("*") if p.is_file()]
-        for path in published:
-            self.assertNotIn(path.name, {"DESIGN.md", "404.html", "package.json", ".env"}, str(path))
-            self.assertNotIn("node_modules", path.parts)
-            self.assertFalse(path.suffix in {".md", ".py", ".sql"}, str(path))
+        for pack in sorted((self.site / "packs").iterdir()):
+            marker = ROOT / "packs" / pack.name / ".pages-source"
+            from_root = marker.is_file() and marker.read_text().strip() == "root"
+            # Packs that published their whole repo root before the move also served the files their
+            # pages load at runtime (SQL shown on the page, Streamlit apps running in the browser).
+            forbidden = {".md"} if from_root else {".md", ".py", ".sql"}
+            for path in (p for p in pack.rglob("*") if p.is_file()):
+                self.assertNotIn(path.name, {"DESIGN.md", "404.html", "package.json", ".env"}, str(path))
+                self.assertNotIn("node_modules", path.parts)
+                self.assertNotIn(path.suffix, forbidden, f"{pack.name}: {path.relative_to(self.site)}")
 
     def test_every_pack_folder_has_a_codeowners_line_with_two_employees(self):
         lines = [l.split() for l in (ROOT / ".github" / "CODEOWNERS").read_text().splitlines()

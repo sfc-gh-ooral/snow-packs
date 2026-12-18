@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Product Publisher · Snowflake example</title>
+<meta name="description" content="Turn a proprietary dataset into a governed data product on Snowflake: tiers with secure views and masking, one share per tier, a semantic view for natural language, and usage signals for upsell and renewal. Synthetic data.">
+<style>
+@font-face { font-family: "Instrument Sans"; src: url("fonts/instrument-sans-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Serif"; src: url("fonts/instrument-serif-latin.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/jetbrains-mono-latin.woff2") format("woff2"); font-weight: 100 800; font-display: swap; unicode-range: U+??, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+304, U+308, U+329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root { --bg:#F6F3EC; --surface:#FFFFFF; --surface-2:#EFEBE1; --ink:#1A1F1C; --ink-2:#4C5650; --muted:#5F6862; --border:#DED8CA;
+  --jade:#0B6B57; --jade-soft:#DCEDE6; --copper:#A4501A; --copper-soft:#F6E4D6; --slate:#46607A; --slate-soft:#E1E8EF; --on-jade:#FFFFFF;
+  --shadow:0 1px 2px rgba(26,31,28,.06),0 10px 30px -14px rgba(26,31,28,.18); color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0F1513; --surface:#161E1B; --surface-2:#1D2724; --ink:#E8ECE6; --ink-2:#A9B5AE; --muted:#95A29B; --border:#2A3632;
+  --jade:#4FD1AE; --jade-soft:#143A31; --copper:#F0975A; --copper-soft:#3A2516; --slate:#93B1CF; --slate-soft:#1F2C3A; --on-jade:#06231C;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -14px rgba(0,0,0,.7); color-scheme: dark; } }
+* { box-sizing: border-box; }
+html { overflow-x: clip; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "Instrument Sans", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing:antialiased; }
+a { color: var(--jade); }
+code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .84em; }
+code { background: var(--surface-2); padding: .05em .35em; border-radius: 4px; }
+pre { background: var(--surface-2); padding: 14px 16px; border-radius: 10px; overflow-x: auto; line-height: 1.5; margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.01em; }
+header.top { position: sticky; top: 0; z-index: 10; background: var(--surface); border-bottom: 1px solid var(--border); }
+header.top .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 600; white-space: nowrap; }
+.links { margin-left: auto; display: flex; gap: 6px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+.btn.primary { background: var(--jade); border-color: var(--jade); color: var(--on-jade); }
+.btn.sm { padding: 6px 11px; font-size: 13.5px; }
+.hero { padding: 56px 0 28px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(40px, 6vw, 68px); line-height: 1.02; margin: 10px 0 16px; letter-spacing: -.015em; }
+h1 em { font-style: italic; color: var(--jade); }
+.lede { font-size: 19px; color: var(--ink-2); max-width: 760px; margin: 0 0 22px; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.fact { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--ink-2); min-width: 0; }
+.fact b { display: block; color: var(--ink); font-size: 12px; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 2px; }
+.note { border-left: 3px solid var(--copper); background: var(--copper-soft); border-radius: 8px; padding: 10px 14px; font-size: 14px; color: var(--ink); }
+figure { margin: 0; }
+.shot { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); background: var(--surface); }
+.shot img { display: block; width: 100%; height: auto; }
+figcaption { font-size: 14px; color: var(--ink-2); margin-top: 10px; }
+figcaption b { color: var(--ink); }
+section { padding: 44px 0; }
+h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(30px, 4vw, 40px); margin: 0 0 8px; line-height: 1.1; }
+.sub { color: var(--ink-2); max-width: 760px; margin: 0 0 24px; }
+.who { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+.card h3 { margin: 0 0 6px; font-size: 17px; }
+.card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tier { border-top: 4px solid var(--c); }
+.tier h3 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 28px; color: var(--c); }
+.step { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px; align-items: center; padding: 26px 0; border-top: 1px solid var(--border); }
+.step:first-of-type { border-top: 0; }
+.step .num { font-family: "Instrument Serif", Georgia, serif; font-size: 44px; color: var(--jade); line-height: 1; }
+.step h3 { font-size: 22px; margin: 6px 0 8px; }
+.step p { color: var(--ink-2); margin: 0 0 10px; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; background: var(--jade-soft); color: var(--jade); margin: 0 4px 4px 0; }
+.pill.cu { background: var(--copper-soft); color: var(--copper); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+.tablebox { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); position: relative; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.two > * { min-width: 0; }
+ol.steps { padding-left: 20px; margin: 8px 0 0; } ol.steps li { margin-bottom: 8px; }
+ul.limits { padding-left: 20px; color: var(--ink-2); } ul.limits li { margin-bottom: 8px; }
+footer { border-top: 1px solid var(--border); padding: 28px 0 40px; font-size: 14px; color: var(--muted); }
+footer .wrap { display: grid; gap: 8px; }
+@media (max-width: 860px) {
+  .step { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .who, .tiers, .two, .pair { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .links .hide-xs { display: none; }
+  .hero { padding-top: 34px; }
+  .lede { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0B6B57"/><rect x="7" y="17" width="14" height="7" rx="2" fill="#fff" opacity=".55"/><rect x="9.5" y="12" width="14" height="7" rx="2" fill="#fff" opacity=".78"/><rect x="12" y="7" width="14" height="7" rx="2" fill="#fff"/></svg>
+      Data Product Publisher
+    </a>
+    <nav class="links" aria-label="Links">
+      <a class="btn sm primary" href="try/">Try it</a>
+      <a class="btn sm hide-xs" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/data-product-publisher">Repository</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="eyebrow">Capital Markets · Data providers · Snowflake example</div>
+    <h1>Turn a proprietary dataset into a <em>governed data product</em>.</h1>
+    <p class="lede">Northwind Data, a fictional provider, sells issuer fundamentals, prices and ESG scores to asset managers and banks. This example packages that dataset into Basic, Standard and Premium tiers, publishes one share per tier with a semantic view for plain-English questions, lets you preview the product as each kind of subscriber, and reads usage down to the column to spot upsell, churn risk and data nobody uses.</p>
+    <div class="cta">
+      <a class="btn primary" href="try/">Try the example, no account needed</a>
+      <a class="btn" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/data-product-publisher">Deploy it to your Snowflake account</a>
+    </div>
+    <div class="facts">
+      <div class="fact"><b>Prerequisites</b>Enterprise Edition (masking), ACCOUNTADMIN for setup, Cortex AI in your region or cross-region inference.</div>
+      <div class="fact"><b>Time</b>2 minutes in the browser example; about 1 minute for <code>sql/setup.sql</code>, 10 minutes end to end.</div>
+      <div class="fact"><b>Expected cost</b>Setup: about 45 seconds on XSMALL. Measured: about 0.09 credits per consumer-preview question (Cortex Agent) and 0.006 per listing draft; screens cost only warehouse time. Details in the README.</div>
+    </div>
+    <p class="note"><b>Synthetic data, illustrative logic.</b> Northwind Data, its 40 issuers and its 12 subscribers are fictional. List prices are invented to size signals. Not investment, pricing, legal or compliance advice, and not an official Snowflake product.</p>
+  </div>
+
+  <div class="wrap">
+    <figure>
+      <div class="shot"><img src="images/01-catalog.png" width="1440" height="900" alt="Product catalog: KPI tiles, Basic, Standard and Premium tier cards with their shares and database roles, and the first dataset freshness cards"></div>
+      <figcaption><b>Product catalog.</b> Three tiers, each a database role carried by its own share (Secure Data Sharing). Tier counts and freshness come from the catalog tables in Snowflake; further down, an entitlement matrix shows what each subscriber can read.</figcaption>
+    </figure>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Who it is for</h2>
+      <p class="sub">The people who turn data into a product and keep subscribers renewing.</p>
+      <div class="who">
+        <div class="card"><h3>Data product managers</h3><p>Decide what goes in each tier, check what every subscriber really sees, and publish listing copy that matches the data.</p></div>
+        <div class="card"><h3>Provider sales and client success</h3><p>See who reads which columns, who keeps hitting a higher tier&rsquo;s fields, and whose usage fell before renewal.</p></div>
+        <div class="card"><h3>Data engineers</h3><p>Ship tiers with secure views, masking policies and database roles instead of copying data into one share per customer.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Three tiers, one copy of the data</h2>
+      <p class="sub">Tables are tiered by grants to a database role; columns by Dynamic Data Masking policies that test that role with <code>IS_DATABASE_ROLE_IN_SESSION</code>; rows by the secure view itself.</p>
+      <div class="tiers">
+        <div class="card tier" style="--c: var(--slate)"><h3>Basic</h3><p>Company reference, 90 days of prices, revenue and net income, the overall ESG score.</p></div>
+        <div class="card tier" style="--c: var(--jade)"><h3>Standard</h3><p>Adds two years of prices, reported EBITDA, EPS and net debt, and ESG pillar scores.</p></div>
+        <div class="card tier" style="--c: var(--copper)"><h3>Premium</h3><p>Adds VWAP, analyst-adjusted EBITDA, carbon intensity, controversy flags and credit events.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="walkthrough">
+    <div class="wrap">
+      <h2>Walkthrough</h2>
+      <p class="sub">Every screenshot is the hosted example on the bundled synthetic data, recorded from a live run.</p>
+
+      <div class="step">
+        <div><div class="num">1</div><h3>Package and publish</h3>
+          <p>Pick a tier to see what its share carries: which secure views are granted to its database role, and which columns its masking policies hide. AI_COMPLETE drafts the private-listing copy and sample questions from the column descriptions, and the screen shows the <code>CREATE EXTERNAL LISTING</code> manifest to run once you have a consumer account.</p>
+          <span class="pill">Secure Data Sharing</span><span class="pill">Database roles</span><span class="pill">AI_COMPLETE</span></div>
+        <figure><div class="shot"><img src="images/02-package.png" width="1440" height="900" loading="lazy" alt="Package and publish: the Basic share's secure views and masked columns, and an AI_COMPLETE listing draft labeled Sample AI response"></div>
+          <figcaption><b>The Basic share and its listing draft.</b> Share contents come from <code>SHOW GRANTS TO SHARE</code>; the draft is written by AI_COMPLETE with structured output.</figcaption></figure>
+      </div>
+
+      <div class="step">
+        <div><div class="num">2</div><h3>Preview masking by tier</h3>
+          <p>The same secure view, queried live as each tier&rsquo;s preview role. Basic sees the overall ESG score with pillars and carbon intensity masked, Standard sees the pillars, Premium sees everything. Credit events are refused below Premium because the view isn&rsquo;t granted.</p>
+          <span class="pill">Secure views</span><span class="pill">Dynamic Data Masking</span></div>
+        <figure><div class="shot"><img src="images/03-masking.png" width="1440" height="900" loading="lazy" alt="Masking preview: ESG scores as Basic with four masked columns and as Standard with only carbon intensity masked"></div>
+          <figcaption><b>Masking preview by tier.</b> Dynamic Data Masking policies return NULL above the tier; the app shows them as masked.</figcaption></figure>
+      </div>
+
+      <div class="step">
+        <div><div class="num">3</div><h3>Ask as a subscriber</h3>
+          <p>The product ships a semantic view, so subscribers can ask in plain English. A Cortex Agent answers with Cortex Analyst while running as the chosen tier&rsquo;s role, so the same question gets a different, honest answer per tier. Nothing is copied; the queries run on the shared secure views.</p>
+          <span class="pill">Cortex Agents</span><span class="pill">Cortex Analyst</span><span class="pill">Semantic view</span></div>
+        <div class="pair">
+          <figure><div class="shot"><img src="images/04-preview-basic.png" width="1440" height="900" loading="lazy" alt="Consumer preview as Basic: the agent says carbon intensity is not included in the subscriber's tier"></div>
+            <figcaption><b>Basic.</b> Carbon intensity comes back masked, so the agent says it isn&rsquo;t in the tier.</figcaption></figure>
+          <figure><div class="shot"><img src="images/05-preview-premium.png" width="1440" height="900" loading="lazy" alt="Consumer preview as Premium: the five Energy issuers ranked by carbon intensity with a results table"></div>
+            <figcaption><b>Premium.</b> The same question returns the ranked issuers from Cortex Analyst&rsquo;s SQL.</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="step">
+        <div><div class="num">4</div><h3>Read usage and revenue signals</h3>
+          <p>Usage by subscriber, dataset and column raises four signals on this synthetic data: a Basic subscriber reading Premium carbon intensity 162 times in 30 days (upsell), a Premium subscriber whose reads fell 93.5% with 49 days to renewal (churn risk), a dataset nobody has read in 90 days, and a region where one dataset is 82.1% of reads.</p>
+          <span class="pill cu">Simulated listing usage</span><span class="pill">SQL views</span></div>
+        <figure><div class="shot"><img src="images/06-usage.png" width="1440" height="900" loading="lazy" alt="Usage and revenue: reads, contract value, upsell potential and renewal at risk, with upsell, churn risk, unused table and concentration signal cards"></div>
+          <figcaption><b>Usage and revenue.</b> Signal views over a simulated log shaped like a provider&rsquo;s listing access history; fees are synthetic list prices.</figcaption></figure>
+      </div>
+
+      <div class="step">
+        <div><div class="num">5</div><h3>Drill into a subscriber</h3>
+          <p>Open any subscriber for its weekly trend, most-read columns and which reads came back masked, so the renewal or upsell conversation starts from evidence.</p>
+          <span class="pill">SQL views</span></div>
+        <figure><div class="shot"><img src="images/07-usage-drawer.png" width="1440" height="900" loading="lazy" alt="Subscriber drill-down for Torvane Partners: weekly reads falling sharply from late September, renewal in 49 days"></div>
+          <figcaption><b>Torvane Partners.</b> Weekly reads fall from late September; the drawer flags the renewal risk.</figcaption></figure>
+      </div>
+
+      <div class="step">
+        <div><div class="num">6</div><h3>See demand by dataset</h3>
+          <p>Weekly reads per dataset and a sortable subscriber list, with masked reads and days to renewal side by side. Credit events never appear in the chart because nobody reads them.</p>
+          <span class="pill">SQL views</span></div>
+        <figure><div class="shot"><img src="images/08-usage-subscribers.png" width="1440" height="900" loading="lazy" alt="Weekly reads by dataset as a stacked area chart since June, above the subscriber table sorted by change in reads"></div>
+          <figcaption><b>Weekly reads and subscribers.</b> Stacked reads per dataset since June, then subscribers sorted by usage change.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="how-it-works">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">Everything below runs in Live mode against your account; the build guide in the repository explains each piece.</p>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>Step</th><th>Snowflake capability</th><th>Objects</th></tr></thead>
+          <tbody>
+            <tr><td>Tier the product</td><td><a href="https://docs.snowflake.com/en/user-guide/views-secure">Secure views</a>, <a href="https://docs.snowflake.com/en/user-guide/security-access-control-overview#database-roles">database roles</a></td><td><code>PRODUCT.*</code> views, <code>BASIC_TIER</code>, <code>STANDARD_TIER</code>, <code>PREMIUM_TIER</code></td></tr>
+            <tr><td>Hide columns above a tier</td><td><a href="https://docs.snowflake.com/en/user-guide/security-column-ddm-intro">Dynamic Data Masking</a> with <a href="https://docs.snowflake.com/en/user-guide/data-sharing-policy-protected-data">IS_DATABASE_ROLE_IN_SESSION</a></td><td><code>STANDARD_UP_NUM</code>, <code>PREMIUM_ONLY_NUM</code>, <code>PREMIUM_ONLY_BOOL</code></td></tr>
+            <tr><td>Publish one share per tier</td><td><a href="https://docs.snowflake.com/en/user-guide/data-sharing-intro">Secure Data Sharing</a> (provider side)</td><td><code>DPP_BASIC_SHARE</code>, <code>DPP_STANDARD_SHARE</code>, <code>DPP_PREMIUM_SHARE</code></td></tr>
+            <tr><td>Natural-language access</td><td><a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview">Semantic view</a>, <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Cortex Agents</a>, <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst">Cortex Analyst</a></td><td><code>ISSUER_INTELLIGENCE_SV</code>, <code>OPS.PRODUCT_AGENT</code></td></tr>
+            <tr><td>Draft the listing</td><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete">AI_COMPLETE</a>; <a href="https://docs.snowflake.com/en/progaccess/listing-manifest-reference">listing manifest</a> shown, not run</td><td><code>OPS.LISTING_DRAFTS</code></td></tr>
+            <tr><td>Usage signals</td><td>SQL views over a simulated usage log</td><td><code>OPS.CONSUMER_USAGE</code>, <code>OPS.USAGE_SIGNALS</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="get-started">
+    <div class="wrap">
+      <h2>Get started</h2>
+      <div class="two">
+        <div class="card"><h3>No account: run it locally</h3>
+          <p>Or open the <a href="try/">hosted example</a>. Locally, with Node.js 20.19 or later:</p>
+          <pre>git clone https://github.com/sfc-gh-ooral/snow-packs
+cd snow-packs/packs/data-product-publisher
+npm ci
+npm run dev</pre>
+          <p style="margin-top:10px">Open http://localhost:3000. The header shows <b>Sample</b>; AI answers are recorded live answers, labeled Sample AI response.</p></div>
+        <div class="card"><h3>Live: deploy to your account</h3>
+          <ol class="steps">
+            <li>Run <code>sql/setup.sql</code> in a Snowsight worksheet as ACCOUNTADMIN.</li>
+            <li>Register a key pair on your user and fill in <code>.env.local</code> from <code>.env.example</code>.</li>
+            <li><code>npm run dev</code> and switch the header to <b>Live</b>.</li>
+            <li>When finished, run <code>sql/cleanup.sql</code>.</li>
+          </ol>
+          <p style="margin-top:10px">Full steps, objects created, cost and limitations are in the <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/data-product-publisher#readme">README</a>.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="wrap">
+      <h2>Known limits</h2>
+      <ul class="limits">
+        <li>A share can&rsquo;t be mounted in the account that created it, so the three shares have no consumer accounts. Three preview roles each hold exactly one tier&rsquo;s database role, which is what a mounted share grants.</li>
+        <li>Usage is a simulated log. With real consumers, read it from the provider&rsquo;s listing usage views instead.</li>
+        <li>The app drafts listing copy but never creates or publishes a listing; that needs the provider terms accepted and a real consumer account.</li>
+        <li>Pricing and contract terms are out of scope. List prices are synthetic and only size the signals.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Data Product Publisher · <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/data-product-publisher">Repository</a> · <a href="try/">Try it</a> · Apache 2.0 license</span>
+    <span>Illustrative example provided as is, not an official Snowflake product and not supported by Snowflake Support. Synthetic data only; Northwind Data and every issuer and subscriber are fictional.</span>
+  </div>
+</footer>
+</body>
+</html>

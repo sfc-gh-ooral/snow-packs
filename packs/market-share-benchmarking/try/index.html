@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Market Share &amp; Vertical Benchmarking — Try</title>
+<style>
+  :root { --navy:#11567F; --blue:#29B5E8; --muted:#4F6878; --line:#d0e8f2; --soft:#f4f9fc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif; color:#1b2a33; }
+  header { background:linear-gradient(160deg,#EAF5FB,#fff 70%); border-bottom:1px solid var(--line); padding:1.3rem 1.25rem; }
+  header h1 { color:var(--navy); margin:0; font-size:1.4rem; }
+  header p { color:var(--muted); margin:.3rem 0 0; font-size:.9rem; }
+  .banner { background:#FFF4E5; border:1px solid #F3D19E; color:#7a4a00; border-radius:10px; padding:.6rem .9rem; margin:1rem 1.25rem 0; font-size:.85rem; }
+  .banner a { color:#0B6AA2; }
+  .wrap { padding:1.25rem; max-width:1040px; }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:1rem 1.2rem; background:#fff; margin-bottom:1.25rem; }
+  .panel h2 { font-size:1.05rem; color:var(--navy); margin:0 0 .2rem; }
+  .panel .sub { color:var(--muted); font-size:.82rem; margin:0 0 .8rem; }
+  table { border-collapse:collapse; width:100%; font-size:.86rem; }
+  th,td { border:1px solid var(--line); padding:.4rem .55rem; text-align:right; }
+  th { background:var(--soft); color:var(--navy); text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  .up { color:#1a7f37; font-weight:700; }
+  .down { color:#b35900; font-weight:700; }
+  .note { border:1px solid var(--line); border-radius:12px; padding:1.1rem 1.3rem; background:#fff; }
+  .badge { font-size:.85rem; font-weight:700; }
+  .ok { color:#1a7f37; }
+  .note h1 { font-size:1.25rem; color:var(--navy); margin:.3rem 0 .6rem; }
+  .note h3 { font-size:.95rem; color:var(--navy); margin:1rem 0 .3rem; }
+  .note ul { margin:.4rem 0; padding-left:1.1rem; }
+  .note li { margin:.25rem 0; font-size:.88rem; }
+  .verified { background:#EAF7EE; border:1px solid #BfE4CC; border-radius:8px; padding:.55rem .8rem; margin:.6rem 0; font-size:.82rem; color:#1a5e30; }
+  .mock { color:var(--muted); font-size:.78rem; margin-top:.6rem; }
+
+  /* ---- added visual layer (brand-matched, offline) ---- */
+  /* KPI strip with count-up numbers */
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:.6rem; margin-bottom:1.25rem; }
+  .kpi { border:1px solid var(--line); border-radius:12px; padding:.7rem .8rem; background:#fff; }
+  .kpi .k { font-size:.72rem; color:var(--muted); font-weight:600; }
+  .kpi .v { color:var(--navy); font-weight:700; font-size:1.35rem; margin-top:.1rem; line-height:1.1; }
+  .kpi .u { font-size:.7rem; color:var(--muted); font-weight:600; margin-left:.15rem; }
+  .kpi.gain .v { color:#1a7f37; } .kpi.loss .v { color:#b35900; }
+
+  /* in-cell animated bars */
+  .bar { height:6px; background:#eef5f9; border-radius:4px; margin-top:.3rem; overflow:hidden; }
+  .bar.diverge { position:relative; }
+  .bar i { display:block; height:100%; width:0; border-radius:4px; transition:width .9s cubic-bezier(.22,.61,.36,1), background .9s ease; }
+  .bar.diverge i { position:absolute; top:0; }
+
+  /* inline SVG share chart */
+  .chart { width:100%; height:auto; display:block; }
+  .chart .axl { fill:#33505f; font-size:11px; font-family:inherit; }
+  .chart .val { fill:var(--navy); font-size:11px; font-weight:700; font-family:inherit; }
+  .chart .track { fill:#eef5f9; }
+  .svgbar { transform:scaleX(0); transform-box:fill-box; transform-origin:left center; transition:transform 1s cubic-bezier(.22,.61,.36,1); }
+
+  /* staggered entrance */
+  .reveal { opacity:0; transform:translateY(10px); animation:rise .6s ease forwards; }
+  @keyframes rise { to { opacity:1; transform:translateY(0); } }
+  @media (prefers-reduced-motion:reduce){
+    .reveal{animation:none;opacity:1;transform:none;}
+    .bar i{transition:none;} .svgbar{transition:none;transform:scaleX(1);}
+  }
+
+@media (max-width:640px){
+  html,body{max-width:100%;overflow-x:hidden;}
+  .layout{grid-template-columns:1fr !important;}
+  .kpis{grid-template-columns:1fr 1fr !important;}
+  .cards{grid-template-columns:1fr !important;}
+  table{display:block;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;white-space:nowrap;}
+  .block,main,.panel,header,.banner,.note,.pipeline,figure{min-width:0;max-width:100%;}
+  img,svg,.curve{max-width:100%;height:auto;}
+  .presets{grid-template-columns:1fr 1fr !important;}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Market Share &amp; Vertical Benchmarking</h1>
+  <p>Processed volume by merchant category vs the US market &mdash; share in basis points, running in your browser on sample data.</p>
+</header>
+<div class="banner">
+  <strong>Sample mode &mdash; sample data &amp; mock AI.</strong> Illustrative figures, not live inference. The portfolio book is synthetic;
+  real US Census retail sales are available free on the Snowflake Marketplace (Financial Data Package) &mdash; the
+  <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/market-share-benchmarking">repo</a> benchmarks against it.
+</div>
+
+<div class="wrap">
+  <section class="kpis reveal" id="kpis" style="animation-delay:.05s">
+    <div class="kpi gain"><div class="k">Categories gaining share</div><div class="v"><span data-count="4">0</span></div></div>
+    <div class="kpi loss"><div class="k">Categories losing share</div><div class="v"><span data-count="2">0</span></div></div>
+    <div class="kpi gain"><div class="k">Largest gain</div><div class="v"><span data-count="24">0</span><span class="u">bps</span></div></div>
+    <div class="kpi loss"><div class="k">Largest erosion</div><div class="v"><span data-count="32">0</span><span class="u">bps</span></div></div>
+  </section>
+
+  <section class="panel reveal" style="animation-delay:.12s">
+    <h2>Latest month &mdash; share by merchant category</h2>
+    <p class="sub">Processed volume &divide; market retail sales &times; 10,000 = share in basis points (100 bps = 1%). Growth gap is the change in share across the window.</p>
+    <table id="shareTable">
+      <tr>
+        <th>Merchant category</th><th>Processed volume</th><th>Market retail sales</th>
+        <th>Share (bps, start &rarr; now)</th><th>Growth gap</th>
+      </tr>
+      <tr><td>Restaurants &amp; Food Service</td><td>$2.77B</td><td>$99.0B</td><td>256 &rarr; 280</td><td class="up">+24 bps</td></tr>
+      <tr><td>Grocery &amp; Food Stores</td><td>$1.17B</td><td>$89.3B</td><td>118 &rarr; 131</td><td class="up">+13 bps</td></tr>
+      <tr><td>Health &amp; Personal Care</td><td>$609M</td><td>$40.6B</td><td>139 &rarr; 150</td><td class="up">+11 bps</td></tr>
+      <tr><td>Furniture &amp; Home Furnishings</td><td>$176M</td><td>$11.0B</td><td>158 &rarr; 160</td><td class="up">+2 bps</td></tr>
+      <tr><td>Clothing &amp; Accessories</td><td>$395M</td><td>$27.8B</td><td>149 &rarr; 142</td><td class="down">&minus;7 bps</td></tr>
+      <tr><td>Electronics &amp; Appliances</td><td>$144M</td><td>$8.4B</td><td>204 &rarr; 172</td><td class="down">&minus;32 bps</td></tr>
+    </table>
+  </section>
+
+  <section class="panel reveal" style="animation-delay:.19s">
+    <h2>Share by category &mdash; latest month (bps)</h2>
+    <p class="sub">Ranked by current share in basis points. 100 bps = 1% of market retail sales.</p>
+    <svg id="shareChart" class="chart" viewBox="0 0 620 230" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Share by merchant category in basis points"></svg>
+  </section>
+
+  <section class="note reveal" style="animation-delay:.26s">
+    <p><span class="badge ok">&#9989; Verified</span> &nbsp; residual hedges: 0 &nbsp;|&nbsp; flagged: 0</p>
+    <div class="verified"><strong>Verifier passed.</strong> Every figure in this note was matched to the benchmark fact pack; no estimates, forecasts, or hedge words remain.</div>
+    <h1>Portfolio market share: where the book is gaining and losing</h1>
+    <p><strong>Takeaway.</strong> Across the window the portfolio gained share in Restaurants (+24 bps), Grocery (+13 bps), and Health &amp; Personal Care (+11 bps), and lost share in Electronics (&minus;32 bps) and Clothing (&minus;7 bps).</p>
+    <h3>Share change by category</h3>
+    <table id="deltaTable">
+      <tr><th>Category</th><th>Processed</th><th>Market</th><th>Share start &rarr; now</th><th>Delta bps</th></tr>
+      <tr><td>Restaurants &amp; Food Service</td><td>$2.77B</td><td>$99.0B</td><td>256 &rarr; 280</td><td class="up">+24</td></tr>
+      <tr><td>Grocery &amp; Food Stores</td><td>$1.17B</td><td>$89.3B</td><td>118 &rarr; 131</td><td class="up">+13</td></tr>
+      <tr><td>Electronics &amp; Appliances</td><td>$144M</td><td>$8.4B</td><td>204 &rarr; 172</td><td class="down">&minus;32</td></tr>
+    </table>
+    <h3>Reading the signal</h3>
+    <ul>
+      <li>Restaurants is the clearest win: the book is outgrowing a market that is itself expanding, lifting share 24 bps.</li>
+      <li>Electronics is the largest erosion &mdash; a &minus;32 bps slide against a growing category points to competitive loss, not just a soft market.</li>
+      <li>Grocery and Health show steady, smaller share gains worth defending.</li>
+    </ul>
+    <h3>Data Coverage</h3>
+    <p>Six MCC-aligned merchant categories, monthly. Portfolio volume is synthetic; market retail sales are US Census Advance Retail Sales (seasonally adjusted) in deploy mode.</p>
+    <p class="mock">Mock AI response &mdash; illustrative, not live inference.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var GREEN="#1a7f37", AMBER="#b35900", RED="#c0392b";
+  var navyBlue="linear-gradient(90deg,var(--navy),var(--blue))";
+
+  // delta color by sign + magnitude (green -> amber -> red)
+  function deltaColor(v){
+    if(v>=10) return GREEN;
+    if(v>0)   return "#4a9c63";
+    if(v>-20) return AMBER;
+    return RED;
+  }
+
+  // --- 1. in-cell animated bars -------------------------------------------
+  // row order matches the static markup; values mirror the displayed figures.
+  var shareRows=[
+    {now:280,delta:24},{now:131,delta:13},{now:150,delta:11},
+    {now:160,delta:2}, {now:142,delta:-7},{now:172,delta:-32}
+  ];
+  var deltaRows=[{now:280,delta:24},{now:131,delta:13},{now:172,delta:-32}];
+  var MAXNOW=280, MAXABS=32;
+
+  function addBar(cell, pct, fill, diverge, negative){
+    if(!cell) return;
+    var bar=document.createElement("div");
+    bar.className="bar"+(diverge?" diverge":"");
+    var i=document.createElement("i");
+    i.style.background=fill;
+    if(diverge){
+      // center-origin diverging bar: grow left for losses, right for gains
+      i.style.left="50%";
+      if(negative){ i.style.left="auto"; i.style.right="50%"; }
+    }
+    bar.appendChild(i);
+    cell.appendChild(bar);
+    // start at 0, grow to real width on next frame so CSS transition animates
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ i.style.width=pct+"%"; });
+    });
+  }
+
+  function decorate(tableId, rows){
+    var tbl=document.getElementById(tableId);
+    if(!tbl) return 0;
+    var trs=tbl.querySelectorAll("tr"), made=0;
+    for(var r=1;r<trs.length;r++){ // skip header row
+      var row=rows[r-1]; if(!row) continue;
+      var cells=trs[r].children;
+      var shareCell=cells[3], deltaCell=cells[4];
+      // share bar (blue, scaled to max current share)
+      addBar(shareCell, Math.max(4,(row.now/MAXNOW)*100), navyBlue, false, false);
+      // growth / delta bar (diverging green<->red, scaled to max abs delta)
+      var mag=Math.max(4,(Math.abs(row.delta)/MAXABS)*50); // half-width for diverging
+      addBar(deltaCell, mag, deltaColor(row.delta), true, row.delta<0);
+      made+=2;
+    }
+    return made;
+  }
+
+  // --- 2. inline SVG ranked share chart -----------------------------------
+  function buildChart(){
+    var svg=document.getElementById("shareChart");
+    if(!svg) return;
+    var data=[
+      ["Restaurants & Food Service",280],
+      ["Electronics & Appliances",172],
+      ["Furniture & Home Furnishings",160],
+      ["Health & Personal Care",150],
+      ["Clothing & Accessories",142],
+      ["Grocery & Food Stores",131]
+    ];
+    var W=620, padL=170, padR=48, rowH=32, top=10, max=280;
+    var plot=W-padL-padR;
+    var NS="http://www.w3.org/2000/svg";
+    var frag=document.createDocumentFragment();
+    data.forEach(function(d,idx){
+      var y=top+idx*rowH, bh=16, by=y+(rowH-bh)/2;
+      var full=(d[1]/max)*plot;
+      // label
+      var lbl=document.createElementNS(NS,"text");
+      lbl.setAttribute("class","axl"); lbl.setAttribute("x",padL-8);
+      lbl.setAttribute("y",by+bh-3); lbl.setAttribute("text-anchor","end");
+      lbl.textContent=d[0];
+      frag.appendChild(lbl);
+      // track
+      var trk=document.createElementNS(NS,"rect");
+      trk.setAttribute("class","track"); trk.setAttribute("x",padL);
+      trk.setAttribute("y",by); trk.setAttribute("width",plot);
+      trk.setAttribute("height",bh); trk.setAttribute("rx",4);
+      frag.appendChild(trk);
+      // animated bar (scaleX from 0)
+      var bar=document.createElementNS(NS,"rect");
+      bar.setAttribute("class","svgbar"); bar.setAttribute("x",padL);
+      bar.setAttribute("y",by); bar.setAttribute("width",full.toFixed(1));
+      bar.setAttribute("height",bh); bar.setAttribute("rx",4);
+      bar.setAttribute("fill", idx===0?"var(--navy)":"var(--blue)");
+      bar.style.transitionDelay=(idx*0.08)+"s";
+      frag.appendChild(bar);
+      // value
+      var val=document.createElementNS(NS,"text");
+      val.setAttribute("class","val"); val.setAttribute("x",padL+full+6);
+      val.setAttribute("y",by+bh-3); val.textContent=d[1];
+      frag.appendChild(val);
+    });
+    svg.setAttribute("viewBox","0 0 "+W+" "+(top*2+data.length*rowH));
+    svg.appendChild(frag);
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        var bars=svg.querySelectorAll(".svgbar");
+        for(var i=0;i<bars.length;i++){ bars[i].style.transform="scaleX(1)"; }
+      });
+    });
+  }
+
+  // --- 3. tweened count-up numbers ----------------------------------------
+  function tween(el){
+    var target=parseFloat(el.getAttribute("data-count"))||0, dur=600, t0=null;
+    function step(ts){
+      if(t0===null) t0=ts;
+      var p=Math.min(1,(ts-t0)/dur);
+      var e=1-Math.pow(1-p,3); // ease-out cubic
+      el.textContent=Math.round(target*e);
+      if(p<1) requestAnimationFrame(step);
+      else el.textContent=target;
+    }
+    requestAnimationFrame(step);
+  }
+
+  function init(){
+    decorate("shareTable", shareRows);
+    decorate("deltaTable", deltaRows);
+    buildChart();
+    var cs=document.querySelectorAll("[data-count]");
+    for(var i=0;i<cs.length;i++) tween(cs[i]);
+  }
+
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);
+  else init();
+})();
+</script>
+</body>
+</html>

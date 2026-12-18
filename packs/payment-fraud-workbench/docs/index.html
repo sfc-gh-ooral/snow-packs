@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment Fraud Investigation Workbench · Snowflake example</title>
+<meta name="description" content="Help fraud analysts score card and real-time payments, see linked accounts and devices, and close cases faster with an AI case summary. A Snowflake example on synthetic data.">
+<style>
+:root {
+  color-scheme: dark light;
+  --bg: #0A0C0F; --surface: #12161B; --surface-2: #1A2027; --line: #262E38; --ink: #E8EDF2; --muted: #97A3B0;
+  --signal: #C8F542; --fraud: #FF5C97; --link: #46D2FF; --warn: #FFB547; --ai: #B49CFF; --on-signal: #0A0C0F; --dot: rgba(255,255,255,.045);
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #F4F6F2; --surface: #FFFFFF; --surface-2: #EDF1EA; --line: #D6DCD2; --ink: #0E1216; --muted: #535E69;
+    --signal: #4C6E00; --fraud: #BE1858; --link: #086C93; --warn: #875600; --ai: #6236D1; --on-signal: #FFFFFF; --dot: rgba(14,18,22,.06); }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 32px 32px; }
+a { color: var(--link); }
+img, svg { max-width: 100%; height: auto; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
+.mono { font-family: var(--mono); }
+.eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+header.top { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(10px); }
+header.top .wrap { display: flex; align-items: center; gap: 14px; height: 56px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand b { display: block; font-size: 15px; letter-spacing: -.01em; line-height: 1; }
+.brand small { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+nav.links { margin-left: auto; display: flex; gap: 18px; font-size: 14px; }
+nav.links a { color: var(--muted); text-decoration: none; }
+nav.links a:hover { color: var(--ink); }
+@media (max-width: 640px) { nav.links a.opt { display: none; } }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 5px; font-weight: 650; font-size: 15px; text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--surface); }
+.btn.primary { background: var(--signal); color: var(--on-signal); border-color: transparent; box-shadow: 0 0 0 1px color-mix(in srgb, var(--signal) 35%, transparent), 0 0 28px -8px var(--signal); }
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px; align-items: center; padding: clamp(36px, 7vw, 84px) 0 40px; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+h1 { font-size: clamp(32px, 5.2vw, 56px); line-height: 1.06; letter-spacing: -.025em; margin: 14px 0 18px; }
+h1 em { font-style: normal; color: var(--fraud); }
+.lede { font-size: clamp(17px, 2vw, 19px); color: var(--muted); margin: 0 0 26px; max-width: 600px; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.constellation { border: 1px solid var(--line); border-radius: 8px; background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, transparent), var(--bg)); padding: 10px; }
+.ticker { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+.chip { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 4px; padding: 4px 9px; }
+.chip i { font-style: normal; color: var(--fraud); }
+.note { border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 8%, var(--surface)); border-radius: 6px; padding: 12px 16px; font-size: 14px; }
+section { padding: 56px 0; border-top: 1px solid var(--line); }
+h2 { font-size: clamp(24px, 3.4vw, 34px); letter-spacing: -.02em; margin: 8px 0 10px; line-height: 1.15; }
+.sub { color: var(--muted); max-width: 760px; margin: 0 0 28px; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+@media (max-width: 800px) { .steps { grid-template-columns: 1fr; } }
+.steps > div { padding: 22px; border-right: 1px solid var(--line); }
+.steps > div:last-child { border-right: 0; }
+@media (max-width: 800px) { .steps > div { border-right: 0; border-bottom: 1px solid var(--line); } }
+.steps .n { font-family: var(--mono); font-size: 12px; color: var(--signal); font-weight: 700; }
+.steps h3 { margin: 6px 0 6px; font-size: 18px; }
+.steps p { margin: 0; color: var(--muted); font-size: 15px; }
+.gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; }
+@media (max-width: 800px) { .gallery { grid-template-columns: 1fr; } }
+figure { margin: 0; }
+figure.wide { grid-column: 1 / -1; }
+figure img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+figcaption { margin-top: 10px; font-size: 15px; color: var(--muted); }
+figcaption .cap { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--signal); border: 1px solid color-mix(in srgb, var(--signal) 40%, transparent); border-radius: 4px; padding: 1px 7px; margin-right: 6px; }
+.phone { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: center; }
+@media (max-width: 700px) { .phone { grid-template-columns: 1fr; } .phone img { max-width: 260px; } }
+table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+.tablewrap { overflow-x: auto; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; min-width: 0; }
+.card h3 { margin: 0 0 8px; font-size: 18px; }
+.card p, .card li { color: var(--muted); font-size: 15px; }
+pre { font-family: var(--mono); font-size: 13px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; color: var(--ink); }
+footer { border-top: 1px solid var(--line); padding: 28px 0 44px; font-size: 14px; color: var(--muted); }
+.pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--fraud); box-shadow: 0 0 10px var(--fraud); margin-right: 6px; vertical-align: 1px; }
+@media (prefers-reduced-motion: no-preference) { .glow { animation: glow 2.4s ease-in-out infinite; } @keyframes glow { 50% { opacity: .45; } } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Payment Fraud Investigation Workbench">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 2.5 28 9.25v13.5L16 29.5 4 22.75V9.25Z" fill="var(--surface)" stroke="var(--signal)" stroke-width="1.6"/><path d="M10 21.5 21.5 10M14.5 10H21.5V17" fill="none" stroke="var(--signal)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="21.5" r="2.2" fill="var(--fraud)"/></svg>
+      <span><b>Ferrovane</b><small>Fraud Desk · Snowflake example</small></span>
+    </a>
+    <nav class="links" aria-label="Page">
+      <a class="opt" href="#walkthrough">Walkthrough</a>
+      <a class="opt" href="#how">How it works</a>
+      <a href="#run">Run it</a>
+      <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/payment-fraud-workbench">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow"><span class="pulse"></span>Payment Fraud Investigation Workbench</div>
+      <h1>Fraud rings hide in the links between accounts. <em>Find them before the money moves.</em></h1>
+      <p class="lede">Fraud analysts work alerts one payment at a time while card testers, account takeovers, and mule rings act across many. This Snowflake example scores card and instant payments, shows the accounts, devices, and IPs behind each alert, and drafts the case note with AI so the analyst can decide faster.</p>
+      <div class="cta">
+        <a class="btn primary" href="try/">Try the example (no account) →</a>
+        <a class="btn" href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/payment-fraud-workbench">View the repository</a>
+      </div>
+      <div class="ticker" aria-label="Planted stories in the synthetic data">
+        <span class="chip"><i>●</i> card testing · 420 cards</span>
+        <span class="chip"><i>●</i> account takeover · $9,800 P2P</span>
+        <span class="chip"><i>●</i> mule ring · 12 accounts</span>
+        <span class="chip"><i>●</i> impossible travel · 2,019 km</span>
+        <span class="chip">promo false positives · 434</span>
+      </div>
+    </div>
+    <div class="constellation">
+      <svg viewBox="0 0 520 400" role="img" aria-label="Illustration of a link graph: an account that was taken over connects through a shared device to a ring of mule accounts, highlighted in magenta.">
+        <g stroke="var(--line)" fill="none" stroke-dasharray="2 6"><circle cx="260" cy="200" r="70"/><circle cx="260" cy="200" r="130"/><circle cx="260" cy="200" r="185"/></g>
+        <g stroke="var(--muted)" stroke-opacity=".45" stroke-width="1">
+          <line x1="260" y1="200" x2="330" y2="160"/><line x1="260" y1="200" x2="205" y2="250"/><line x1="330" y1="160" x2="420" y2="110"/><line x1="330" y1="160" x2="430" y2="210"/>
+          <line x1="330" y1="160" x2="372" y2="295"/><line x1="420" y1="110" x2="470" y2="170"/><line x1="430" y1="210" x2="470" y2="170"/><line x1="372" y1="295" x2="430" y2="210"/>
+          <line x1="205" y1="250" x2="120" y2="300"/><line x1="205" y1="250" x2="150" y2="170"/><line x1="150" y1="170" x2="90" y2="120"/><line x1="372" y1="295" x2="300" y2="355"/>
+        </g>
+        <g stroke="var(--fraud)" stroke-width="1.6" stroke-opacity=".85" class="glow">
+          <line x1="330" y1="160" x2="420" y2="110"/><line x1="330" y1="160" x2="430" y2="210"/><line x1="330" y1="160" x2="372" y2="295"/><line x1="420" y1="110" x2="470" y2="170"/><line x1="430" y1="210" x2="470" y2="170"/><line x1="372" y1="295" x2="430" y2="210"/>
+        </g>
+        <rect x="322" y="152" width="16" height="16" rx="2" fill="var(--warn)"/>
+        <circle cx="205" cy="250" r="7" fill="var(--link)"/><circle cx="150" cy="170" r="7" fill="var(--signal)"/><circle cx="90" cy="120" r="6" fill="var(--signal)"/><circle cx="120" cy="300" r="6" fill="var(--signal)"/><circle cx="300" cy="355" r="6" fill="var(--link)"/>
+        <g fill="var(--fraud)"><circle cx="420" cy="110" r="9"/><circle cx="430" cy="210" r="9"/><circle cx="372" cy="295" r="9"/><circle cx="470" cy="170" r="9"/></g>
+        <circle cx="260" cy="200" r="16" fill="var(--fraud)" style="filter: drop-shadow(0 0 10px var(--fraud))"/>
+        <g font-family="ui-monospace, Menlo, monospace" font-size="11" fill="var(--ink)">
+          <text x="260" y="234" text-anchor="middle">A012345 · takeover</text>
+          <text x="344" y="148">DATO1 · new device</text>
+          <text x="440" y="96">mule</text><text x="446" y="232">mule</text><text x="386" y="318">mule</text>
+          <text x="20" y="30" fill="var(--muted)">LINK GRAPH · ACCOUNTS · DEVICES · IPS</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <p class="note"><strong>Synthetic data and illustrative logic only.</strong> Ferrovane, Northwind Financial, and every person, merchant, and account are fictional. This is not a production fraud system and not regulatory, compliance, or legal advice. It is an example, not an official Snowflake product, and is not supported by Snowflake Support.</p>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">The workflow</div>
+    <h2>Signal, evidence, decision</h2>
+    <p class="sub">Five screens follow one analyst through a shift: what is happening, what to work first, why a payment looks wrong, and what to do about it.</p>
+    <div class="steps">
+      <div><div class="n">01 · SIGNAL</div><h3>Score and queue</h3><p>An XGBoost model from the Model Registry scores every payment on Feature Store velocity features; three SQL rules add card testing, impossible travel, and shared devices. Alerts land in a queue ranked by score with an SLA timer; open one to see its Feature Store row and re-score it with the registered model.</p></div>
+      <div><div class="n">02 · EVIDENCE</div><h3>See the links</h3><p>Each case shows the payment and login timeline, a map of in-store swipes with the distance and speed between them computed by <span class="mono">ST_DISTANCE</span>, and a link graph of accounts, devices, and IPs found with a recursive CTE.</p></div>
+      <div><div class="n">03 · DECISION</div><h3>Draft, then decide</h3><p><span class="mono">AI_COMPLETE</span> drafts the case summary and next step from the facts on the page, citing what it used. The analyst confirms fraud, marks a false positive, or escalates; the decision is written back to Snowflake.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="walkthrough">
+  <div class="wrap">
+    <div class="eyebrow">Walkthrough</div>
+    <h2>What the analyst sees</h2>
+    <p class="sub">Screenshots from the no-account example on the bundled synthetic data. Every number describes this synthetic data set only.</p>
+    <div class="gallery">
+      <figure class="wide"><img src="images/01-fraud-overview.jpg" width="1440" height="900" loading="lazy" alt="Fraud overview in dark theme: KPI tiles for fraud rate of 14.0 basis points, losses, alerts raised, and precision on worked alerts, a daily chart of alerts and fraud rate, and a ranked list of reason codes.">
+        <figcaption><span class="cap">Snowflake SQL · Geospatial H3</span>Fraud overview: fraud rate in basis points, losses, alert volume, and precision on worked alerts. The Nov 8 alert spike with no fraud is a legitimate promotion; the Nov 12 fraud spike is a card-testing burst.</figcaption></figure>
+      <figure><img src="images/02-alert-queue.jpg" width="1440" height="900" loading="lazy" alt="Alert queue table with priority, payment, amount, score bars, reason code tags, overdue SLA pills, and action buttons, with a detail drawer open on the right showing the alert's Feature Store inputs and a re-score result labeled Sample model response.">
+        <figcaption><span class="cap">Feature Store · Model Registry</span>Alert queue: sort and filter by score, amount, and SLA; open a drawer for the reasons and the payment's Feature Store row, re-score it with the registered model, then confirm fraud, mark a false positive, or escalate.</figcaption></figure>
+      <figure><img src="images/03a-case-reasoning.jpg" width="1440" height="900" loading="lazy" alt="Case for an account takeover with the AI case summary panel showing staged reasoning steps: reading 15 timeline items, linking 9 accounts, weighing 4 signals, drafting the summary.">
+        <figcaption><span class="cap">Cortex AI_COMPLETE</span>The AI case summary shows its steps while it reads the timeline, link graph, and reason codes for the case.</figcaption></figure>
+      <figure class="wide"><img src="images/03-case-takeover.jpg" width="1440" height="900" loading="lazy" alt="Account takeover case: an AI case summary labeled Sample AI response describing a new device login, a password reset, three new payees, and six P2P transfers totaling 9,800 dollars, with evidence citations, next to the analyst decision panel and checklist.">
+        <figcaption><span class="cap">Cortex AI_COMPLETE</span>Account takeover: a new device, a password reset, three new payees, then a $9,800 P2P drain in 34 minutes. The draft cites the evidence it used; the analyst decides.</figcaption></figure>
+      <figure><img src="images/04-case-mule-ring.jpg" width="1440" height="900" loading="lazy" alt="Link graph for a mule-ring case: 13 accounts in magenta connected through shared devices and IP addresses, laid out in rings by hops from the alerted account.">
+        <figcaption><span class="cap">Recursive CTE in SQL</span>Mule ring: twelve new accounts share three devices and two IPs. The graph walks two hops through shared devices and IPs.</figcaption></figure>
+      <figure><img src="images/05-case-impossible-travel.jpg" width="1440" height="900" loading="lazy" alt="Impossible travel case: a US map with a dashed path from a Boston swipe at 14:02 to a flagged Miami swipe, the distances and speeds between swipes (2,019.2 km in 28 min, 4,400 km/h), and the card's single-account link graph.">
+        <figcaption><span class="cap">Geospatial ST_DISTANCE</span>Impossible travel: a Boston swipe, then a Miami swipe 28 minutes later, 2,019 km apart (4,400 km/h), computed for the case by <span class="mono">ST_DISTANCE</span>.</figcaption></figure>
+      <figure><img src="images/06-model-threshold.jpg" width="1440" height="900" loading="lazy" alt="Model and rules screen with the threshold slider at 0.80, precision, recall, alerts per day, and fraud caught compared with the 0.50 baseline, and a chart of precision, recall, and alert volume by threshold.">
+        <figcaption><span class="cap">Snowflake SQL</span>Model &amp; rules: move the threshold to see precision, recall, and daily alert volume change, measured on labeled synthetic payments.</figcaption></figure>
+      <figure><img src="images/07-ask-agent.jpg" width="1440" height="900" loading="lazy" alt="Ask screen: the question which merchants had card-testing patterns this week, and an answer labeled Sample AI response naming one digital goods merchant with 396 card-testing alerts, with the semantic view cited as the source.">
+        <figcaption><span class="cap">Cortex Agents · Cortex Analyst</span>Ask: “Which merchants had card-testing patterns this week?” The agent answers from a semantic view of alerts and shows the SQL it ran.</figcaption></figure>
+    </div>
+    <div class="phone" style="margin-top:32px">
+      <figure style="margin:0"><img src="images/08-phone-case.jpg" width="780" height="1688" loading="lazy" alt="The account takeover case on a phone: Ferrovane header with a Sample environment badge, the case title, reason code tags, and a bottom tab bar.">
+        <figcaption><span class="cap">Responsive Next.js UI</span>The account takeover case at 390 px wide.</figcaption></figure>
+      <div><div class="eyebrow">On a phone</div><h3 style="font-size:22px;margin:6px 0">Works at 390 px</h3><p style="color:var(--muted)">Tabs move to a bottom bar, tables become row cards, and nothing scrolls sideways, so an on-call lead can check a case from anywhere.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Snowflake capabilities this example runs</h2>
+    <p class="sub">Every capability below ran in Live mode on the synthetic data. Real-time scoring is out of scope: payments are scored in batch, and the README explains how Snowpipe Streaming and model serving on Snowpark Container Services would fit.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Capability</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://docs.snowflake.com/en/developer-guide/snowflake-ml/feature-store/overview">Feature Store</a> on <a href="https://docs.snowflake.com/en/user-guide/dynamic-tables-about">Dynamic Tables</a></td><td>14 card, account, device, merchant, and geo velocity features</td></tr>
+        <tr><td><a href="https://docs.snowflake.com/en/developer-guide/snowflake-ml/overview">Snowpark ML</a> and the <a href="https://docs.snowflake.com/en/developer-guide/snowflake-ml/model-registry/overview">Model Registry</a></td><td>Train an XGBoost classifier, register it, and score payments in batch with <span class="mono">model.run</span></td></tr>
+        <tr><td><a href="https://docs.snowflake.com/en/sql-reference/functions/st_distance">ST_DISTANCE</a> and <a href="https://docs.snowflake.com/en/sql-reference/functions/h3_latlng_to_cell_string">H3 functions</a></td><td>Impossible-travel rule and the fraud map by H3 cell</td></tr>
+        <tr><td><a href="https://docs.snowflake.com/en/user-guide/queries-cte">Recursive CTE</a></td><td>Link graph of accounts, devices, and IPs</td></tr>
+        <tr><td><a href="https://docs.snowflake.com/en/sql-reference/functions/ai_complete">AI_COMPLETE</a></td><td>AI case summary and next step</td></tr>
+        <tr><td><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents">Cortex Agents</a> with Cortex Analyst over a <a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview">semantic view</a></td><td>Plain-English questions about alerts</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="run">
+  <div class="wrap">
+    <div class="eyebrow">Run it</div>
+    <h2>Two ways to run it</h2>
+    <div class="two">
+      <div class="card"><h3>Sample mode: no account</h3><p>Open the <a href="try/">hosted example</a>, or run it locally on the bundled synthetic data:</p>
+        <pre>git clone https://github.com/sfc-gh-ooral/snow-packs
+cd snow-packs/packs/payment-fraud-workbench
+npm install &amp;&amp; npm run dev</pre>
+        <p>AI answers are labeled <strong>Sample AI response</strong>: they were captured from live runs.</p></div>
+      <div class="card"><h3>Live mode: your Snowflake account</h3><ol>
+        <li>Run <span class="mono">sql/setup.sql</span> as ACCOUNTADMIN (about 3 minutes on an XSMALL warehouse).</li>
+        <li>Register a key pair on your user and fill in <span class="mono">.env.local</span>.</li>
+        <li>Run <span class="mono">npm run dev</span> and switch to <strong>Live</strong>.</li>
+        <li>Run <span class="mono">sql/cleanup.sql</span> when you're done.</li></ol>
+        <p>Steps, objects created, cost, and limitations are in the <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/payment-fraud-workbench#readme">README</a>. To understand the architecture and KPIs, or adapt the pack to your data with Cortex Code, read the <a href="https://github.com/sfc-gh-ooral/snow-packs/blob/main/packs/payment-fraud-workbench/BUILD-GUIDE.md">build guide</a>.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Synthetic data and illustrative logic only; not a production fraud system, and not regulatory, compliance, or legal advice. An example, not an official Snowflake product, and not supported by Snowflake Support. Apache 2.0.
+    · <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/payment-fraud-workbench">Repository</a> · Owner: Oz Oral
+  </div>
+</footer>
+</body>
+</html>

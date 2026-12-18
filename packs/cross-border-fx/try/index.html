@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cross-Border &amp; FX — Try</title>
+<style>
+  :root { --navy:#11567F; --blue:#29B5E8; --muted:#4F6878; --line:#d0e8f2; --soft:#f4f9fc; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif; color:#1b2a33; }
+  header { background:linear-gradient(160deg,#EAF5FB,#fff 70%); border-bottom:1px solid var(--line); padding:1.3rem 1.25rem; }
+  header h1 { color:var(--navy); margin:0; font-size:1.4rem; }
+  header p { color:var(--muted); margin:.3rem 0 0; font-size:.9rem; }
+  .banner { background:#FFF4E5; border:1px solid #F3D19E; color:#7a4a00; border-radius:10px; padding:.6rem .9rem; margin:1rem 1.25rem 0; font-size:.85rem; }
+  .banner a { color:#0B6AA2; }
+  .layout { display:grid; grid-template-columns:320px 1fr; gap:1.25rem; padding:1.25rem; }
+  .panel { border:1px solid var(--line); border-radius:12px; padding:1rem; background:#fff; }
+  .panel h2 { font-size:1rem; color:var(--navy); margin:0 0 .7rem; }
+  label { display:block; font-size:.8rem; color:var(--muted); margin:.6rem 0 .2rem; font-weight:600; }
+  select, .multi { width:100%; padding:.4rem; border:1px solid var(--line); border-radius:8px; font-size:.85rem; }
+  .multi { height:150px; }
+  .chk { margin-top:.8rem; font-size:.82rem; color:#33505f; }
+  button { margin-top:.9rem; width:100%; background:var(--blue); border:1px solid var(--blue); color:#06293b; font-weight:700; padding:.6rem; border-radius:9px; cursor:pointer; }
+  button:hover { filter:brightness(.97); }
+  .cards { display:grid; grid-template-columns:repeat(2,1fr); gap:.8rem; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:.8rem; cursor:pointer; background:#fff; }
+  .card:hover { border-color:var(--blue); }
+  .badge { font-size:.8rem; font-weight:700; }
+  .ok { color:#1a7f37; } .warn { color:#b35900; }
+  .card .t { color:var(--navy); font-weight:600; margin:.2rem 0; }
+  .card .s { color:var(--muted); font-size:.78rem; }
+  .note { border:1px solid var(--line); border-radius:12px; padding:1.1rem 1.3rem; background:#fff; }
+  .note h1 { font-size:1.3rem; color:var(--navy); }
+  .note table { border-collapse:collapse; width:100%; margin:.6rem 0; font-size:.85rem; }
+  .note th,.note td { border:1px solid var(--line); padding:.35rem .5rem; text-align:left; }
+  .note th { background:var(--soft); color:var(--navy); }
+  .edits { background:#FDECEA; border:1px solid #F3B4AC; border-radius:8px; padding:.6rem .8rem; margin:.6rem 0; font-size:.82rem; }
+  .mock { color:var(--muted); font-size:.78rem; margin-top:.6rem; }
+  a.back { font-size:.85rem; color:#0B6AA2; cursor:pointer; }
+
+  /* ---- rich visual layer (added; offline, self-contained) ---- */
+  .block { border:1px solid var(--line); border-radius:12px; padding:1rem 1.1rem; background:#fff; margin-bottom:1rem; }
+  .block h2 { font-size:1.05rem; color:var(--navy); margin:0 0 .2rem; }
+  .block .sub { color:var(--muted); font-size:.82rem; margin:0 0 .7rem; }
+  .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:.6rem; }
+  .kpi { border:1px solid var(--line); border-radius:12px; padding:.7rem; background:#fff; }
+  .kpi .k { font-size:.72rem; color:var(--muted); font-weight:600; }
+  .kpi .v { color:var(--navy); font-weight:700; font-size:1.15rem; margin-top:.15rem; }
+  .kpi .v.pulse { display:inline-block; animation:pulse .5s ease; }
+  .kpi .s { font-size:.72rem; color:#8aa0ac; margin-top:.1rem; }
+  @keyframes pulse { 0%{transform:scale(1);} 40%{transform:scale(1.18);} 100%{transform:scale(1);} }
+  #ctable { border-collapse:collapse; width:100%; font-size:.84rem; }
+  #ctable th,#ctable td { border:1px solid var(--line); padding:.35rem .5rem; text-align:right; vertical-align:top; }
+  #ctable th { background:var(--soft); color:var(--navy); }
+  #ctable th:first-child,#ctable td:first-child { text-align:left; }
+  #ctable tbody tr:hover { background:#f8fcfe; }
+  .cv { font-weight:600; }
+  .tier { font-weight:600; color:var(--navy); }
+  .bar { height:6px; background:#eef5f9; border-radius:4px; margin-top:.3rem; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; border-radius:4px; transition:width .6s ease, background .6s ease; }
+  .fxchart { width:100%; height:auto; }
+  button.running { opacity:.8; cursor:progress; }
+  .pipeline { border:1px dashed var(--blue); border-radius:12px; padding:1rem 1.2rem; background:#f4fbfe; }
+  .pipeline h2 { font-size:1.05rem; color:var(--navy); margin:.1rem 0 .7rem; }
+  .pipeline .step { display:flex; align-items:center; gap:.5rem; font-size:.92rem; color:#8aa0ac; margin:.35rem 0; }
+  .pipeline .step.active { color:var(--navy); font-weight:600; }
+  .pipeline .step.done { color:#1a7f37; font-weight:600; }
+  .spin { width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--blue); border-radius:50%; display:inline-block; animation:spin .7s linear infinite; flex:0 0 auto; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .claim { background:#FDECEA; border:1px solid #F3B4AC; border-radius:8px; padding:.45rem .7rem; margin:.5rem 0 0; font-size:.85rem; color:#8a1f12; max-height:80px; overflow:hidden; transition:opacity .5s ease, max-height .5s ease, padding .5s ease, margin .5s ease; }
+  .claim.struck { text-decoration:line-through; text-decoration-color:#c0392b; }
+  .claim.removed { opacity:0; max-height:0; padding-top:0; padding-bottom:0; margin:0; }
+  @keyframes flashnote { 0%{ box-shadow:0 0 0 3px rgba(41,181,232,0); } 18%{ box-shadow:0 0 0 4px rgba(41,181,232,.6); } 100%{ box-shadow:0 0 0 4px rgba(41,181,232,0); } }
+  .flash { animation:flashnote 1.3s ease-out 1; }
+
+  @media (max-width:760px){ .layout{grid-template-columns:1fr;} .cards{grid-template-columns:1fr;} .kpis{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cross-Border &amp; FX</h1>
+  <p>Grounded, self-verifying corridor &amp; FX notes &mdash; running in your browser on synthetic data.</p>
+</header>
+<div class="banner">
+  <strong>Sample mode &mdash; synthetic corridor book, synthetic FX &amp; mock AI.</strong> Volumes and exchange rates are illustrative, not live inference and not real FX.
+  Real exchange-rate data is a <em>paid</em> Snowflake Marketplace add-on (e.g. Cybersyn FX); the
+  <a href="https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/cross-border-fx">repo</a> deploys this same app and documents the paid-FX swap.
+</div>
+
+<div class="layout">
+  <aside class="panel">
+    <h2>Generate a note</h2>
+    <label>Corridors in scope (cmd/ctrl-click)</label>
+    <select id="corridors" class="multi" multiple></select>
+    <label>Window</label>
+    <select id="window"></select>
+    <div class="chk"><label style="display:inline;"><input type="checkbox" id="breakit" /> Inject a forward FX forecast (to test the verifier)</label></div>
+    <button id="run">Run cross-border analysis</button>
+    <p class="mock">The fact pack, draft and verify steps run client-side on baked synthetic facts.</p>
+  </aside>
+  <main>
+    <div class="block">
+      <h2>Corridor snapshot</h2>
+      <p class="sub">Selected corridors, current window. Totals re-tween as you change the selection on the left.</p>
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <div class="block">
+      <h2>Corridor benchmark</h2>
+      <p class="sub">Synthetic book. Bars scale FX margin, FX PnL and volume growth green&rarr;amber&rarr;red; cross-border volume uses a neutral brand-blue fill. Only corridors in scope are shown.</p>
+      <table id="ctable"></table>
+    </div>
+
+    <div class="block">
+      <h2>FX margin by corridor</h2>
+      <p class="sub">Basis points of FX margin per corridor in scope &mdash; synthetic, animated in.</p>
+      <svg id="fxchart" class="fxchart" viewBox="0 0 620 120" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+
+    <div class="block">
+      <div id="gallery"></div>
+      <div id="report" style="display:none;"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+// Synthetic corridor book. SAMPLE values — illustrative, not live, not real FX.
+// start_vol / now_vol in USD; margin in basis points; fx shown for exposure context only.
+const CORRIDORS = [
+  {pair:"USD/MXN", origin:"US", dest:"MX", fx:17.42, startVol:380e6, nowVol:548e6, margin:72},
+  {pair:"USD/EUR", origin:"US", dest:"DE", fx:0.92,  startVol:610e6, nowVol:797e6, margin:48},
+  {pair:"USD/GBP", origin:"US", dest:"GB", fx:0.79,  startVol:420e6, nowVol:510e6, margin:55},
+  {pair:"USD/INR", origin:"US", dest:"IN", fx:83.41, startVol:290e6, nowVol:453e6, margin:85},
+  {pair:"USD/BRL", origin:"US", dest:"BR", fx:5.07,  startVol:210e6, nowVol:315e6, margin:90},
+  {pair:"USD/CAD", origin:"US", dest:"CA", fx:1.36,  startVol:350e6, nowVol:407e6, margin:42},
+  {pair:"USD/JPY", origin:"US", dest:"JP", fx:150.9, startVol:260e6, nowVol:285e6, margin:60},
+  {pair:"USD/AUD", origin:"US", dest:"AU", fx:1.52,  startVol:180e6, nowVol:224e6, margin:50}
+];
+const WINDOWS = ["Jul 2024 → Jun 2026 (24 mo)","Jul 2025 → Jun 2026 (12 mo)"];
+
+const fmtUsd = v => v>=1e9 ? "$"+(v/1e9).toFixed(2)+"B" : "$"+(v/1e6).toFixed(0)+"M";
+const pnl = c => c.nowVol * c.margin / 10000;        // fx_pnl_usd = volume × bps / 10000
+const growth = c => (c.nowVol - c.startVol) / c.startVol;
+const pct = v => (v*100).toFixed(1)+"%";
+
+const SAMPLE_REPORTS = [];
+const CLAIM_TEXT = "USD/MXN will likely strengthen next quarter, lifting margin ~10%.";
+
+function factPack(pairs, win){
+  return CORRIDORS.filter(c=>pairs.includes(c.pair)).map(c=>({
+    pair:c.pair, origin:c.origin, dest:c.dest, fx:c.fx,
+    startVol:c.startVol, nowVol:c.nowVol, margin:c.margin,
+    pnl:pnl(c), growth:growth(c)
+  }));
+}
+function draft(fp, win){
+  const rows = fp.slice().sort((a,b)=>b.pnl-a.pnl);
+  const topPnl = rows[0], topGrow = fp.slice().sort((a,b)=>b.growth-a.growth)[0];
+  let md = `# Cross-border & FX: corridor performance (${win})\n\n`;
+  md += `**Takeaway.** ${topPnl.pair} generated the most FX PnL this window; ${topGrow.pair} grew volume fastest.\n\n`;
+  md += `| Corridor | Cross-border volume (now) | FX margin (bps) | FX PnL | Volume growth |\n|---|---|---|---|---|\n`;
+  rows.forEach(r=> md += `| ${r.pair} | ${fmtUsd(r.nowVol)} | ${r.margin} | ${fmtUsd(r.pnl)} | ${pct(r.growth)} |\n`);
+  md += `\n- Highest FX PnL: ${topPnl.pair} at ${fmtUsd(topPnl.pnl)} on ${r0(topPnl)} bps margin over ${fmtUsd(topPnl.nowVol)} settled.\n`;
+  md += `- Fastest-growing lane: ${topGrow.pair}, up ${pct(topGrow.growth)} in cross-border volume.\n`;
+  md += `- Thin-margin, high-volume lanes earn on scale; high-margin lanes earn per dollar settled.\n`;
+  md += `\n## Currency-pair exposure\n`;
+  md += `Settlement in these corridors carries open FX exposure across ${fp.length} currency pair${fp.length>1?"s":""} (${fp.map(c=>c.pair).join(", ")}). `;
+  md += `FX rates shown are synthetic placeholders for the example; real exchange-rate data is a paid Marketplace add-on.\n`;
+  md += `\n## Data Coverage\nSynthetic corridor book and synthetic FX series; window ${win}.\n`;
+  return md;
+}
+const r0 = c => c.margin;
+const HEDGE = ["likely","approximately","around","could","will strengthen","will weaken","industry-leading","~"];
+function verify(md){
+  const edits=[]; let hedges=0;
+  HEDGE.forEach(h=>{ if(md.toLowerCase().includes(h)){ hedges++; edits.push(`hedge/unsupported term: "${h}"`); }});
+  if(/next (quarter|year)/i.test(md)) edits.push('unsupported forward FX estimate');
+  return { status: edits.length? "needs_review":"verified", hedges, edits };
+}
+
+function renderNote(container, rec){
+  const v=rec.verify;
+  const badge = v.status==="verified" ? '<span class="badge ok">✅ Verified</span>' : '<span class="badge warn">⚠️ Needs review</span>';
+  let html = `<p><a class="back" onclick="showGallery()">← Back to gallery</a></p><div class="note">`;
+  html += `<p>${badge} &nbsp; residual hedges: ${v.hedges} &nbsp;|&nbsp; flagged: ${v.edits.length}</p>`;
+  if(v.edits.length){ html += `<div class="edits"><strong>Verifier removed / flagged:</strong><ul>`+v.edits.map(e=>`<li>${e}</li>`).join("")+`</ul></div>`; }
+  html += mdToHtml(rec.md) + `<p class="mock">Mock AI response — illustrative, not live inference.</p></div>`;
+  container.innerHTML = html;
+}
+function mdToHtml(md){
+  const lines = md.split("\n"); let html=""; let inTable=false, inList=false;
+  for(let i=0;i<lines.length;i++){ let L=lines[i];
+    if(/^\|/.test(L)){ const cells=L.split("|").slice(1,-1).map(c=>c.trim());
+      if(/^-+$/.test(cells.join(""))) continue;
+      if(!inTable){ html+="<table>"; inTable=true;
+        html+="<tr>"+cells.map(c=>`<th>${c}</th>`).join("")+"</tr>"; continue; }
+      html+="<tr>"+cells.map(c=>`<td>${c}</td>`).join("")+"</tr>"; continue;
+    } else if(inTable){ html+="</table>"; inTable=false; }
+    if(/^# /.test(L)){ html+=`<h1>${L.slice(2)}</h1>`; continue; }
+    if(/^## /.test(L)){ html+=`<h3>${L.slice(3)}</h3>`; continue; }
+    if(/^- /.test(L)){ if(!inList){html+="<ul>";inList=true;} html+=`<li>${inline(L.slice(2))}</li>`; continue; }
+    else if(inList){ html+="</ul>"; inList=false; }
+    if(L.trim()) html+=`<p>${inline(L)}</p>`;
+  }
+  if(inTable)html+="</table>"; if(inList)html+="</ul>"; return html;
+}
+const inline = s => s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`(.+?)`/g,"<code>$1</code>");
+
+function showGallery(){ document.getElementById("report").style.display="none"; const g=document.getElementById("gallery"); g.style.display="block";
+  g.innerHTML = `<h2 style="color:#11567F;">Gallery</h2><div class="cards">`+
+    SAMPLE_REPORTS.map((r,i)=>{ const v=r.verify; const b=v.status==="verified"?'<span class="badge ok">✅ Verified</span>':'<span class="badge warn">⚠️ Needs review</span>';
+      return `<div class="card" onclick="openReport(${i})">${b}<div class="t">${r.subject}</div><div class="s">${r.window} · ${v.edits.length} flagged</div></div>`; }).join("")+`</div>`;
+}
+function openReport(i){ document.getElementById("gallery").style.display="none"; const r=document.getElementById("report"); r.style.display="block"; renderNote(r, SAMPLE_REPORTS[i]); }
+
+// ---- number tween helper (ease-out, ~450ms) ----
+function tween(el, to, dur, fmt){
+  const from = (el.__v!==undefined) ? el.__v : to; el.__v = to;
+  if(Math.abs(from-to) < 1e-9){ el.textContent = fmt(to); return; }
+  const token = (el.__t||0)+1; el.__t = token; const t0 = performance.now();
+  function step(now){
+    if(el.__t !== token) return;
+    let p = Math.min(1,(now-t0)/dur); const e = 1-Math.pow(1-p,3);
+    el.textContent = fmt(from+(to-from)*e);
+    if(p<1) requestAnimationFrame(step); else el.textContent = fmt(to);
+  }
+  requestAnimationFrame(step);
+}
+
+// ---- selection helpers ----
+const selPairs = () => [...document.getElementById("corridors").selectedOptions].map(o=>o.value);
+function kpiStats(pairs, win){
+  const fp = factPack(pairs, win);
+  const vol = fp.reduce((s,c)=>s+c.nowVol,0);
+  const p   = fp.reduce((s,c)=>s+c.pnl,0);
+  const margin = fp.length ? fp.reduce((s,c)=>s+c.margin,0)/fp.length : 0;
+  const g = fp.length ? fp.reduce((s,c)=>s+c.growth,0)/fp.length : 0;
+  return { count:fp.length, vol, pnl:p, margin, growth:g };
+}
+
+// ---- KPIs: build once, then tween + pulse on change ----
+const KPI_DEFS = [
+  {key:"count",  k:"Corridors in scope",         fmt:x=>Math.round(x).toString(), s:"currency pairs"},
+  {key:"vol",    k:"Cross-border volume (now)",  fmt:fmtUsd,                       s:"settled / month"},
+  {key:"pnl",    k:"FX PnL (window)",            fmt:fmtUsd,                       s:"volume × margin"},
+  {key:"margin", k:"Avg FX margin",             fmt:x=>Math.round(x)+" bps",       s:"across lanes"},
+  {key:"growth", k:"Avg volume growth",         fmt:x=>(x*100).toFixed(1)+"%",     s:"vs window start"}
+];
+let kpiBuilt=false; const kpiRefs={};
+function buildKpis(){
+  const el=document.getElementById("kpis"); el.innerHTML="";
+  KPI_DEFS.forEach(def=>{
+    const card=document.createElement("div"); card.className="kpi";
+    card.innerHTML=`<div class="k">${def.k}</div><div class="v"></div><div class="s">${def.s}</div>`;
+    el.appendChild(card); kpiRefs[def.key]=card.querySelector(".v");
+  });
+  kpiBuilt=true;
+}
+function renderKpis(){
+  if(!kpiBuilt) buildKpis();
+  const s=kpiStats(selPairs(), document.getElementById("window").value);
+  KPI_DEFS.forEach(def=>{
+    const v=kpiRefs[def.key], to=s[def.key], prev=v.__v;
+    tween(v, to, 450, def.fmt);
+    if(prev!==undefined && Math.abs(prev-to)>1e-9){ v.classList.add("pulse"); setTimeout(()=>v.classList.remove("pulse"),500); }
+  });
+}
+
+// ---- Corridor benchmark table: build once, update cells + bars in place ----
+const MAR_MAX=100, PNL_MAX=5e6, GRO_MAX=0.6, VOL_MAX=8.5e8;
+function sev(v,max){ const r=Math.min(1,v/max); return r<0.34?"#1a7f37":r<0.67?"#b35900":"#c0392b"; }
+const elC = k => document.querySelector(`[data-c="${k}"]`);
+const elB = k => document.querySelector(`[data-b="${k}"]`);
+let ctblBuilt=false;
+function buildCtable(){
+  const t=document.getElementById("ctable");
+  let html=`<thead><tr><th>Corridor</th><th>Volume (now)</th><th>FX margin (bps)</th><th>FX PnL</th><th>Volume growth</th></tr></thead><tbody>`;
+  CORRIDORS.forEach((c,i)=>{
+    const col=(p)=>`<td><span class="cv" data-c="${p}-${i}"></span><div class="bar"><i data-b="${p}-${i}"></i></div></td>`;
+    html += `<tr data-row="${i}"><td class="tier">${c.pair}</td>`+col("vol")+col("mar")+col("pnl")+col("gro")+`</tr>`;
+  });
+  html += `</tbody>`; t.innerHTML=html; ctblBuilt=true;
+}
+function setCell(k,txt){ const s=elC(k); if(s) s.textContent=txt; }
+function setBar(k,val,max,color){ const i=elB(k); if(!i) return; i.style.width=(Math.min(1,val/max)*100).toFixed(1)+"%"; i.style.background=color||sev(val,max); }
+function renderCtable(){
+  if(!ctblBuilt) buildCtable();
+  const pairs=selPairs();
+  CORRIDORS.forEach((c,i)=>{
+    const row=document.querySelector(`[data-row="${i}"]`); const on=pairs.includes(c.pair);
+    row.style.display = on ? "" : "none";
+    if(!on) return;
+    const p=pnl(c), g=growth(c);
+    setCell(`vol-${i}`, fmtUsd(c.nowVol)); setBar(`vol-${i}`, c.nowVol, VOL_MAX, "var(--blue)");
+    setCell(`mar-${i}`, c.margin+" bps"); setBar(`mar-${i}`, c.margin, MAR_MAX);
+    setCell(`pnl-${i}`, fmtUsd(p));        setBar(`pnl-${i}`, p, PNL_MAX);
+    setCell(`gro-${i}`, pct(g));           setBar(`gro-${i}`, g, GRO_MAX);
+  });
+}
+
+// ---- Inline SVG: FX margin by corridor (brand colors, animated in via SMIL) ----
+function renderChart(){
+  const rows=CORRIDORS.filter(c=>selPairs().includes(c.pair));
+  const svg=document.getElementById("fxchart");
+  const W=620, rowH=22, gap=8, padL=84, padR=56, padT=12;
+  const H=Math.max(60, padT*2 + rows.length*(rowH+gap));
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  const max=Math.max(1,...rows.map(c=>c.margin));
+  const bw=W-padL-padR;
+  let s=`<defs><linearGradient id="fxg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#11567F"/><stop offset="1" stop-color="#29B5E8"/></linearGradient></defs>`;
+  rows.forEach((c,i)=>{
+    const y=padT+i*(rowH+gap); const w=(bw*c.margin/max).toFixed(1);
+    s+=`<text x="${padL-8}" y="${y+rowH*0.72}" text-anchor="end" font-size="11" fill="#11567F" font-weight="600">${c.pair}</text>`;
+    s+=`<rect x="${padL}" y="${y}" width="0" height="${rowH}" rx="4" fill="url(#fxg)">`+
+       `<animate attributeName="width" from="0" to="${w}" dur="0.6s" begin="0s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.2 0.8 0.2 1"/></rect>`;
+    s+=`<text x="${padL+(+w)+6}" y="${y+rowH*0.72}" font-size="11" fill="#4F6878">${c.margin} bps</text>`;
+  });
+  svg.innerHTML=s;
+}
+
+function refresh(){ renderKpis(); renderCtable(); renderChart(); }
+
+function seed(){
+  const win=WINDOWS[0];
+  const all=CORRIDORS.map(c=>c.pair);
+  const fp=factPack(all,win); const md=draft(fp,win);
+  SAMPLE_REPORTS.push({subject:"All corridors",window:win,md,verify:verify(md)});
+  // a pre-seeded Needs-review example (forward FX forecast planted)
+  const pairs2=["USD/MXN","USD/INR","USD/BRL"]; const fp2=factPack(pairs2,win);
+  let md2=draft(fp2,win).replace("## Data Coverage","- USD/MXN will likely strengthen next quarter, lifting margin ~10%.\n\n## Data Coverage");
+  SAMPLE_REPORTS.push({subject:"High-margin lanes",window:win,md:md2,verify:verify(md2)});
+}
+function initForm(){
+  const co=document.getElementById("corridors"), w=document.getElementById("window");
+  CORRIDORS.forEach(c=>co.add(new Option(`${c.pair} (${c.origin}→${c.dest})`, c.pair)));
+  WINDOWS.forEach(x=>w.add(new Option(x,x)));
+  ["USD/MXN","USD/EUR","USD/GBP","USD/INR","USD/BRL"].forEach(n=>{ for(const o of co.options) if(o.value===n)o.selected=true; });
+
+  co.onchange = refresh;
+  w.onchange  = refresh;
+
+  const runBtn=document.getElementById("run");
+  runBtn.onclick=()=>{
+    if(runBtn.disabled) return;
+    const pairs=selPairs(); const win=w.value;
+    if(!pairs.length){ return; }
+    const broke=document.getElementById("breakit").checked;
+    const fp=factPack(pairs,win); let md=draft(fp,win);
+    if(broke){ md=md.replace("## Data Coverage","- "+CLAIM_TEXT+"\n\n## Data Coverage"); }
+    const rec={subject:pairs.length===CORRIDORS.length?"All corridors":pairs.length+" corridors",window:win,md,verify:verify(md)};
+    const label=runBtn.textContent;
+    runBtn.disabled=true; runBtn.classList.add("running"); runBtn.textContent="Running analysis\u2026";
+    document.getElementById("gallery").style.display="none";
+    const rep=document.getElementById("report"); rep.style.display="block"; rep.classList.remove("flash");
+    rep.innerHTML=`<div class="pipeline"><h2>Generating cross-border note &mdash; ${rec.subject}</h2>`+
+      `<div class="step active" id="st1"><span class="spin"></span> Building corridor fact pack&hellip;</div>`+
+      `<div class="step" id="st2">Verifying claims against the data&hellip;</div>`+
+      `<div class="step" id="st3">Gating unsupported statements&hellip;</div>`+
+      (broke?`<div class="claim" id="claimline">&ldquo;${CLAIM_TEXT}&rdquo;</div>`:``)+
+      `</div>`;
+    rep.scrollIntoView({behavior:"smooth",block:"start"});
+    const T = broke ? [700,1400,1850,2300,2650] : [700,1400,1400,1400,1900];
+    setTimeout(()=>{ const a=document.getElementById("st1"),b=document.getElementById("st2"); if(!a)return;
+      a.className="step done"; a.innerHTML="&#9989; Built corridor fact pack";
+      b.className="step active"; b.innerHTML='<span class="spin"></span> Verifying claims against the data&hellip;'; }, T[0]);
+    setTimeout(()=>{ const b=document.getElementById("st2"),c=document.getElementById("st3"); if(!b)return;
+      b.className="step done"; b.innerHTML="&#9989; Verified claims against the data";
+      if(broke){ c.className="step active"; c.innerHTML='<span class="spin"></span> Gating unsupported statements&hellip;'; } }, T[1]);
+    if(broke){
+      setTimeout(()=>{ const cl=document.getElementById("claimline"); if(cl) cl.classList.add("struck"); }, T[2]);
+      setTimeout(()=>{ const cl=document.getElementById("claimline"); if(cl) cl.classList.add("removed"); }, T[3]);
+    }
+    setTimeout(()=>{ const c=document.getElementById("st3"); if(c){ const n=rec.verify.edits.length;
+      c.className="step done"; c.innerHTML = n ? ("&#9888;&#65039; Flagged "+n+" unsupported statement"+(n>1?"s":"")+" \u2014 removed") : "&#9989; No unsupported statements"; } }, broke?T[3]:T[1]);
+    setTimeout(()=>{ SAMPLE_REPORTS.unshift(rec); openReport(0); rep.classList.add("flash");
+      runBtn.disabled=false; runBtn.classList.remove("running"); runBtn.textContent=label; }, T[4]);
+  };
+
+  refresh();
+}
+seed(); initForm(); showGallery();
+</script>
+</body>
+</html>

@@ -1,8 +1,8 @@
 # Contribute a Snow Pack
 
-Use this guide while you build, so your repository is ready to list in [Snow Packs](https://sfc-gh-ooral.github.io/snow-packs/) without rework. The catalog is customer-facing: readers are business and technical people at customers and prospects.
+Use this guide while you build, so your pack is ready to list in [Snow Packs](https://sfc-gh-ooral.github.io/snow-packs/) without rework. The catalog is customer-facing: readers are business and technical people at customers and prospects.
 
-A pack has three parts: a **GitHub Pages guide** (its landing page), an **app** customers can click through, and a **public repository** with the code. Snow Packs links to the guide and the repository and shows a screenshot of the app on its card.
+A pack has three parts: a **landing page** (the guide), an **app** customers can click through, and the **code**. All packs live in one public repository, [snow-packs](https://github.com/sfc-gh-ooral/snow-packs), each in its own folder `packs/<id>/`. The catalog links to the guide and the pack folder and shows a screenshot of the app on its card.
 
 **Every new pack ships an app.** Many business leaders never log in to Snowflake or don't have permission to run code, so the app must also work in a **no-account mode** on synthetic data. They should be able to click around and see what's possible in minutes. Script- or worksheet-only packs are no longer accepted as new listings; existing ones are being upgraded with front ends.
 
@@ -12,16 +12,18 @@ A pack has three parts: a **GitHub Pages guide** (its landing page), an **app** 
 
 - **Must:** Start from a business problem a specific industry recognizes (e.g., "reproduce a regulatory report as filed"), not from a feature ("a Time Travel demo").
 - **Must:** Choose one primary **industry** and one **business function**. Reuse existing catalog labels where possible: Banking, Insurance, Payments, Capital Markets, Wealth Management, Asset Management, Financial Services · Finance, Operations, Risk, Compliance, Claims, Underwriting, Advisory, Investments. New labels automatically become filter chips.
+- **Must:** The `industry` value in `packs.json` must be listed under exactly one vertical in [`verticals.json`](verticals.json). The site has a home page and one catalog page per industry. FinServ is live; the other industries (alphabetical after it) are coming soon and have generated coming-soon pages. If your pack is for a coming-soon industry, set that vertical's `status` to `live` in the same pull request.
 - **Should:** Check the catalog first. If your idea matches a **Work in progress** concept, say so in your pull request; your pack replaces that placeholder.
 
-## 2. Repository setup
+## 2. Pack folder setup
 
-- **Must:** A public repository under your GitHub account, named `sfguide-<short-topic>` in lowercase with hyphens.
-- **Must:** A `LICENSE` file. Use **Apache 2.0** to match the catalog. Without a license, nobody can legally reuse or adapt the code.
-- **Must:** GitHub Pages enabled (**Settings > Pages > Deploy from a branch**, `main`, `/ (root)` or `/docs`). Add `.nojekyll` if you use folders starting with `_`.
-- **Should:** Turn on **Settings > Template repository** so readers get a **Use this template** button. A documented fork/clone path is acceptable.
-- **Should:** Add a short repository description and topics (e.g., `snowflake`, `financial-services`, `compliance`).
-- **Must:** A `.github/CODEOWNERS` file that lists at least two Snowflake employees, so someone at Snowflake is always reachable about the code. Snowflake's public-repository policy requires this.
+No new repository is ever created. Your pack is a folder in the Snow Packs repository.
+
+- **Must:** Put the pack in `packs/<id>/`, where `<id>` is a unique lowercase, hyphenated short topic (the same `id` as in `packs.json`).
+- **Must not:** Add a `LICENSE` file to the pack. The repository's root Apache 2.0 `LICENSE` covers every pack.
+- **Must:** Make `packs/<id>/docs/` the pack's landing page: `docs/index.html` and `docs/images/`. It is served at `https://sfc-gh-ooral.github.io/snow-packs/packs/<id>/`. Packs that were published from the old repository root keep a `.pages-source` file containing `root`, and their landing page is `packs/<id>/index.html`; new packs use `docs/` and need no marker.
+- **Must:** Add one line for your pack to `.github/CODEOWNERS`: `/packs/<id>/  @owner1 @owner2`. List at least two Snowflake employees, so someone at Snowflake is always reachable about the code. Snowflake's public-repository policy requires this. Owners need write access to the repository, or GitHub ignores them; ask the maintainer to add them as collaborators.
+- **Must:** Contribute through a pull request. If you don't have write access, open it from a fork.
 - **Should:** Follow the layout and outlines in [TEMPLATE.md](TEMPLATE.md). It shows which file each topic lives in, so the README, build guide, and data notes don't repeat each other.
 
 ## 3. The landing page
@@ -34,10 +36,10 @@ Write for a customer seeing it for the first time. The landing page is your pitc
 - **Should:** Tell the story with several screenshots (overview first, then key drill-downs), or a short captioned video or GIF of the main workflow.
 - **Must:** Name the Snowflake capability behind each step or component (e.g., "MATCH_RECOGNIZE finds the spoofing sequence"). Only claim capabilities you used and tested.
 - **Must:** Show a visible disclaimer: synthetic data, illustrative logic, not production or regulatory/compliance advice.
-- **Must:** Link to the repository and relevant Snowflake documentation.
+- **Must:** Link to the pack folder in the repository and relevant Snowflake documentation.
 - **Should:** Show prerequisites, time to complete, and expected cost near the top.
 - **Should:** Work on a phone-width screen and in dark mode.
-- **Should:** Avoid trackers and analytics. Bundle small libraries (e.g., a syntax highlighter) in the repository instead of loading them from a CDN.
+- **Should:** Avoid trackers and analytics. Bundle small libraries (e.g., a syntax highlighter) in the pack folder instead of loading them from a CDN.
 - **Must not:** Use official Snowflake logo files or trademarked imagery. A generic icon or text wordmark is fine.
 - **Must not:** Describe internal sales motions ("SEs use this to…", "customers ask us…"). Keep it about the reader's business.
 
@@ -53,7 +55,7 @@ Capture screenshots however works for your app. The simplest way is to let CoCo 
 
 A capture script (for example, Playwright) or your own screenshot tool works too. Whatever you use, aim for 16:10 shots, and don't capture from your everyday, signed-in browser: it can show account URLs, user names, and internal tabs.
 
-Keep images in the repository (e.g., `docs/images/`), ideally under 500 KB each, and refresh them whenever the UI changes.
+Keep images in the pack (e.g., `packs/<id>/docs/images/`), ideally under 500 KB each, and refresh them whenever the UI changes.
 
 **Optional video.** A 15–30 second captioned clip or GIF of the main workflow helps a lot on the landing page. Record it with any screen recorder, or a tool such as Playwright, and encode it locally (e.g., with ffmpeg). Every number on screen must come from the pack's synthetic data. Don't add claims, stock footage, or mock UI.
 
@@ -65,18 +67,20 @@ The app is what customers remember. Build an experience for the people who would
   - A **local web app** (e.g., React or another framework) that also connects to Snowflake.
   - **Streamlit in Snowflake**, or an app on **Snowpark Container Services**.
   - A **Cortex Agent** or **Cortex Analyst** chat experience inside an app.
-- **Must:** A **no-account mode**: the app runs on bundled synthetic data with **no Snowflake account, credentials, or installs beyond the README's quick start**. Set `setup` to `local` in the catalog entry. A hosted static version on GitHub Pages is even better; put its URL in `demoUrl` so the card shows **Try it!**. A working example replaces the card's screenshot **Preview**; the screenshots still appear in the pack's details and in the site's header.
+- **Must:** A **no-account mode**: the app runs on bundled synthetic data with **no Snowflake account, credentials, or installs beyond the README's quick start**. Set `setup` to `local` in the catalog entry. A hosted example is even better; it is served at `https://sfc-gh-ooral.github.io/snow-packs/packs/<id>/try/`. Put that URL in `demoUrl` so the card shows **Try it!**. A working example replaces the card's screenshot **Preview**; the screenshots still appear in the pack's details and in the site's header.
 - **Must:** In no-account mode, clearly label anything simulated, such as "Sample AI response" for mocked Cortex output versus live inference.
 - **Must:** A **live mode** that runs the same app against Snowflake on synthetic data, so readers can see the real capabilities and adapt it to their own data.
-- **Should:** A **Sample / Live switch** in the app header that always shows which mode is on. Default to Live when a Snowflake connection is configured, and let readers stay in Sample mode even when one is. If there's no connection and the reader picks Live, show the setup steps (for example, the `.env.local` lines and the restart command) or a link to the README. Never collect Snowflake credentials in the browser. The hosted GitHub Pages example is always Sample mode, so its switch should point to the repository's live-mode guide. Don't fall back silently: if a live call fails, show the error rather than sample data.
+- **Should:** A **Sample / Live switch** in the app header that always shows which mode is on. Default to Live when a Snowflake connection is configured, and let readers stay in Sample mode even when one is. If there's no connection and the reader picks Live, show the setup steps (for example, the `.env.local` lines and the restart command) or a link to the README. Never collect Snowflake credentials in the browser. The hosted example is always Sample mode, so its switch should point to the pack's live-mode guide. Don't fall back silently: if a live call fails, show the error rather than sample data.
 - **Must:** Make simulated AI calls feel like real ones. In Sample mode, wait a few seconds before showing a scripted answer (for example, 4 to 8 seconds, with a little jitter) and show staged progress steps that name what the live path really does, such as "Applying row access policy", "Generating SQL with Cortex Analyst", and "Checking the response with Cortex Guard". Keep the scripted answer labeled as a sample. In Live mode, show the same steps while the real call runs, with no added delay, and report the measured latency. Keep the steps truthful: only list work the live path performs.
 - **Should:** Make the Snowflake capability visible in the UI, e.g., a small "Powered by Cortex Agents" or "Row access policy applied" badge on the component that uses it.
 - **Should:** Polish matters: consistent styling, realistic synthetic names and numbers, no empty states or error screens in the main flow.
+- **Must:** If the hosted example is a Next.js app, do not hard-code a base path. CI builds it with `npm run build:example` and `PAGES_BASE_PATH=/snow-packs/packs/<id>/try`; the pack reads `NEXT_PUBLIC_BASE_PATH`, which `scripts/build-hosted-example.mjs` sets from `PAGES_BASE_PATH` (default `/try`). `docs/try/` is gitignored for these packs and never committed.
+- **Must:** A static hosted example (plain HTML and JavaScript in `docs/try/`) is committed and uses relative paths only.
 - **Must:** The hosted example is usable at phone width (about 390 px): no sideways page scroll, navigation reachable, and wide tables or charts scroll inside their own box.
 
 ### Design and polish
 
-Snow Packs should look like products a first-time visitor wants to use, not starter templates. Use the bar set by [Auto Finance Portfolio Analytics](https://sfc-gh-ooral.github.io/sfguide-auto-finance-portfolio-analytics/try/) and [Workforce Intelligence](https://sfc-gh-ooral.github.io/sfguide-workforce-intelligence/try/), but give your pack its own look. How you get there is up to you.
+Snow Packs should look like products a first-time visitor wants to use, not starter templates. Use the bar set by Auto Finance Portfolio Analytics and Workforce Intelligence (both in the [catalog](https://sfc-gh-ooral.github.io/snow-packs/)), but give your pack its own look. How you get there is up to you.
 
 - **Must:** A professional, enterprise-ready app shell: clear navigation, a logo mark or wordmark, and a visible Sample/Live indicator.
 - **Must:** Rich, purpose-built screens rather than raw tables: KPIs with trends, readable charts, sortable or filterable lists, and a drill-down detail view.
@@ -100,7 +104,7 @@ Then ask CoCo to run the app, click through the workflow, and capture the screen
 
 ## 5. Snowflake setup and sample data
 
-- **Must:** Run entirely on **synthetic data** generated by or shipped with the repository. Generate it **deterministically** (a fixed seed, same numbers every run) so screenshots match what readers get, and note the planted stories in `data/README.md`.
+- **Must:** Run entirely on **synthetic data** generated by or shipped with the pack. Generate it **deterministically** (a fixed seed, same numbers every run) so screenshots match what readers get, and note the planted stories in `data/README.md`.
 - **Must:** Keep Snowflake setup self-contained: create a dedicated database and warehouse (XSMALL, short auto-suspend) and change nothing that already exists.
 - **Must:** Include a cleanup step that removes everything the setup created: databases, warehouses, roles, tasks, apps, and dynamic tables.
 - **Should:** Run setup top to bottom in one worksheet or notebook, with no find-and-replace.
@@ -133,9 +137,9 @@ In the README:
   - "Replace the synthetic data with my development tables. Propose least-privilege access and a validation plan first."
   - "Adjust the alert thresholds for my volumes and explain the trade-offs."
 - **Must:** An **owner** and **last-reviewed date**, e.g., `Owner: Jane Doe · Last reviewed: November 2026`. Add `· Reviewed by: <name>` once someone other than the owner has checked the domain logic.
-- **Must:** The license and an as-is disclaimer: an illustrative example, not an official Snowflake product, and not supported by Snowflake Support.
+- **Must:** A license statement (the repository's Apache 2.0 `LICENSE` covers every pack) and an as-is disclaimer: an illustrative example, not an official Snowflake product, and not supported by Snowflake Support.
 
-In `BUILD-GUIDE.md`, in the repository root:
+In `BUILD-GUIDE.md`, in the pack folder root (`packs/<id>/`):
 
 - **Must** for new packs, **Should** for packs listed before December 2026: a build guide with the architecture (a diagram and the Snowflake capabilities used), a KPI table with the formulas the code uses, a phased **Build it with CoCo** walkthrough, a data-mapping worksheet, and validation steps.
 - **Must:** KPI formulas and values match the code and the synthetic data.
@@ -150,31 +154,40 @@ In `BUILD-GUIDE.md`, in the repository root:
 
 ## 10. Before you submit
 
-- [ ] Opened the Pages URL and repository in a signed-out browser window; both load correctly.
+- [ ] Opened the pack's Pages URL and its folder in the repository in a signed-out browser window; both load correctly.
 - [ ] Ran setup, clicked through every screen and AI feature in live mode, recorded cost and time for the README, then ran cleanup and confirmed nothing was left.
 - [ ] Page output matches what the example produces today.
 - [ ] Searched files and history for secrets and real names (e.g., `git log -p | grep -iE "password|token|secret|account"`).
-- [ ] `LICENSE`, owner, and review date are present.
+- [ ] The README states the license (the repository's Apache 2.0 `LICENSE`; the pack has no `LICENSE` file of its own), the owner, and the review date.
 - [ ] The **Customize with Cortex Code** section is present.
 - [ ] `BUILD-GUIDE.md` is present, and no topic is written in full in both it and the README (see [TEMPLATE.md](TEMPLATE.md#one-home-for-each-topic)).
-- [ ] The app runs in no-account mode from a fresh clone using only the README quick start.
+- [ ] The app runs in no-account mode from a fresh clone of the repository using only the README quick start.
 - [ ] Landing page shows captioned screenshots of the running app.
 - [ ] Reviewed every screenshot for real data, account URLs, user names, and secrets.
 - [ ] Checked the page at phone width.
 - [ ] Checked the hosted example signed out: every script and stylesheet loads (no 404s) and the app renders.
 - [ ] Met every item in [Design and polish](#design-and-polish).
-- [ ] `.github/CODEOWNERS` lists at least two Snowflake employees.
+- [ ] `.github/CODEOWNERS` has a `/packs/<id>/` line with at least two Snowflake employees.
+- [ ] The pull request adds the pack folder, the CODEOWNERS line, the `packs.json` entry, 2 to 8 card images, the README catalog row, and the updated counts in `tests/test_catalog.py`.
+- [ ] If the pack's industry was coming soon, its vertical in `verticals.json` is now `live`.
 
 ## 11. Add your pack to the catalog
 
-1. Fork this repository and create a branch.
-2. Add one object to [`packs.json`](packs.json) using the schema below.
-3. Add **2 to 8 card preview screenshots** of your app's key screens (main dashboard first), saved as `assets/packs/<id>-1.jpg`, `<id>-2.jpg`, and so on: 16:10, 960×600, ideally under 100 KB each. Readers see them in a carousel when they hover or tap **Preview** on your card (cards with a `demoUrl` show **Try it!** instead) and in the pack's details. They live in this repository, not yours, so the catalog never loads outside images.
-4. Add one matching row to the **Catalog** table in [`README.md`](README.md).
-5. Serve this site locally with `python3 -m http.server 8000 --bind 127.0.0.1`. Check search, filters, empty results, keyboard navigation, narrow layout, and both color schemes.
-6. Open a pull request, complete the checklist, and note any skipped **Should** items or limitations.
+A new pack is **one pull request** to [snow-packs](https://github.com/sfc-gh-ooral/snow-packs). If you don't have write access, open it from a fork. It adds:
 
-**One JSON entry updates the whole website:** cards, filters, counts, and search. The README table is a separate human-readable mirror because GitHub Markdown cannot render `packs.json`. No site code changes or build step are needed.
+1. The folder `packs/<id>/`.
+2. The `/packs/<id>/` line in `.github/CODEOWNERS` (see section 2).
+3. One object in [`packs.json`](packs.json) using the schema below.
+4. **2 to 8 card preview screenshots** of your app's key screens (main dashboard first), saved as `assets/packs/<id>-1.jpg`, `<id>-2.jpg`, and so on: 16:10, 960×600, ideally under 100 KB each, with alt text in `packs.json`. Readers see them in a carousel when they hover or tap **Preview** on your card (cards with a `demoUrl` show **Try it!** instead) and in the pack's details. They live in this repository, so the catalog never loads outside images.
+5. One matching row in the **Catalog** table in [`README.md`](README.md).
+6. The updated hard-coded counts in `tests/test_catalog.py`, as earlier pack additions did.
+7. If your industry is coming soon, its vertical flipped to `live` in [`verticals.json`](verticals.json).
+
+Pull requests run the catalog tests plus a build and checks for only the pack folders they change. Pushes to `main` deploy the site through the GitHub Actions Pages workflow. `scripts/build_site.py` assembles the site.
+
+Before you open the pull request, serve the site locally with `python3 -m http.server 8000 --bind 127.0.0.1` and check search, filters, empty results, keyboard navigation, narrow layout, and both color schemes. In the pull request, complete the checklist and note any skipped **Should** items or limitations.
+
+**One JSON entry updates the catalog:** cards, filters, counts, and search. The README table is a separate human-readable mirror because GitHub Markdown cannot render `packs.json`.
 
 Not ready to build yet? Use [the proposal form](https://github.com/sfc-gh-ooral/snow-packs/issues/new?template=pack-proposal.md).
 
@@ -193,11 +206,13 @@ Not ready to build yet? Use [the proposal form](https://github.com/sfc-gh-ooral/
   "setup": "local",
   "images": [
     { "src": "assets/packs/contact-driver-analytics-1.jpg", "alt": "Dashboard: call volume, sentiment, and escalation KPIs with a weekly trend" },
-    { "src": "assets/packs/contact-driver-analytics-2.jpg", "alt": "AI insights: executive summary, key findings, and recommendations from Cortex" }
+    { "src": "assets/packs/contact-driver-analytics-2.jpg", "alt": "AI insights: executive summary, key findings, and recommendations from Cortex" },
+    { "src": "assets/packs/contact-driver-analytics-3.jpg", "alt": "Screen three: what it shows and which capability powers it" },
+    { "src": "assets/packs/contact-driver-analytics-4.jpg", "alt": "Screen four: what it shows and which capability powers it" }
   ],
-  "pagesUrl": "https://YOUR-OWNER.github.io/YOUR-PACK/",
-  "demoUrl": "",
-  "repoUrl": "https://github.com/YOUR-OWNER/YOUR-PACK",
+  "pagesUrl": "https://sfc-gh-ooral.github.io/snow-packs/packs/contact-driver-analytics/",
+  "demoUrl": "https://sfc-gh-ooral.github.io/snow-packs/packs/contact-driver-analytics/try/",
+  "repoUrl": "https://github.com/sfc-gh-ooral/snow-packs/tree/main/packs/contact-driver-analytics",
   "author": "Your name",
   "updated": "2026-11"
 }
@@ -206,8 +221,8 @@ Not ready to build yet? Use [the proposal form](https://github.com/sfc-gh-ooral/
 - `id`: unique, kebab-case.
 - `summary`: one sentence, business outcome first, without unmeasured promises.
 - `features`: a nonempty list of capabilities you verified.
-- `pagesUrl`, `repoUrl`: verified, permanent HTTPS URLs. Never use authentication nonces or expiring signed URLs.
-- `demoUrl`: a hosted, no-install example if one exists; otherwise an empty string, and the card points readers to the repository. Don't put local-server addresses or setup instructions here.
+- `pagesUrl`, `repoUrl`: verified, permanent HTTPS URLs in the form shown above. Never use authentication nonces or expiring signed URLs.
+- `demoUrl`: `.../packs/<id>/try/` for a hosted, no-install example if one exists; otherwise an empty string, and the card points readers to the pack folder. Don't put local-server addresses or setup instructions here.
 - `author`, `updated`: the owner and `YYYY-MM` of the latest review, matching the README. Published cards show the owner as **By Your Name**, and every owner appears in the **Built by** strip under the catalog.
 
 Optional fields:
@@ -215,16 +230,20 @@ Optional fields:
 - `authorUrl`: optional link for your name on the card, e.g. `https://www.linkedin.com/in/your-handle`. Only LinkedIn profile URLs are accepted. Add only your own profile. Not allowed on work-in-progress entries.
 - `featured`: set by the catalog maintainer, not in contributor PRs. Featured packs lead the default view; the rest alternate across industries, with hosted examples and newer packs first.
 - `outcome`: the business outcome tile the pack appears under: `catch-financial-crime`, `prove-compliance`, `manage-risk`, or `serve-clients`. Required for new packs. Ask the maintainers if none fits; new outcomes are added in `app.js`.
-- `images`: 2–8 preview screenshots, each `{ "src": "assets/packs/<id>-<n>.jpg", "alt": "…" }` (`.jpg`, `.png`, or `.webp`). The `alt` text doubles as the carousel caption, so describe what the screen shows and which capability powers it. Required for new packs; at least 1 is enforced. Not allowed on work-in-progress entries.
+- `images`: 2–8 preview screenshots, each `{ "src": "assets/packs/<id>-<n>.jpg", "alt": "…" }` (`.jpg`, `.png`, or `.webp`). The `alt` text doubles as the carousel caption, so describe what the screen shows and which capability powers it. Required for new packs. Not allowed on work-in-progress entries.
 - `setup`: `local` (default) when the app runs in no-account mode; `snowflake` only for older listings that run solely in the reader's account. See section 4. Not allowed on work-in-progress entries.
 - `tags`: extra plain-text search terms. Feature tags are already searchable.
 - `workInProgress`: boolean, default `false`. Use `true` only for an approved placeholder concept: set `features` to `[]` and all three URLs to empty strings, and describe the use case as planned, without implementation claims or release dates. The card shows **Work in progress** with no links or capability tags. Remove the flag and add verified capabilities and links when the pack is published.
 - `access`: `public` (default) or `internal`. Internal listings need maintainer approval and public-safe descriptions only. This is a label, **not an access control**: all JSON is public, so the destination must enforce authentication.
 
+## Moving a pack from its own repository
+
+Existing packs were imported into this repository by `scripts/import_pack.py`. The old per-pack repositories (`sfguide-<name>`) will be taken down. Pack owners should not delete anything, including old repositories and their Pages sites, until told.
+
 ## Keep it current
 
 - Re-run the app and setup when Snowflake features or syntax change, refresh screenshots and the card previews if the UI changed, then update the review date in the README and catalog.
-- Fix broken links quickly, and tell the maintainers if you move or archive the repository.
+- Fix broken links quickly, and tell the maintainers if you move or rename a pack folder.
 - Update validation notes when evidence is no longer current.
 - If you step away, hand ownership to someone else or ask for the pack to be delisted.
 
@@ -232,4 +251,4 @@ Maintainers review additions against this guide. Listing is not an endorsement, 
 
 ## Disclaimer
 
-Snow Packs are illustrative examples provided as-is, not official Snowflake products, and are not supported by Snowflake Support. They contain no customer data. Review and test before any production use.
+Snow Packs are illustrative examples provided as-is, not official Snowflake products, and are not supported by Snowflake Support. They contain no customer data. The repository's Apache 2.0 license covers every pack. Review and test before any production use.
