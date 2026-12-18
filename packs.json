@@ -1810,5 +1810,29 @@
     "repoUrl": "https://github.com/sfc-gh-siprasad/sfguide-attack-path-analysis",
     "author": "Siddharth Prasad",
     "updated": "2026-12"
+  },
+  {
+    "id": "identity-governance-hygiene",
+    "title": "Identity Governance Hygiene",
+    "summary": "Help identity reviewers turn access and authentication gaps into accountable decisions, with evidence, an owner, and an SLA for every finding.",
+    "industry": "Financial Services",
+    "function": "Risk",
+    "outcome": "manage-risk",
+    "features": ["Cortex Agents", "Cortex Analyst", "Semantic Views", "Git Integration"],
+    "tags": ["identity governance", "access review", "entitlements", "leavers", "MFA", "least privilege", "audit trail", "IAM"],
+    "setup": "local",
+    "images": [
+      { "src": "assets/packs/identity-governance-hygiene-1.jpg", "alt": "Overview: 107 open remediation proposals across 240 identities, 30 critical, with the count for each finding type from Snowflake views" },
+      { "src": "assets/packs/identity-governance-hygiene-2.jpg", "alt": "Remediation queue: findings with evidence, accountable owner, and due or overdue SLA, filterable by finding type" },
+      { "src": "assets/packs/identity-governance-hygiene-3.jpg", "alt": "Proposal review: why the finding was raised, confidence, current versus proposed value, and accept, edit, reject, or escalate actions saved to an audit table" },
+      { "src": "assets/packs/identity-governance-hygiene-4.jpg", "alt": "Identity 360: one person's access in business terms, a password-only sign-in, and seven attached findings" },
+      { "src": "assets/packs/identity-governance-hygiene-5.jpg", "alt": "Identity Agent, a Cortex Agent using Cortex Analyst on a semantic view, summarizing a person's access risk with its SQL, labelled as a Sample AI response" },
+      { "src": "assets/packs/identity-governance-hygiene-6.jpg", "alt": "Decision log: accept, edit, reject, and escalate decisions with reviewer notes, from the audit table" }
+    ],
+    "pagesUrl": "https://sfc-gh-gcohen.github.io/sfguide-identity-governance-hygiene/",
+    "demoUrl": "https://sfc-gh-gcohen.github.io/sfguide-identity-governance-hygiene/try/",
+    "repoUrl": "https://github.com/sfc-gh-gcohen/sfguide-identity-governance-hygiene",
+    "author": "Godert Cohen",
+    "updated": "2026-12"
   }
 ]
