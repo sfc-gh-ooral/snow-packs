@@ -17,6 +17,7 @@ Packs whose docs/try is plain static files are copied as they are.
 """
 
 import argparse
+import html
 import json
 import re
 import shutil
@@ -25,7 +26,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG_FILES = ["index.html", "app.js", "styles.css", "packs.json", "verticals.json", ".nojekyll"]
+CATALOG_FILES = ["app.js", "styles.css", "home.css", "home.js", "packs.json", "verticals.json", "LICENSE", ".nojekyll"]
 SITE_LIMIT_MB = 900  # GitHub Pages hard limit is 1 GB; fail early with some headroom
 SKIP_NAMES = {"DESIGN.md", "404.html"}  # pack docs that are not part of a published page
 
@@ -55,20 +56,132 @@ def copy_docs(pack, dest):
     shutil.copytree(docs, dest, ignore=shutil.ignore_patterns(*SKIP_NAMES, "*.md", "__pycache__"))
 
 
+def esc(text):
+    return html.escape(str(text), quote=True)
+
+
+def footer_html(index_html, prefix):
+    """The catalog's footer, with its license link fixed for pages that live in a subfolder."""
+    footer = re.search(r"<footer class=\"site-footer\">.*?</footer>", index_html, re.S).group(0)
+    return footer.replace('href="LICENSE"', f'href="{prefix}LICENSE"')
+
+
+def vertical_packs(packs, vertical):
+    return [pack for pack in packs if pack["industry"] in vertical["industries"] and not pack.get("workInProgress")]
+
+
+def icon_svg(path, cls="tile-icon-svg"):
+    return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{esc(path)}"/></svg>')
+
+
+def tile_html(vid, vertical, packs, prefix, collage=None):
+    """One industry tile. The heading link is stretched over the whole tile."""
+    count = len(vertical_packs(packs, vertical))
+    color = esc(vertical["color"])
+    href = f"{prefix}{vid}/"
+    if vertical["status"] == "live":
+        shots = "".join(f'<img src="{prefix}{esc(src)}" alt="" width="960" height="600" loading="lazy" decoding="async">'
+                        for src in (collage or []))
+        chips = "".join(f"<li>{esc(name)}</li>" for name in vertical["industries"])
+        return (f'<article class="industry-tile is-live" style="--tile:{color}">'
+                f'<div class="live-copy"><span class="live-badge">OPEN NOW</span>'
+                f'<span class="tile-icon">{icon_svg(vertical["icon"])}</span>'
+                f'<h3><a class="tile-link" href="{href}">{esc(vertical["title"])}</a></h3>'
+                f'<p>{esc(vertical["blurb"])}</p><ul class="chips">{chips}</ul>'
+                f'<span class="button primary live-cta" aria-hidden="true">Explore {count} packs <span>→</span></span></div>'
+                f'<div class="collage" aria-hidden="true">{shots}</div></article>')
+    return (f'<article class="industry-tile is-soon" style="--tile:{color}">'
+            f'<span class="tile-icon">{icon_svg(vertical["icon"])}</span>'
+            f'<h3><a class="tile-link" href="{href}">{esc(vertical["short"])}</a></h3>'
+            f'<p>{esc(vertical["tagline"])}</p>'
+            f'<span class="tile-meta"><span>Coming soon</span><span class="tile-go" aria-hidden="true">→</span></span></article>')
+
+
+def stats_html(packs, verticals):
+    published = [pack for pack in packs if not pack.get("workInProgress")]
+    live = sum(v["status"] == "live" for v in verticals.values())
+    features = {feature for pack in published for feature in pack.get("features", [])}
+    stats = [(len(published), "working examples to learn from"),
+             (sum(bool(pack.get("demoUrl")) for pack in published), "you can try in your browser with sample data"),
+             (len(features), "Snowflake features on show"),
+             (len(verticals), f"industries planned, {live} open now")]
+    return "".join(f'<li><span class="stat-num">{num}</span><span class="stat-label">{esc(label)}</span></li>'
+                   for num, label in stats)
+
+
+def featured_html(packs, limit=4):
+    picks = sorted((pack for pack in packs if pack.get("featured") and pack.get("images")), key=lambda pack: pack["featured"])[:limit]
+    cards = []
+    for pack in picks:
+        links = (f'<a href="{esc(pack["pagesUrl"])}" target="_blank" rel="noopener noreferrer" '
+                 f'aria-label="View {esc(pack["title"])} (opens in a new tab)">View pack</a>')
+        if pack.get("demoUrl"):
+            links += (f'<a href="{esc(pack["demoUrl"])}" target="_blank" rel="noopener noreferrer" '
+                      f'aria-label="Try {esc(pack["title"])} (opens in a new tab)">Try it &#8599;</a>')
+        cards.append(f'<article class="feature-card"><img src="{esc(pack["images"][0]["src"])}" alt="{esc(pack["images"][0]["alt"])}" '
+                     f'width="960" height="600" loading="lazy" decoding="async"><div class="feature-body">'
+                     f'<span class="badge">{esc(pack["industry"])}</span><h3>{esc(pack["title"])}</h3>'
+                     f'<p>{esc(pack["summary"])}</p><div class="feature-links">{links}</div></div></article>')
+    return "".join(cards)
+
+
+def wall_json(packs, limit=24):
+    sources = sorted((pack for pack in packs if not pack.get("workInProgress") and pack.get("images")),
+                     key=lambda pack: -len(pack["images"]))
+    shots = []
+    for i in range(max((len(pack["images"]) for pack in sources), default=0)):
+        for pack in sources:
+            if i < len(pack["images"]) and len(shots) < limit:
+                shots.append({"src": pack["images"][i]["src"], "title": pack["title"]})
+    return json.dumps(shots).replace("</", "<\\/")
+
+
+def home_page(home_html, index_html, packs, verticals):
+    picks = [pack for pack in sorted((p for p in packs if p.get("featured") and p.get("images")), key=lambda p: p["featured"])][:3]
+    collage = [pack["images"][0]["src"] for pack in picks]
+    ordered = sorted(verticals.items(), key=lambda item: item[1]["status"] != "live")
+    tiles = "".join(tile_html(vid, v, packs, "", collage) for vid, v in ordered)
+    tiles += ('<article class="industry-tile is-more"><h3>More industries are on the way.</h3>'
+              '<p>Each one follows the same pattern: a working example, a hosted sample, and a setup guide.</p></article>')
+    page = home_html.replace("<!--STATS-->", stats_html(packs, verticals))
+    page = page.replace("<!--INDUSTRY_TILES-->", tiles)
+    page = page.replace("<!--FEATURED-->", featured_html(packs))
+    page = page.replace("<!--WALL-->", wall_json(packs))
+    return page.replace("<!--FOOTER-->", footer_html(index_html, ""))
+
+
+def soon_page(soon_html, index_html, packs, verticals, vid):
+    vertical = verticals[vid]
+    others = sorted(((k, v) for k, v in verticals.items() if k != vid), key=lambda item: item[1]["status"] != "live")
+    collage = [pack["images"][0]["src"] for pack in sorted((p for p in packs if p.get("featured") and p.get("images")),
+                                                           key=lambda p: p["featured"])][:3]
+    tiles = "".join(tile_html(k, v, packs, "../", collage) for k, v in others)
+    values = {"{{ID}}": vid, "{{TITLE}}": esc(vertical["title"]), "{{TAGLINE}}": esc(vertical["tagline"]),
+              "{{BLURB}}": esc(vertical["blurb"]), "{{COLOR}}": esc(vertical["color"]), "{{ICON}}": esc(vertical["icon"]),
+              "{{SHORT_UPPER}}": esc(vertical["short"].upper())}
+    page = soon_html
+    for key, value in values.items():
+        page = page.replace(key, value)
+    return page.replace("<!--OTHERS-->", tiles).replace("<!--FOOTER-->", footer_html(index_html, "../"))
+
+
 def vertical_page(index_html, vid, vertical, base):
-    """Derive a catalog page for one vertical from the main index.html."""
+    """Derive a catalog page for one live vertical from the main index.html."""
     page = index_html
     page = page.replace("<html ", f'<html data-root="../" data-vertical="{vid}" ', 1)
     page = re.sub(r'(href|src)="(styles\.css|app\.js|assets/)', r'\1="../\2', page)
+    page = page.replace('href="LICENSE"', 'href="../LICENSE"')
     title = vertical["title"]
     page = page.replace("Snow Packs for Financial Services", f"Snow Packs for {title}")
     page = page.replace('<p class="hero-subtitle">for Financial Services</p>',
                         f'<p class="hero-subtitle">for {title}</p>')
-    page = re.sub(r'(<p class="hero-description">).*?(</p>)', lambda m: m.group(1) + vertical["blurb"] + m.group(2),
+    page = re.sub(r'(<p class="hero-description">).*?(</p>)', lambda m: m.group(1) + esc(vertical["blurb"]) + m.group(2),
                   page, count=1, flags=re.S)
     url = f"https://sfc-gh-ooral.github.io{base}/{vid}/"
     page = page.replace(f"https://sfc-gh-ooral.github.io{base}/", url, 2)  # canonical + og:url
     page = page.replace('<a class="wordmark" href="#"', '<a class="wordmark" href="../"', 1)
+    page = page.replace("</header>", '<a class="header-link" href="../#industries">All industries</a></header>', 1)
     return page
 
 
@@ -92,10 +205,16 @@ def main():
     shutil.copytree(ROOT / "assets", out / "assets")
 
     verticals = json.loads((ROOT / "verticals.json").read_text(encoding="utf-8"))
+    catalog = json.loads((ROOT / "packs.json").read_text(encoding="utf-8"))
     index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+    (out / "index.html").write_text(home_page((ROOT / "home.html").read_text(encoding="utf-8"), index_html, catalog, verticals),
+                                    encoding="utf-8")
+    soon_html = (ROOT / "soon.html").read_text(encoding="utf-8")
     for vid, vertical in verticals.items():
         (out / vid).mkdir()
-        (out / vid / "index.html").write_text(vertical_page(index_html, vid, vertical, base), encoding="utf-8")
+        page = (vertical_page(index_html, vid, vertical, base) if vertical["status"] == "live"
+                else soon_page(soon_html, index_html, catalog, verticals, vid))
+        (out / vid / "index.html").write_text(page, encoding="utf-8")
 
     packs = sorted(path for path in (ROOT / "packs").glob("*") if path.is_dir())
     for pack in packs:

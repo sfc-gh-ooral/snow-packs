@@ -243,3 +243,6 @@ a.owner-name { text-decoration: underline; text-underline-offset: 2px; }
 }
 @media (max-width: 360px) { nav { gap: 10px; }.hero-art:not(.has-wall) { display: none; }.hero-art.has-wall { height: 240px; }.actions { flex-direction: column; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; }*, *::before, *::after { transition: none !important; }.button:hover, .outcome-tile:hover { transform: none; }.wall-track { animation: none; }.pack-drawer[open] { animation: none; } }
+
+.header-link { font-size: .78rem; font-weight: 650; color: var(--accent); text-decoration: none; letter-spacing: .01em; padding: 10px 2px; }
+.header-link:hover { text-decoration: underline; text-underline-offset: 4px; }
