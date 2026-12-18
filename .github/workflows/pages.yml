@@ -10,16 +10,31 @@ name: Deploy site
 #
 # If any example fails, nothing is deployed and the previous site stays up.
 # Requires Settings > Pages > Source = "GitHub Actions".
+#
+# Pull requests that touch the site build run everything except the final deploy, so a broken build
+# is found before it reaches main.
 on:
   push:
     branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/pages.yml
+      - scripts/build_site.py
+      - scripts/build_example.sh
+      - home.html
+      - home.css
+      - home.js
+      - soon.html
+      - index.html
+      - verticals.json
+      - packs.json
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -59,8 +74,7 @@ jobs:
           PAGES_BASE_PATH: /snow-packs/packs/${{ matrix.pack }}/try
         run: |
           npm ci --no-audit --no-fund
-          # Some packs load Google Fonts at build time; one retry covers a transient fetch failure.
-          npm run build:example || { echo "::warning::build failed, retrying once"; sleep 20; npm run build:example; }
+          bash "$GITHUB_WORKSPACE/scripts/build_example.sh"
       - uses: actions/upload-artifact@v4
         with:
           name: example-${{ matrix.pack }}
@@ -88,7 +102,6 @@ jobs:
             rm -rf "packs/$id/docs/try"
             mv "$dir" "packs/$id/docs/try"
           done
-      - uses: actions/configure-pages@v5
       - name: Assemble site
         run: python scripts/build_site.py --skip-builds --site-base /snow-packs
       - uses: actions/upload-pages-artifact@v4
@@ -96,6 +109,7 @@ jobs:
           path: _site
 
   deploy:
+    if: ${{ github.event_name != 'pull_request' }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
