@@ -150,6 +150,17 @@ class SiteTests(unittest.TestCase):
                                          "muted on surface": (h["muted"], h["surface"], 4.5)}.items():
                 self.assertGreaterEqual(contrast(fg, bg), need, f"{scheme}: {name} {fg} on {bg} = {contrast(fg, bg):.2f}")
 
+    def test_home_order_is_hero_strip_pack_experience_then_industries(self):
+        page, _, _ = self.open()
+        self.assertIn("A BETTER STARTING POINT", page.locator(".problem-band").inner_text())
+        order = page.evaluate("""() => {
+            const strip = document.querySelector('.problem-band'), how = document.getElementById('how-title'),
+                  industries = document.getElementById('industries-title');
+            return [strip.compareDocumentPosition(how) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : 0,
+                    how.compareDocumentPosition(industries) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : 0];
+        }""")
+        self.assertEqual(order, [1, 1], "strip, then the pack experience, then the industries")
+
     def test_home_has_no_sideways_scroll_and_no_broken_images_in_both_themes(self):
         for width, scheme in [(390, "light"), (390, "dark"), (1440, "light"), (1440, "dark")]:
             page, failures, errors = self.open("", width, scheme)
