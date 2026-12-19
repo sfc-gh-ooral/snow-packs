@@ -84,6 +84,10 @@ h1 { font-size: clamp(3.5rem, 6.7vw, 5.7rem); margin-bottom: 20px; letter-spacin
 .hero { position: relative; }
 .wall-pause { position: absolute; right: 0; bottom: 40px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--muted); font: inherit; font-size: .75rem; cursor: pointer; }
 @media (max-width: 700px) { .wall-pause { bottom: 2px; } }
+/* Mouse users pause the hero animation by hovering it. The button stays in the page for keyboard and
+   screen-reader users and appears when it has focus. */
+.wall-pause:not(:focus) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hero-art.wall-hover .wall-track { animation-play-state: paused; }
 @keyframes wall-up { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 8px)); } }
 @keyframes wall-down { from { transform: translateY(calc(-50% - 8px)); } to { transform: translateY(0); } }
 .problem-band { background: var(--surface); border-block: 1px solid var(--line); }
