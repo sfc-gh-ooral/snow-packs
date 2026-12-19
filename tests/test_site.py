@@ -172,15 +172,43 @@ class SiteTests(unittest.TestCase):
         for shot in shots:
             self.assertTrue((self.site / shot["src"]).is_file(), shot["src"])
 
-    def test_home_wall_can_be_paused_and_resumed(self):
+    def test_home_pause_button_is_hidden_until_focused_and_still_works_from_the_keyboard(self):
         page, _, _ = self.open()
         pause = page.locator("#wall-pause")
-        self.assertTrue(pause.is_visible())
-        pause.click()
+        self.assertEqual(pause.count(), 1)
+        self.assertLessEqual(pause.bounding_box()["width"], 2, "the pause button should not be visible to mouse users")
+        pause.focus()
+        self.assertGreater(pause.bounding_box()["width"], 40, "the pause button appears when focused")
+        page.keyboard.press("Enter")
         self.assertEqual(pause.get_attribute("aria-pressed"), "true")
         self.assertEqual(pause.inner_text(), "Play animation")
-        pause.click()
+        self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('.wall-track')).animationPlayState"), "paused")
+        page.keyboard.press("Enter")
         self.assertEqual(pause.get_attribute("aria-pressed"), "false")
+
+    def test_home_animation_pauses_while_the_mouse_is_over_it(self):
+        page, _, _ = self.open()
+        page.wait_for_selector(".hero-art.show-wall", timeout=8000)
+        state = lambda: page.evaluate("getComputedStyle(document.querySelector('.wall-track')).animationPlayState")
+        self.assertEqual(state(), "running")
+        page.hover(".hero-art")
+        self.assertTrue(page.evaluate("document.querySelector('.hero-art').classList.contains('wall-hover')"))
+        self.assertEqual(state(), "paused")
+        page.mouse.move(5, 5)
+        self.assertFalse(page.evaluate("document.querySelector('.hero-art').classList.contains('wall-hover')"))
+        self.assertEqual(state(), "running")
+
+    def test_home_is_decluttered(self):
+        page, _, _ = self.open()
+        self.assertEqual(page.locator(".site-header .header-link").count(), 0)
+        copy = page.locator("body").inner_text()
+        for phrase in ["Every pack is a working starting point", "Each one follows the same pattern"]:
+            self.assertNotIn(phrase, copy)
+        self.assertIn("More industries are on the way.", copy)
+        for vid, vertical in self.live_verticals().items():
+            chips = page.locator(".industry-tile.is-live .chips li").all_inner_texts()
+            self.assertNotIn(vertical["title"], chips, "the sub-category repeating the industry name should not be listed")
+            self.assertEqual(chips, [name for name in vertical["industries"] if name != vertical["title"]])
 
     def test_home_is_customer_facing(self):
         page, _, _ = self.open()

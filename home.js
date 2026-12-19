@@ -50,6 +50,17 @@
   };
   timer = setTimeout(() => cycle(true), WALL_FIRST_MS);
   pause.hidden = false;
+  // Hovering the animation with a mouse pauses it (the scroll and the card/wall crossfade) until the pointer leaves.
+  art.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "mouse") return;
+    art.classList.add("wall-hover");
+    clearTimeout(timer);
+  });
+  art.addEventListener("pointerleave", event => {
+    if (event.pointerType !== "mouse" || !art.classList.contains("wall-hover")) return;
+    art.classList.remove("wall-hover");
+    if (!art.classList.contains("wall-paused")) timer = setTimeout(() => cycle(!art.classList.contains("show-wall")), 5000);
+  });
   pause.addEventListener("click", () => {
     const paused = art.classList.toggle("wall-paused");
     pause.setAttribute("aria-pressed", String(paused));

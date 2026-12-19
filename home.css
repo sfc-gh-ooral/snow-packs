@@ -16,6 +16,11 @@ body.home-root .mark { background: #29b5e8; }  /* the logo stays Snowflake Blue 
   body.home-root .stack-middle { background: #226a77; border-color: #44909e; }
 }
 
+/* Mouse users pause the hero animation by hovering it. The button stays in the page for keyboard and
+   screen-reader users and appears when it has focus. */
+body.home .wall-pause:not(:focus) { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hero-art.wall-hover .wall-track { animation-play-state: paused; }
+
 /* Industry tiles */
 .industries-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .industry-tile { --tile: #11567f; position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
