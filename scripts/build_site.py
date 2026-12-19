@@ -100,7 +100,7 @@ def tile_html(vid, vertical, packs, prefix, collage=None):
     if vertical["status"] == "live":
         shots = "".join(f'<img src="{prefix}{esc(src)}" alt="" width="960" height="600" loading="lazy" decoding="async">'
                         for src in (collage or []))
-        chips = "".join(f"<li>{esc(name)}</li>" for name in vertical["industries"])
+        chips = "".join(f"<li>{esc(name)}</li>" for name in vertical["industries"] if name != vertical["title"])
         return (f'<article class="industry-tile is-live" style="--tile:{color}">'
                 f'<div class="live-copy"><span class="live-badge">OPEN NOW</span>'
                 f'<span class="tile-icon">{icon_svg(vertical["icon"])}</span>'
@@ -131,8 +131,7 @@ def home_page(home_html, index_html, packs, verticals):
     collage = [pack["images"][0]["src"] for pack in picks]
     ordered = sorted(verticals.items(), key=lambda item: item[1]["status"] != "live")
     tiles = "".join(tile_html(vid, v, packs, "", collage) for vid, v in ordered)
-    tiles += ('<article class="industry-tile is-more"><h3>More industries are on the way.</h3>'
-              '<p>Each one follows the same pattern: a working example, a hosted sample, and a setup guide.</p></article>')
+    tiles += '<article class="industry-tile is-more"><h3>More industries are on the way.</h3></article>'
     page = home_html.replace("<!--INDUSTRY_TILES-->", tiles)
     page = page.replace("<!--WALL-->", wall_json(packs))
     return page.replace("<!--FOOTER-->", footer_html(index_html, ""))
