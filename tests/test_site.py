@@ -122,6 +122,34 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn(phrase, copy)
         self.assertEqual(page.locator(".hero-subtitle").count(), 0)
 
+    def test_home_palette_differs_from_the_industry_page_and_stays_readable(self):
+        def tokens(page):
+            return page.evaluate("""() => { const s = getComputedStyle(document.body); const g = n => s.getPropertyValue(n).trim();
+                return {accent: g('--accent'), navy: g('--navy'), bg: g('--bg'), card: g('--card'), text: g('--text'), muted: g('--muted'), surface: g('--surface')}; }""")
+
+        def lum(hex_):
+            hex_ = hex_.lstrip("#")
+            r, g, b = (int(hex_[i:i + 2], 16) / 255 for i in (0, 2, 4))
+            lin = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+        def contrast(a, b):
+            x, y = sorted((lum(a), lum(b)), reverse=True)
+            return (x + 0.05) / (y + 0.05)
+
+        finserv = next(iter(self.live_verticals()))
+        for scheme in ("light", "dark"):
+            home, _, _ = self.open("", 1440, scheme)
+            industry, _, _ = self.open(f"{finserv}/", 1440, scheme)
+            h, f = tokens(home), tokens(industry)
+            self.assertNotEqual(h["accent"], f["accent"], scheme)
+            self.assertNotEqual(h["navy"], f["navy"], scheme)
+            for name, (fg, bg, need) in {"accent on page": (h["accent"], h["bg"], 4.5), "accent on card": (h["accent"], h["card"], 4.5),
+                                         "accent on surface": (h["accent"], h["surface"], 4.5), "white on button": ("#ffffff", h["navy"], 4.5),
+                                         "text on page": (h["text"], h["bg"], 7), "muted on page": (h["muted"], h["bg"], 4.5),
+                                         "muted on surface": (h["muted"], h["surface"], 4.5)}.items():
+                self.assertGreaterEqual(contrast(fg, bg), need, f"{scheme}: {name} {fg} on {bg} = {contrast(fg, bg):.2f}")
+
     def test_home_has_no_sideways_scroll_and_no_broken_images_in_both_themes(self):
         for width, scheme in [(390, "light"), (390, "dark"), (1440, "light"), (1440, "dark")]:
             page, failures, errors = self.open("", width, scheme)

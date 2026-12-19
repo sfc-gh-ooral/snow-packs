@@ -1,5 +1,21 @@
 /* Snow Packs home and coming-soon pages. Built on styles.css tokens so both themes match the catalog. */
 
+/* The all-industries home page uses Snowflake's Star Blue family; the industry pages keep Snowflake Blue.
+   Only colour tokens change, so layout and components are shared with the rest of the site. */
+body.home-root {
+  --surface: #f0f8f9; --line: #cfe3e6; --tag: #e1f4f6; --hero-tint: #dff5f7;
+  --accent: #0a7480; --navy: #0b6370; --blue: #75cdd7;
+}
+body.home-root .mark { background: #29b5e8; }  /* the logo stays Snowflake Blue on every page */
+@media (prefers-color-scheme: dark) {
+  body.home-root {
+    --bg: #08181d; --surface: #0d2229; --card: #112b32; --line: #2b4b53; --tag: #17383f; --hero-tint: #10363f;
+    --accent: #7fd8e2; --navy: #0f6b78; --blue: #75cdd7;
+  }
+  body.home-root .stack-back { background: #1a5560; border-color: #2f7a87; }
+  body.home-root .stack-middle { background: #226a77; border-color: #44909e; }
+}
+
 /* Industry tiles */
 .industries-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .industry-tile { --tile: #11567f; position: relative; display: flex; flex-direction: column; gap: 10px; padding: 26px 24px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
