@@ -365,17 +365,32 @@ class CatalogTests(unittest.TestCase):
         self.page.wait_for_function("getComputedStyle(document.querySelector('#hero-wall')).opacity === '1'")
         self.page.wait_for_function("!document.querySelector('.hero-art').classList.contains('show-wall')", timeout=17000)
 
+    def test_hero_wall_pauses_while_the_mouse_is_over_it(self):
+        self.open()
+        self.page.wait_for_function("document.querySelector('.hero-art').classList.contains('show-wall')", timeout=5000)
+        state = lambda: self.page.locator(".wall-track-1").evaluate("node => getComputedStyle(node).animationPlayState")
+        self.assertEqual(state(), "running")
+        self.page.hover(".hero-art")
+        self.assertEqual(state(), "paused")
+        self.page.wait_for_timeout(15000)  # longer than one wall round: the crossfade is held too
+        self.assertIn("show-wall", self.page.locator(".hero-art").get_attribute("class"))
+        self.page.mouse.move(5, 5)
+        self.assertEqual(state(), "running")
+
     def test_hero_wall_can_be_paused(self):
         self.open()
         art, pause = self.page.locator(".hero-art"), self.page.get_by_role("button", name="Pause animation")
         self.page.wait_for_function("document.querySelector('.hero-art').classList.contains('show-wall')", timeout=5000)
-        pause.click()
+        self.assertLessEqual(pause.bounding_box()["width"], 2, "the pause button is hidden from mouse users until it has focus")
+        pause.focus()
+        self.assertGreater(pause.bounding_box()["width"], 40)
+        self.page.keyboard.press("Enter")
         play = self.page.get_by_role("button", name="Play animation")
         self.assertEqual(play.get_attribute("aria-pressed"), "true")
         self.assertEqual(self.page.locator(".wall-track-1").evaluate("node => getComputedStyle(node).animationPlayState"), "paused")
         self.page.wait_for_timeout(15000)  # longer than one wall round: the crossfade stopped too
         self.assertIn("show-wall", art.get_attribute("class"))
-        play.click()
+        self.page.keyboard.press("Enter")
         self.assertEqual(pause.get_attribute("aria-pressed"), "false")
         self.assertEqual(self.page.locator(".wall-track-1").evaluate("node => getComputedStyle(node).animationPlayState"), "running")
 
