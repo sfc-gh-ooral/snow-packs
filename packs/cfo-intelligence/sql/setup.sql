@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"cfo-intelligence","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- CFO Intelligence: Snowflake setup
 -- Synthetic data and illustrative logic only. Not a close or consolidation
@@ -54,11 +58,14 @@ GRANT USAGE ON INTEGRATION CFO_INTEL_GIT_API TO ROLE CFO_INTEL_ROLE;
 USE ROLE SYSADMIN;
 CREATE WAREHOUSE IF NOT EXISTS CFO_INTEL_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'CFO Intelligence example';
-CREATE DATABASE IF NOT EXISTS CFO_INTEL COMMENT = 'CFO Intelligence example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS CFO_INTEL.RAW;
-CREATE SCHEMA IF NOT EXISTS CFO_INTEL.FIN;
-CREATE SCHEMA IF NOT EXISTS CFO_INTEL.APP;
+  COMMENT = 'CFO Intelligence example [snow-packs:cfo-intelligence@2026-12]';
+CREATE DATABASE IF NOT EXISTS CFO_INTEL COMMENT = 'CFO Intelligence example (synthetic data) [snow-packs:cfo-intelligence@2026-12]';
+CREATE SCHEMA IF NOT EXISTS CFO_INTEL.RAW
+  COMMENT = 'Snow Packs: CFO Intelligence (schema) [snow-packs:cfo-intelligence@2026-12]';
+CREATE SCHEMA IF NOT EXISTS CFO_INTEL.FIN
+  COMMENT = 'Snow Packs: CFO Intelligence (schema) [snow-packs:cfo-intelligence@2026-12]';
+CREATE SCHEMA IF NOT EXISTS CFO_INTEL.APP
+  COMMENT = 'Snow Packs: CFO Intelligence (schema) [snow-packs:cfo-intelligence@2026-12]';
 
 GRANT USAGE, OPERATE ON WAREHOUSE CFO_INTEL_WH TO ROLE CFO_INTEL_ROLE;
 GRANT USAGE ON WAREHOUSE CFO_INTEL_WH TO ROLE CFO_INTEL_UK_ROLE;
@@ -486,3 +493,7 @@ GRANT USAGE ON AGENT FINANCE_AGENT TO ROLE CFO_INTEL_UK_ROLE;
 -- Quick check: consolidated Q3 2026 pre-tax income versus budget, USD millions.
 SELECT ROUND(SUM(ACTUAL_SIGNED_USD) / 1e6, 1) AS ACTUAL_M, ROUND(SUM(BUDGET_SIGNED_USD) / 1e6, 1) AS BUDGET_M
 FROM CFO_INTEL.APP.PL_LINES WHERE QUARTER = 'Q3 2026';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

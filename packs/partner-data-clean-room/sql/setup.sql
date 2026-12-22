@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"partner-data-clean-room","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Partner Data Clean Room: setup
 -- Synthetic data only. Run top to bottom as ACCOUNTADMIN (Enterprise Edition or
@@ -36,7 +40,7 @@ GRANT ROLE PDCR_PARTNER_ROLE TO USER IDENTIFIER($me);
 
 CREATE WAREHOUSE IF NOT EXISTS PDCR_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Partner Data Clean Room example';
+  COMMENT = 'Partner Data Clean Room example [snow-packs:partner-data-clean-room@2026-12]';
 GRANT OWNERSHIP ON WAREHOUSE PDCR_WH TO ROLE PDCR_ADMIN_ROLE COPY CURRENT GRANTS;
 GRANT USAGE ON WAREHOUSE PDCR_WH TO ROLE PDCR_BANK_ROLE;
 GRANT USAGE ON WAREHOUSE PDCR_WH TO ROLE PDCR_PARTNER_ROLE;
@@ -48,12 +52,12 @@ GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE PDCR_BANK_ROLE;
 
 USE ROLE PDCR_ADMIN_ROLE;
 USE WAREHOUSE PDCR_WH;
-CREATE DATABASE IF NOT EXISTS PARTNER_CLEAN_ROOM_DEMO COMMENT = 'Partner Data Clean Room example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS PARTNER_CLEAN_ROOM_DEMO COMMENT = 'Partner Data Clean Room example (synthetic data) [snow-packs:partner-data-clean-room@2026-12]';
 USE DATABASE PARTNER_CLEAN_ROOM_DEMO;
-CREATE SCHEMA IF NOT EXISTS BANK    COMMENT = 'Orlenby Bank: raw cardholder data and the view it offers the partner';
-CREATE SCHEMA IF NOT EXISTS PARTNER COMMENT = 'Quillmere Home: raw customer and sales data and the views it offers the bank';
-CREATE SCHEMA IF NOT EXISTS ROOM    COMMENT = 'The clean room: registry, requests, approvals, audit and procedures';
-CREATE SCHEMA IF NOT EXISTS STAGING COMMENT = 'Data generation scratch space; emptied at the end of setup';
+CREATE SCHEMA IF NOT EXISTS BANK    COMMENT = 'Orlenby Bank: raw cardholder data and the view it offers the partner [snow-packs:partner-data-clean-room@2026-12]';
+CREATE SCHEMA IF NOT EXISTS PARTNER COMMENT = 'Quillmere Home: raw customer and sales data and the views it offers the bank [snow-packs:partner-data-clean-room@2026-12]';
+CREATE SCHEMA IF NOT EXISTS ROOM    COMMENT = 'The clean room: registry, requests, approvals, audit and procedures [snow-packs:partner-data-clean-room@2026-12]';
+CREATE SCHEMA IF NOT EXISTS STAGING COMMENT = 'Data generation scratch space; emptied at the end of setup [snow-packs:partner-data-clean-room@2026-12]';
 
 -- Business clock: the example is frozen at 30 June 2026 so Sample and Live match.
 CREATE OR REPLACE FUNCTION ROOM.BIZ_NOW()
@@ -577,3 +581,7 @@ GRANT USAGE ON PROCEDURE ROOM.POLICY_INVENTORY() TO ROLE PDCR_PARTNER_ROLE;
 -- Quick check: 60,000 cardholders, 40,000 partner customers.
 SELECT (SELECT COUNT(*) FROM BANK.CARDHOLDERS) AS cardholders, (SELECT COUNT(*) FROM PARTNER.PARTNER_CUSTOMERS) AS partner_customers,
        (SELECT COUNT(*) FROM ROOM.SEGMENT_REQUESTS) AS segment_requests;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

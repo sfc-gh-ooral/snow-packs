@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"attack-path-analysis","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- Attack Path Analysis: setup. Run top to bottom in one worksheet; no find-and-replace needed.
 -- Creates ONLY these objects (all removed by sql/cleanup.sql):
 --   Role       ATTACK_PATH_ROLE  (least privilege for the example)
@@ -13,8 +17,10 @@
 USE ROLE ACCOUNTADMIN;
 CREATE ROLE IF NOT EXISTS ATTACK_PATH_ROLE;
 CREATE WAREHOUSE IF NOT EXISTS ATTACK_PATH_WH
-  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
-CREATE DATABASE IF NOT EXISTS ATTACK_PATH;
+  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: Attack Path Analysis (warehouse) [snow-packs:attack-path-analysis@2026-12]';
+CREATE DATABASE IF NOT EXISTS ATTACK_PATH
+  COMMENT = 'Snow Packs: Attack Path Analysis (database) [snow-packs:attack-path-analysis@2026-12]';
 GRANT USAGE, OPERATE ON WAREHOUSE ATTACK_PATH_WH TO ROLE ATTACK_PATH_ROLE;
 GRANT OWNERSHIP ON DATABASE ATTACK_PATH TO ROLE ATTACK_PATH_ROLE COPY CURRENT GRANTS;
 GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE ATTACK_PATH_ROLE;   -- AI_COMPLETE
@@ -25,7 +31,8 @@ GRANT ROLE ATTACK_PATH_ROLE TO USER IDENTIFIER($me);
 -- The demo role owns the database, so it creates the schema. This keeps the script safe to re-run.
 USE ROLE ATTACK_PATH_ROLE;
 USE WAREHOUSE ATTACK_PATH_WH;
-CREATE SCHEMA IF NOT EXISTS ATTACK_PATH.DATA;
+CREATE SCHEMA IF NOT EXISTS ATTACK_PATH.DATA
+  COMMENT = 'Snow Packs: Attack Path Analysis (schema) [snow-packs:attack-path-analysis@2026-12]';
 USE SCHEMA ATTACK_PATH.DATA;
 
 CREATE OR REPLACE TABLE ASSETS (
@@ -936,3 +943,7 @@ SELECT t.path_id, t.path_rank, n.label AS jewel_name, CURRENT_TIMESTAMP() AS gen
     || 'with the explanation: no title or preamble. Steps: ' || h.steps
   ), '" ') AS explanation  -- the model sometimes wraps its answer in quotes
 FROM top t JOIN hops h ON h.path_id = t.path_id JOIN GRAPH_NODES n ON n.node_id = t.jewel;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

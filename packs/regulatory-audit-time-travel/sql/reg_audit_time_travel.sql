@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"regulatory-audit-time-travel","version":"2026-11","event":"demo","script":"sql/reg_audit_time_travel.sql"}';
+-- [/snow-packs:tracking]
 /*
 ================================================================================
  REGULATORY REPORTING WITH TIME TRAVEL AND AUDIT TRAIL - DEMO SCRIPT
@@ -50,11 +54,14 @@ SET demo_role = 'ACCOUNTADMIN';
 USE ROLE IDENTIFIER($demo_role);
 
 CREATE WAREHOUSE IF NOT EXISTS REG_AUDIT_WH
-    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: Regulatory Reporting with Time Travel (warehouse) [snow-packs:regulatory-audit-time-travel@2026-11]';
 USE WAREHOUSE REG_AUDIT_WH;
 
-CREATE OR REPLACE DATABASE REG_AUDIT_DEMO_DB;
-CREATE SCHEMA IF NOT EXISTS REG_AUDIT_DEMO_DB.REPORTING;
+CREATE OR REPLACE DATABASE REG_AUDIT_DEMO_DB
+  COMMENT = 'Snow Packs: Regulatory Reporting with Time Travel (database) [snow-packs:regulatory-audit-time-travel@2026-11]';
+CREATE SCHEMA IF NOT EXISTS REG_AUDIT_DEMO_DB.REPORTING
+  COMMENT = 'Snow Packs: Regulatory Reporting with Time Travel (schema) [snow-packs:regulatory-audit-time-travel@2026-11]';
 USE SCHEMA REG_AUDIT_DEMO_DB.REPORTING;
 
 -- Time Travel retention: how far back you can query, clone or undrop.
@@ -353,3 +360,7 @@ SELECT COUNT(*) AS positions_as_filed FROM REG_POSITIONS AT(TIMESTAMP => $filing
 -- If you created the least-privilege role, an administrator removes it:
 -- USE ROLE ACCOUNTADMIN;
 -- DROP ROLE IF EXISTS REG_DEMO_ROLE;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

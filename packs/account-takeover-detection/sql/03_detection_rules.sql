@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"account-takeover-detection","version":"2026-11","event":"demo","script":"sql/03_detection_rules.sql"}';
+-- [/snow-packs:tracking]
 -- Account Takeover Detection: the six rules as views, plus the scored alert view.
 -- Same rules as app/detection.py. The detection window starts 2026-10-02 to match the
 -- synthetic data; for real use replace it with DATEADD('day', -30, CURRENT_DATE()).
@@ -153,3 +157,7 @@ s AS (
 SELECT s.*, c.customer_name, c.segment, c.home_city, c.confirmed_ato,
        ROW_NUMBER() OVER (ORDER BY alert_score DESC, rules_fired DESC, s.customer_id) AS alert_rank
 FROM s JOIN CUSTOMERS c ON c.customer_id = s.customer_id;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

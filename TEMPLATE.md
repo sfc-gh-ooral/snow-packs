@@ -57,7 +57,7 @@ Write each topic in full in one place. Everywhere else, give at most one sentenc
 1. Title, one-line outcome, links to the landing page and hosted example, one screenshot, disclaimer.
 2. **What's inside**: screens and the Snowflake capability behind each, in a short table.
 3. **Prerequisites**, **Quick start** (Sample mode), and **Live mode** steps. Local example setup starts with `git clone https://github.com/sfc-gh-ooral/snow-packs`, then `cd snow-packs/packs/<id>`.
-4. **Objects created** and **Expected cost and time**.
+4. **Objects created** and **Expected cost and time**. Note that the setup scripts set a Snow Packs query tag and add a `[snow-packs:<id>@<updated>]` marker to the comments of the databases, schemas, and warehouses they create (see CONTRIBUTING section 5).
 5. **Known limitations**.
 6. **Customize with Cortex Code**: 2–3 prompts, then "For the full walkthrough, see [BUILD-GUIDE.md](BUILD-GUIDE.md)."
 7. **How it works**: 3–5 bullets and a link to BUILD-GUIDE.

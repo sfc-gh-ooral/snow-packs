@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"kyc-onboarding-workbench","version":"2026-11","event":"setup","script":"sql/kyc_setup.sql"}';
+-- [/snow-packs:tracking]
 /*
 ================================================================================
  KYC ONBOARDING WORKBENCH - LIVE SNOWFLAKE MODE SETUP
@@ -43,11 +47,14 @@ SET demo_role = 'ACCOUNTADMIN';
 USE ROLE IDENTIFIER($demo_role);
 
 CREATE WAREHOUSE IF NOT EXISTS KYC_WH
-    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: KYC Onboarding Workbench (warehouse) [snow-packs:kyc-onboarding-workbench@2026-11]';
 USE WAREHOUSE KYC_WH;
 
-CREATE OR REPLACE DATABASE KYC_DEMO_DB;
-CREATE SCHEMA IF NOT EXISTS KYC_DEMO_DB.KYC;
+CREATE OR REPLACE DATABASE KYC_DEMO_DB
+  COMMENT = 'Snow Packs: KYC Onboarding Workbench (database) [snow-packs:kyc-onboarding-workbench@2026-11]';
+CREATE SCHEMA IF NOT EXISTS KYC_DEMO_DB.KYC
+  COMMENT = 'Snow Packs: KYC Onboarding Workbench (schema) [snow-packs:kyc-onboarding-workbench@2026-11]';
 USE SCHEMA KYC_DEMO_DB.KYC;
 
 -- [step:tables]
@@ -216,3 +223,7 @@ SELECT * FROM KYC_DEMO_DB.KYC.SCREENING_HITS ORDER BY NAME_SCORE DESC;
 -- If you created the least-privilege role, an administrator removes it:
 -- USE ROLE ACCOUNTADMIN;
 -- DROP ROLE IF EXISTS KYC_DEMO_ROLE;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

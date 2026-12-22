@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"loss-triangle-suite","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Loss Triangle Analysis: Snowflake setup (part 1 of 2)
 -- Synthetic data and illustrative chain-ladder logic only. Not actuarial,
@@ -47,10 +51,11 @@ GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE LOSS_TRIANGLE_ROLE;
 USE ROLE SYSADMIN;
 CREATE WAREHOUSE IF NOT EXISTS LOSS_TRIANGLE_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Loss Triangle Analysis example';
+  COMMENT = 'Loss Triangle Analysis example [snow-packs:loss-triangle-suite@2026-11]';
 CREATE DATABASE IF NOT EXISTS LOSS_TRIANGLE_EXAMPLE
-  COMMENT = 'Loss Triangle Analysis example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS LOSS_TRIANGLE_EXAMPLE.LOSS_TRIANGLES;
+  COMMENT = 'Loss Triangle Analysis example (synthetic data) [snow-packs:loss-triangle-suite@2026-11]';
+CREATE SCHEMA IF NOT EXISTS LOSS_TRIANGLE_EXAMPLE.LOSS_TRIANGLES
+  COMMENT = 'Snow Packs: Loss Triangle Suite (schema) [snow-packs:loss-triangle-suite@2026-11]';
 USE WAREHOUSE LOSS_TRIANGLE_WH;
 USE SCHEMA LOSS_TRIANGLE_EXAMPLE.LOSS_TRIANGLES;
 
@@ -712,3 +717,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA LOSS_TRIANGLE_EXAMPLE.LOSS_TRIANGLES TO ROL
 GRANT SELECT ON ALL VIEWS  IN SCHEMA LOSS_TRIANGLE_EXAMPLE.LOSS_TRIANGLES TO ROLE LOSS_TRIANGLE_ROLE;
 
 -- Next: run sql/cortex-agent.sql for the semantic view and Cortex Agent.
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

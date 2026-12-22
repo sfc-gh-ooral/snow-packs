@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"institutional-client-reporting","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Institutional Client Reporting: Snowflake setup
 -- Synthetic data only. "Fernhollow Asset Management", its clients, every issuer and every
@@ -44,9 +48,9 @@ GRANT ROLE ICR_CLIENT_C06 TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS ICR_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Institutional Client Reporting example';
+  COMMENT = 'Institutional Client Reporting example [snow-packs:institutional-client-reporting@2026-12]';
 GRANT OWNERSHIP ON WAREHOUSE ICR_WH TO ROLE ICR_FIRM_ROLE;
-CREATE DATABASE IF NOT EXISTS INSTITUTIONAL_REPORTING_DEMO COMMENT = 'Institutional Client Reporting example (synthetic)';
+CREATE DATABASE IF NOT EXISTS INSTITUTIONAL_REPORTING_DEMO COMMENT = 'Institutional Client Reporting example (synthetic) [snow-packs:institutional-client-reporting@2026-12]';
 GRANT OWNERSHIP ON DATABASE INSTITUTIONAL_REPORTING_DEMO TO ROLE ICR_FIRM_ROLE;
 GRANT CREATE SHARE ON ACCOUNT TO ROLE ICR_FIRM_ROLE;
 GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE ICR_FIRM_ROLE;
@@ -63,10 +67,10 @@ GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE ICR_CLIENT_C06;
 USE ROLE ICR_FIRM_ROLE;
 USE WAREHOUSE ICR_WH;
 USE DATABASE INSTITUTIONAL_REPORTING_DEMO;
-CREATE SCHEMA IF NOT EXISTS CORE      COMMENT = 'Books and records: clients, mandates, holdings, prices, transactions, fees';
-CREATE SCHEMA IF NOT EXISTS REPORTING COMMENT = 'Dynamic tables and firm-side views: returns, attribution, limits, fee checks';
-CREATE SCHEMA IF NOT EXISTS CLIENT    COMMENT = 'Client-facing secure views (row access policy by client); what the shares carry';
-CREATE SCHEMA IF NOT EXISTS OPS       COMMENT = 'Config, entitlements, report workflow, letter drafts, semantic view and agent';
+CREATE SCHEMA IF NOT EXISTS CORE      COMMENT = 'Books and records: clients, mandates, holdings, prices, transactions, fees [snow-packs:institutional-client-reporting@2026-12]';
+CREATE SCHEMA IF NOT EXISTS REPORTING COMMENT = 'Dynamic tables and firm-side views: returns, attribution, limits, fee checks [snow-packs:institutional-client-reporting@2026-12]';
+CREATE SCHEMA IF NOT EXISTS CLIENT    COMMENT = 'Client-facing secure views (row access policy by client); what the shares carry [snow-packs:institutional-client-reporting@2026-12]';
+CREATE SCHEMA IF NOT EXISTS OPS       COMMENT = 'Config, entitlements, report workflow, letter drafts, semantic view and agent [snow-packs:institutional-client-reporting@2026-12]';
 USE SCHEMA CORE;
 
 -- A deterministic number in [0, 1), and an approximately standard normal one, from any key.
@@ -698,3 +702,7 @@ $$;
 SELECT 'firm' AS viewer, COUNT(DISTINCT client_id) AS clients_visible FROM CLIENT.MANDATES;
 USE ROLE ICR_CLIENT_C02;
 SELECT 'ICR_CLIENT_C02' AS viewer, COUNT(DISTINCT client_id) AS clients_visible FROM INSTITUTIONAL_REPORTING_DEMO.CLIENT.MANDATES;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

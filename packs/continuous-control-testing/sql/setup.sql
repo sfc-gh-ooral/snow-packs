@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"continuous-control-testing","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Continuous Control Testing: Snowflake setup
 -- Synthetic data only (fictional firm "Northwind Financial"). Illustrative logic;
@@ -28,10 +32,10 @@ GRANT ROLE CCT_DEMO_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS CCT_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Continuous Control Testing example';
+  COMMENT = 'Continuous Control Testing example [snow-packs:continuous-control-testing@2026-11]';
 GRANT OWNERSHIP ON WAREHOUSE CCT_WH TO ROLE CCT_DEMO_ROLE;
 
-CREATE DATABASE IF NOT EXISTS CONTROL_TESTING_DEMO COMMENT = 'Continuous Control Testing example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS CONTROL_TESTING_DEMO COMMENT = 'Continuous Control Testing example (synthetic data) [snow-packs:continuous-control-testing@2026-11]';
 GRANT OWNERSHIP ON DATABASE CONTROL_TESTING_DEMO TO ROLE CCT_DEMO_ROLE;
 
 -- Cortex AI functions, Cortex Search, and the Cortex Agent.
@@ -56,8 +60,8 @@ GRANT USAGE ON INTEGRATION CCT_GIT_API TO ROLE CCT_DEMO_ROLE;
 USE ROLE CCT_DEMO_ROLE;
 USE WAREHOUSE CCT_WH;
 USE DATABASE CONTROL_TESTING_DEMO;
-CREATE SCHEMA IF NOT EXISTS SRC  COMMENT = 'Source populations (synthetic)';
-CREATE SCHEMA IF NOT EXISTS CTRL COMMENT = 'Control library, test runs, exceptions, triage';
+CREATE SCHEMA IF NOT EXISTS SRC  COMMENT = 'Source populations (synthetic) [snow-packs:continuous-control-testing@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CTRL COMMENT = 'Control library, test runs, exceptions, triage [snow-packs:continuous-control-testing@2026-11]';
 -- Keep 30 days of Time Travel on the source data so every evidence pack can be reproduced.
 ALTER SCHEMA SRC SET DATA_RETENTION_TIME_IN_DAYS = 30;
 
@@ -461,3 +465,7 @@ $$;
 -- Done. Quick check:
 SELECT control_id, period_start, population_count, exception_count FROM CTRL.TEST_RUNS
 WHERE control_id = 'PY-01' ORDER BY period_start;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

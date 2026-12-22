@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"payment-fraud-workbench","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Payment Fraud Investigation Workbench: Snowflake setup
 -- Synthetic data and an illustrative fraud model only. Not a production fraud
@@ -44,12 +48,16 @@ GRANT EXECUTE TASK ON ACCOUNT TO ROLE PAYMENT_FRAUD_WB_ROLE;           -- the sc
 USE ROLE SYSADMIN;
 CREATE WAREHOUSE IF NOT EXISTS PAYMENT_FRAUD_WB_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Payment Fraud Investigation Workbench example';
-CREATE DATABASE IF NOT EXISTS PAYMENT_FRAUD_WB COMMENT = 'Payment Fraud Investigation Workbench example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS PAYMENT_FRAUD_WB.RAW;
-CREATE SCHEMA IF NOT EXISTS PAYMENT_FRAUD_WB.FEATURES;
-CREATE SCHEMA IF NOT EXISTS PAYMENT_FRAUD_WB.ML;
-CREATE SCHEMA IF NOT EXISTS PAYMENT_FRAUD_WB.APP;
+  COMMENT = 'Payment Fraud Investigation Workbench example [snow-packs:payment-fraud-workbench@2026-11]';
+CREATE DATABASE IF NOT EXISTS PAYMENT_FRAUD_WB COMMENT = 'Payment Fraud Investigation Workbench example (synthetic data) [snow-packs:payment-fraud-workbench@2026-11]';
+CREATE SCHEMA IF NOT EXISTS PAYMENT_FRAUD_WB.RAW
+  COMMENT = 'Snow Packs: Payment Fraud Investigation Workbench (schema) [snow-packs:payment-fraud-workbench@2026-11]';
+CREATE SCHEMA IF NOT EXISTS PAYMENT_FRAUD_WB.FEATURES
+  COMMENT = 'Snow Packs: Payment Fraud Investigation Workbench (schema) [snow-packs:payment-fraud-workbench@2026-11]';
+CREATE SCHEMA IF NOT EXISTS PAYMENT_FRAUD_WB.ML
+  COMMENT = 'Snow Packs: Payment Fraud Investigation Workbench (schema) [snow-packs:payment-fraud-workbench@2026-11]';
+CREATE SCHEMA IF NOT EXISTS PAYMENT_FRAUD_WB.APP
+  COMMENT = 'Snow Packs: Payment Fraud Investigation Workbench (schema) [snow-packs:payment-fraud-workbench@2026-11]';
 
 GRANT USAGE, OPERATE ON WAREHOUSE PAYMENT_FRAUD_WB_WH TO ROLE PAYMENT_FRAUD_WB_ROLE;
 GRANT USAGE ON DATABASE PAYMENT_FRAUD_WB TO ROLE PAYMENT_FRAUD_WB_ROLE;
@@ -588,3 +596,7 @@ UNION ALL SELECT 'account takeover', COUNT(*) FROM ALERTS WHERE ACCOUNT_ID = 'A0
 UNION ALL SELECT 'mule ring accounts', COUNT(DISTINCT ACCOUNT_ID) FROM LINK_CLUSTERS WHERE CLUSTER_ID IN (SELECT CLUSTER_ID FROM LINK_CLUSTERS WHERE ACCOUNT_ID = 'A060001')
 UNION ALL SELECT 'impossible travel', COUNT(*) FROM ALERTS WHERE ACCOUNT_ID = 'A034560' AND ARRAY_CONTAINS('IMPOSSIBLE_TRAVEL'::VARIANT, RULES)
 UNION ALL SELECT 'promo false positives', COUNT(*) FROM ALERTS WHERE MERCHANT_ID = 'M02002';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

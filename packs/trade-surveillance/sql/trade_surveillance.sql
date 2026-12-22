@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"trade-surveillance","version":"2026-11","event":"demo","script":"sql/trade_surveillance.sql"}';
+-- [/snow-packs:tracking]
 /*
 ================================================================================
  TRADE SURVEILLANCE AND MARKET ABUSE DETECTION - DEMO SCRIPT
@@ -48,11 +52,14 @@ SET demo_role = 'ACCOUNTADMIN';
 USE ROLE IDENTIFIER($demo_role);
 
 CREATE WAREHOUSE IF NOT EXISTS SURV_WH
-    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: Trade Surveillance (warehouse) [snow-packs:trade-surveillance@2026-11]';
 USE WAREHOUSE SURV_WH;
 
-CREATE OR REPLACE DATABASE SURV_DEMO_DB;
-CREATE SCHEMA IF NOT EXISTS SURV_DEMO_DB.SURVEILLANCE;
+CREATE OR REPLACE DATABASE SURV_DEMO_DB
+  COMMENT = 'Snow Packs: Trade Surveillance (database) [snow-packs:trade-surveillance@2026-11]';
+CREATE SCHEMA IF NOT EXISTS SURV_DEMO_DB.SURVEILLANCE
+  COMMENT = 'Snow Packs: Trade Surveillance (schema) [snow-packs:trade-surveillance@2026-11]';
 USE SCHEMA SURV_DEMO_DB.SURVEILLANCE;
 
 -- [step:reference]
@@ -563,3 +570,7 @@ USE ROLE IDENTIFIER($demo_role);
 -- If you created the least-privilege role, an administrator removes it:
 -- USE ROLE ACCOUNTADMIN;
 -- DROP ROLE IF EXISTS SURV_DEMO_ROLE;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

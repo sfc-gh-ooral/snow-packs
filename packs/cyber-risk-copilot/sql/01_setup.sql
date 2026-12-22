@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"cyber-risk-copilot","version":"2026-11","event":"setup","script":"sql/01_setup.sql"}';
+-- [/snow-packs:tracking]
 -- Cyber Risk Copilot: setup. Creates ONLY the objects below; nothing existing is changed.
 --   Role       CYBER_COPILOT_ROLE   (least privilege for the example)
 --   Warehouse  CYBER_COPILOT_WH     (XSMALL, 60s auto-suspend)
@@ -12,10 +16,13 @@ USE ROLE ACCOUNTADMIN;
 CREATE ROLE IF NOT EXISTS CYBER_COPILOT_ROLE;
 
 CREATE WAREHOUSE IF NOT EXISTS CYBER_COPILOT_WH
-  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: Cyber Risk Copilot (warehouse) [snow-packs:cyber-risk-copilot@2026-11]';
 
-CREATE DATABASE IF NOT EXISTS CYBER_RISK_COPILOT;
-CREATE SCHEMA IF NOT EXISTS CYBER_RISK_COPILOT.DATA;
+CREATE DATABASE IF NOT EXISTS CYBER_RISK_COPILOT
+  COMMENT = 'Snow Packs: Cyber Risk Copilot (database) [snow-packs:cyber-risk-copilot@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CYBER_RISK_COPILOT.DATA
+  COMMENT = 'Snow Packs: Cyber Risk Copilot (schema) [snow-packs:cyber-risk-copilot@2026-11]';
 
 GRANT USAGE, OPERATE ON WAREHOUSE CYBER_COPILOT_WH TO ROLE CYBER_COPILOT_ROLE;
 GRANT OWNERSHIP ON DATABASE CYBER_RISK_COPILOT TO ROLE CYBER_COPILOT_ROLE COPY CURRENT GRANTS;
@@ -49,3 +56,7 @@ CREATE OR REPLACE TABLE FINDINGS (
 
 CREATE OR REPLACE TABLE POLICY_DOCS (
   doc_id STRING PRIMARY KEY, title STRING, category STRING, content STRING);
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

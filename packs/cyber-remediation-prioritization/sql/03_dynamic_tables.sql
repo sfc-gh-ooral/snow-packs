@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"cyber-remediation-prioritization","version":"2026-11","event":"demo","script":"sql/03_dynamic_tables.sql"}';
+-- [/snow-packs:tracking]
 -- Cyber Remediation Prioritization: Dynamic Tables keep the risk-ranked queue current.
 -- Same formula as app/scoring.py. The reporting date is fixed at 2026-11-01 so results
 -- match the sample data; for real use replace it with CURRENT_DATE() (see README).
@@ -73,3 +77,7 @@ SELECT service_name, tier, team_name,
        COUNT_IF(days_to_due < 0)        AS overdue
 FROM FINDING_RISK
 GROUP BY service_name, tier, team_name;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"card-fraud-console","version":"2026-11","event":"setup","script":"sql/fraud_setup.sql"}';
+-- [/snow-packs:tracking]
 /*
 ================================================================================
  CARD FRAUD ANALYST CONSOLE - LIVE SNOWFLAKE MODE SETUP
@@ -43,11 +47,14 @@ SET demo_role = 'ACCOUNTADMIN';
 USE ROLE IDENTIFIER($demo_role);
 
 CREATE WAREHOUSE IF NOT EXISTS FRAUD_WH
-    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: Card Fraud Analyst Console (warehouse) [snow-packs:card-fraud-console@2026-11]';
 USE WAREHOUSE FRAUD_WH;
 
-CREATE OR REPLACE DATABASE FRAUD_DEMO_DB;
-CREATE SCHEMA IF NOT EXISTS FRAUD_DEMO_DB.CARDS;
+CREATE OR REPLACE DATABASE FRAUD_DEMO_DB
+  COMMENT = 'Snow Packs: Card Fraud Analyst Console (database) [snow-packs:card-fraud-console@2026-11]';
+CREATE SCHEMA IF NOT EXISTS FRAUD_DEMO_DB.CARDS
+  COMMENT = 'Snow Packs: Card Fraud Analyst Console (schema) [snow-packs:card-fraud-console@2026-11]';
 USE SCHEMA FRAUD_DEMO_DB.CARDS;
 
 -- [step:tables]
@@ -207,3 +214,7 @@ USE ROLE IDENTIFIER($demo_role);
 -- If you created the least-privilege role, an administrator removes it:
 -- USE ROLE ACCOUNTADMIN;
 -- DROP ROLE IF EXISTS FRAUD_DEMO_ROLE;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

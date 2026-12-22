@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"complaints-intelligence","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Complaints Intelligence: Snowflake setup
 -- Synthetic data only (fictional "Northwind Bank"). The taxonomy, regulatory flags, and response
@@ -33,10 +37,10 @@ GRANT ROLE CI_DEMO_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS CI_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Complaints Intelligence example';
+  COMMENT = 'Complaints Intelligence example [snow-packs:complaints-intelligence@2026-11]';
 GRANT OWNERSHIP ON WAREHOUSE CI_WH TO ROLE CI_DEMO_ROLE;
 
-CREATE DATABASE IF NOT EXISTS COMPLAINTS_INTEL_DEMO COMMENT = 'Complaints Intelligence example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS COMPLAINTS_INTEL_DEMO COMMENT = 'Complaints Intelligence example (synthetic data) [snow-packs:complaints-intelligence@2026-11]';
 GRANT OWNERSHIP ON DATABASE COMPLAINTS_INTEL_DEMO TO ROLE CI_DEMO_ROLE;
 
 -- Cortex AI functions, Cortex Analyst, and Cortex Agents.
@@ -56,8 +60,8 @@ GRANT USAGE ON INTEGRATION CI_GIT_API TO ROLE CI_DEMO_ROLE;
 USE ROLE CI_DEMO_ROLE;
 USE WAREHOUSE CI_WH;
 USE DATABASE COMPLAINTS_INTEL_DEMO;
-CREATE SCHEMA IF NOT EXISTS SRC COMMENT = 'Complaints as received from every channel (synthetic)';
-CREATE SCHEMA IF NOT EXISTS CI COMMENT = 'AI classification, themes, workflow, and evidence';
+CREATE SCHEMA IF NOT EXISTS SRC COMMENT = 'Complaints as received from every channel (synthetic) [snow-packs:complaints-intelligence@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CI COMMENT = 'AI classification, themes, workflow, and evidence [snow-packs:complaints-intelligence@2026-11]';
 
 -- 2a. Load the synthetic data ---------------------------------------------------
 USE SCHEMA SRC;
@@ -231,3 +235,7 @@ $$;
 -- Done. Quick check (the Dynamic Table's first refresh classified every complaint):
 SELECT subcategory, COUNT(*) AS complaints, COUNT_IF(flag_fair_lending) AS fair_lending
 FROM COMPLAINTS_V GROUP BY 1 ORDER BY 2 DESC;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

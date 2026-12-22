@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"regulatory-qa-mcp","version":"2026-11","event":"setup","script":"sql/regqa_setup.sql"}';
+-- [/snow-packs:tracking]
 -- Regulatory Q&A desk on a Snowflake-managed MCP server
 -- Synthetic data only: the regulator, the bank, its policies and its test results are fictional.
 -- Run top to bottom as ACCOUNTADMIN (or a role that can create databases, warehouses, roles and grants).
@@ -7,9 +11,11 @@
 
 -- [step:setup]
 USE ROLE ACCOUNTADMIN;
-CREATE DATABASE IF NOT EXISTS REGQA_DEMO_DB COMMENT = 'Regulatory Q&A desk demo (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS REGQA_DEMO_DB.DESK;
-CREATE WAREHOUSE IF NOT EXISTS REGQA_WH WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+CREATE DATABASE IF NOT EXISTS REGQA_DEMO_DB COMMENT = 'Regulatory Q&A desk demo (synthetic data) [snow-packs:regulatory-qa-mcp@2026-11]';
+CREATE SCHEMA IF NOT EXISTS REGQA_DEMO_DB.DESK
+  COMMENT = 'Snow Packs: Regulatory Q&A Desk (schema) [snow-packs:regulatory-qa-mcp@2026-11]';
+CREATE WAREHOUSE IF NOT EXISTS REGQA_WH WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: Regulatory Q&A Desk (warehouse) [snow-packs:regulatory-qa-mcp@2026-11]';
 USE SCHEMA REGQA_DEMO_DB.DESK;
 USE WAREHOUSE REGQA_WH;
 
@@ -1368,3 +1374,7 @@ SHOW MCP SERVERS IN SCHEMA REGQA_DEMO_DB.DESK;
 -- DROP ROLE IF EXISTS REGQA_COMPLIANCE_LEAD;
 -- DROP ROLE IF EXISTS REGQA_AUDITOR;
 -- DROP INTEGRATION IF EXISTS REGQA_MCP_ACCESS;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

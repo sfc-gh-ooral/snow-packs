@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"account-takeover-detection","version":"2026-11","event":"setup","script":"sql/01_setup.sql"}';
+-- [/snow-packs:tracking]
 -- Account Takeover Detection: setup. Creates ONLY the objects below.
 --   Role       ATO_DEMO_ROLE   (least privilege for the example)
 --   Warehouse  ATO_DEMO_WH     (XSMALL, 60s auto-suspend)
@@ -9,9 +13,12 @@
 USE ROLE ACCOUNTADMIN;
 CREATE ROLE IF NOT EXISTS ATO_DEMO_ROLE;
 CREATE WAREHOUSE IF NOT EXISTS ATO_DEMO_WH
-  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
-CREATE DATABASE IF NOT EXISTS ACCOUNT_TAKEOVER;
-CREATE SCHEMA IF NOT EXISTS ACCOUNT_TAKEOVER.DATA;
+  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: Account Takeover Detection (warehouse) [snow-packs:account-takeover-detection@2026-11]';
+CREATE DATABASE IF NOT EXISTS ACCOUNT_TAKEOVER
+  COMMENT = 'Snow Packs: Account Takeover Detection (database) [snow-packs:account-takeover-detection@2026-11]';
+CREATE SCHEMA IF NOT EXISTS ACCOUNT_TAKEOVER.DATA
+  COMMENT = 'Snow Packs: Account Takeover Detection (schema) [snow-packs:account-takeover-detection@2026-11]';
 
 GRANT USAGE, OPERATE ON WAREHOUSE ATO_DEMO_WH TO ROLE ATO_DEMO_ROLE;
 GRANT OWNERSHIP ON DATABASE ACCOUNT_TAKEOVER TO ROLE ATO_DEMO_ROLE COPY CURRENT GRANTS;
@@ -46,3 +53,7 @@ CREATE OR REPLACE TABLE RULE_WEIGHTS (rule_name STRING PRIMARY KEY, points NUMBE
 INSERT INTO RULE_WEIGHTS VALUES
   ('takeover_sequence', 50), ('impossible_travel', 30), ('new_device_country', 25),
   ('mfa_fatigue', 35), ('credential_stuffing', 20), ('unusual_amount', 15);
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

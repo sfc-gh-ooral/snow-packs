@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"cyber-remediation-prioritization","version":"2026-11","event":"demo","script":"sql/04_recommended_actions.sql"}';
+-- [/snow-packs:tracking]
 -- Cyber Remediation Prioritization: Cortex AI_COMPLETE writes a next action for the top of the queue.
 -- Runs once for the top 25 findings and stores results, so model cost stays small and bounded.
 -- If this model is not available in your region, run SHOW CORTEX BASE MODELS and pick another.
@@ -21,3 +25,7 @@ SELECT finding_id, risk_rank, CURRENT_TIMESTAMP() AS generated_at,
   ), '" ') AS recommended_action  -- the model sometimes wraps its answer in quotes
 FROM FINDING_RISK
 WHERE risk_rank <= 25;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

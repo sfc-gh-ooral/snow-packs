@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"verified-bank-research","version":"2026-11","event":"setup","script":"app/setup_synthetic.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- HOL-01 — setup_synthetic.sql  (TRY mode: NO Marketplace listing required)
 -- ----------------------------------------------------------------------------
@@ -17,9 +21,12 @@
 -- ============================================================================
 
 -- Dedicated, isolated environment for this Snow Pack.
-CREATE DATABASE IF NOT EXISTS SNOWPACK_BANK_RESEARCH;
-CREATE SCHEMA IF NOT EXISTS SNOWPACK_BANK_RESEARCH.CORE;
-CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_BANK_RESEARCH_WH WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE;
+CREATE DATABASE IF NOT EXISTS SNOWPACK_BANK_RESEARCH
+  COMMENT = 'Snow Packs: Verified Bank Research (database) [snow-packs:verified-bank-research@2026-11]';
+CREATE SCHEMA IF NOT EXISTS SNOWPACK_BANK_RESEARCH.CORE
+  COMMENT = 'Snow Packs: Verified Bank Research (schema) [snow-packs:verified-bank-research@2026-11]';
+CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_BANK_RESEARCH_WH WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE
+  COMMENT = 'Snow Packs: Verified Bank Research (warehouse) [snow-packs:verified-bank-research@2026-11]';
 USE WAREHOUSE SNOWPACK_BANK_RESEARCH_WH;
 USE SCHEMA SNOWPACK_BANK_RESEARCH.CORE;
 
@@ -151,3 +158,7 @@ CREATE OR REPLACE AGENT BANK_RESEARCH_AGENT
 -- Smoke test:
 -- SELECT bank_name, quarter_end, total_assets, return_on_assets
 -- FROM BANK_QUARTERLY_METRICS WHERE quarter_end='2026-06-30' ORDER BY total_assets DESC;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"cyber-risk-copilot","version":"2026-11","event":"demo","script":"sql/04_search_agent.sql"}';
+-- [/snow-packs:tracking]
 -- Cyber Risk Copilot: Cortex Search service over policy documents, and the Cortex Agent.
 USE ROLE CYBER_COPILOT_ROLE;
 USE WAREHOUSE CYBER_COPILOT_WH;
@@ -51,3 +55,7 @@ CREATE OR REPLACE AGENT CYBER_RISK_COPILOT_AGENT
       title_column: "title"
       id_column: "doc_id"
   $$;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

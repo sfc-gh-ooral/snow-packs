@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"cyber-remediation-prioritization","version":"2026-11","event":"setup","script":"sql/01_setup.sql"}';
+-- [/snow-packs:tracking]
 -- Cyber Remediation Prioritization: setup. Creates ONLY the objects below.
 --   Role       REMEDIATION_DEMO_ROLE  (least privilege for the example)
 --   Warehouse  REMEDIATION_DEMO_WH    (XSMALL, 60s auto-suspend)
@@ -9,9 +13,12 @@
 USE ROLE ACCOUNTADMIN;
 CREATE ROLE IF NOT EXISTS REMEDIATION_DEMO_ROLE;
 CREATE WAREHOUSE IF NOT EXISTS REMEDIATION_DEMO_WH
-  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
-CREATE DATABASE IF NOT EXISTS CYBER_REMEDIATION;
-CREATE SCHEMA IF NOT EXISTS CYBER_REMEDIATION.DATA;
+  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: Cyber Remediation Prioritization (warehouse) [snow-packs:cyber-remediation-prioritization@2026-11]';
+CREATE DATABASE IF NOT EXISTS CYBER_REMEDIATION
+  COMMENT = 'Snow Packs: Cyber Remediation Prioritization (database) [snow-packs:cyber-remediation-prioritization@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CYBER_REMEDIATION.DATA
+  COMMENT = 'Snow Packs: Cyber Remediation Prioritization (schema) [snow-packs:cyber-remediation-prioritization@2026-11]';
 
 GRANT USAGE, OPERATE ON WAREHOUSE REMEDIATION_DEMO_WH TO ROLE REMEDIATION_DEMO_ROLE;
 GRANT OWNERSHIP ON DATABASE CYBER_REMEDIATION TO ROLE REMEDIATION_DEMO_ROLE COPY CURRENT GRANTS;
@@ -41,3 +48,7 @@ INSERT INTO SCORING_WEIGHTS VALUES
   ('critical', 40), ('high', 25), ('medium', 10), ('low', 3),
   ('known_exploited', 30), ('exploit_available', 12), ('internet_facing', 15),
   ('tier', 6), ('criticality', 3), ('overdue', 15), ('due_soon', 8);
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

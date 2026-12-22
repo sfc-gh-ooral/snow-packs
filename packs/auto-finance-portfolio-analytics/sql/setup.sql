@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"auto-finance-portfolio-analytics","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Auto Finance Portfolio Analytics: Snowflake setup
 -- Synthetic data and illustrative logic only. Not production, credit,
@@ -46,10 +50,11 @@ GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE AUTO_FINANCE_ROLE;
 USE ROLE SYSADMIN;
 CREATE WAREHOUSE IF NOT EXISTS AUTO_FINANCE_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Auto Finance Portfolio Analytics example';
+  COMMENT = 'Auto Finance Portfolio Analytics example [snow-packs:auto-finance-portfolio-analytics@2026-11]';
 CREATE DATABASE IF NOT EXISTS AUTO_FINANCE_EXAMPLE
-  COMMENT = 'Auto Finance Portfolio Analytics example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS AUTO_FINANCE_EXAMPLE.LENDING;
+  COMMENT = 'Auto Finance Portfolio Analytics example (synthetic data) [snow-packs:auto-finance-portfolio-analytics@2026-11]';
+CREATE SCHEMA IF NOT EXISTS AUTO_FINANCE_EXAMPLE.LENDING
+  COMMENT = 'Snow Packs: Auto Finance Portfolio Analytics (schema) [snow-packs:auto-finance-portfolio-analytics@2026-11]';
 USE WAREHOUSE AUTO_FINANCE_WH;
 USE SCHEMA AUTO_FINANCE_EXAMPLE.LENDING;
 
@@ -2000,3 +2005,7 @@ SELECT * FROM SEMANTIC_VIEW(AUTO_FINANCE_SV
   DIMENSIONS payments.snapshot_month
   METRICS payments.dpd30_rate, payments.total_charge_offs)
 ORDER BY snapshot_month DESC LIMIT 3;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

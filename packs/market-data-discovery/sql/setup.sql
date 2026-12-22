@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"market-data-discovery","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Market Data Discovery Agent: Snowflake setup
 -- Synthetic data only. "Acme Market Data" and "Northwind Wealth" are fictional.
@@ -40,12 +44,12 @@ GRANT ROLE MDD_ANALYST_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS MDD_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Market Data Discovery example';
+  COMMENT = 'Market Data Discovery example [snow-packs:market-data-discovery@2026-11]';
 GRANT OWNERSHIP ON WAREHOUSE MDD_WH TO ROLE MDD_DEMO_ROLE;
 GRANT USAGE ON WAREHOUSE MDD_WH TO ROLE MDD_ANALYST_ROLE;
 
-CREATE DATABASE IF NOT EXISTS ACME_MARKET_DATA      COMMENT = 'Fictional vendor provider database (synthetic market and reference data)';
-CREATE DATABASE IF NOT EXISTS MARKET_DATA_DISCOVERY COMMENT = 'Fictional firm database: client books, semantic view, agent (synthetic)';
+CREATE DATABASE IF NOT EXISTS ACME_MARKET_DATA      COMMENT = 'Fictional vendor provider database (synthetic market and reference data) [snow-packs:market-data-discovery@2026-11]';
+CREATE DATABASE IF NOT EXISTS MARKET_DATA_DISCOVERY COMMENT = 'Fictional firm database: client books, semantic view, agent (synthetic) [snow-packs:market-data-discovery@2026-11]';
 GRANT OWNERSHIP ON DATABASE ACME_MARKET_DATA      TO ROLE MDD_DEMO_ROLE;
 GRANT OWNERSHIP ON DATABASE MARKET_DATA_DISCOVERY TO ROLE MDD_DEMO_ROLE;
 
@@ -68,8 +72,8 @@ GRANT USAGE ON INTEGRATION MDD_GIT_API TO ROLE MDD_DEMO_ROLE;
 USE ROLE MDD_DEMO_ROLE;
 USE WAREHOUSE MDD_WH;
 USE DATABASE MARKET_DATA_DISCOVERY;
-CREATE SCHEMA IF NOT EXISTS FIRM COMMENT = 'Northwind Wealth (fictional): advisors, client books, licenses, usage';
-CREATE SCHEMA IF NOT EXISTS APP  COMMENT = 'App-written records: license review decisions';
+CREATE SCHEMA IF NOT EXISTS FIRM COMMENT = 'Northwind Wealth (fictional): advisors, client books, licenses, usage [snow-packs:market-data-discovery@2026-11]';
+CREATE SCHEMA IF NOT EXISTS APP  COMMENT = 'App-written records: license review decisions [snow-packs:market-data-discovery@2026-11]';
 USE SCHEMA FIRM;
 
 -- Load the synthetic CSVs from the public repository (Git repository clone + stage).
@@ -82,7 +86,7 @@ CREATE OR REPLACE FILE FORMAT MDD_CSV
   TYPE = CSV COMPRESSION = GZIP SKIP_HEADER = 1 FIELD_OPTIONALLY_ENCLOSED_BY = '"' EMPTY_FIELD_AS_NULL = TRUE;
 
 USE DATABASE ACME_MARKET_DATA;
-CREATE SCHEMA IF NOT EXISTS CORE COMMENT = 'Acme Market Data (fictional): shared datasets';
+CREATE SCHEMA IF NOT EXISTS CORE COMMENT = 'Acme Market Data (fictional): shared datasets [snow-packs:market-data-discovery@2026-11]';
 USE SCHEMA CORE;
 
 CREATE OR REPLACE TABLE SECURITIES (
@@ -361,3 +365,7 @@ SELECT trade_date, close_unadj, close_adj FROM ACME_MARKET_DATA.CORE.PRICES_DAIL
 WHERE security_id = 'SEC00003' AND trade_date BETWEEN '2025-06-12' AND '2025-06-17' ORDER BY 1;
 SELECT as_of_date, ROUND(100 * SUM(IFF(sector = 'Technology', market_value, 0)) / SUM(market_value), 2) AS tech_pct
 FROM MARKET_DATA_DISCOVERY.FIRM.POSITIONS_VALUED GROUP BY 1 ORDER BY 1;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

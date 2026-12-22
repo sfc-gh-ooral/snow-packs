@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"continuous-control-testing","version":"2026-11","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Continuous Control Testing: remove everything sql/setup.sql created.
 -- Run as ACCOUNTADMIN. Touches nothing else.
@@ -14,3 +18,7 @@ SHOW DATABASES LIKE 'CONTROL_TESTING_DEMO';
 SHOW WAREHOUSES LIKE 'CCT_WH';
 SHOW INTEGRATIONS LIKE 'CCT_GIT_API';
 SHOW ROLES LIKE 'CCT_DEMO_ROLE';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

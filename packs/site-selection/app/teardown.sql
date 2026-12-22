@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"site-selection","version":"2026-11","event":"cleanup","script":"app/teardown.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Geographic Expansion & Site Selection — teardown.sql
 -- ----------------------------------------------------------------------------
@@ -8,3 +12,7 @@
 
 DROP DATABASE IF EXISTS SNOWPACK_SITE_SELECTION;
 DROP WAREHOUSE IF EXISTS SNOWPACK_SITE_SELECTION_WH;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

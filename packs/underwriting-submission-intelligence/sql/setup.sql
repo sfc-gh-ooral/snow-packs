@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"underwriting-submission-intelligence","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Underwriting Submission Intelligence: setup
 -- Runs top to bottom in one Snowsight worksheet (no find-and-replace) as ACCOUNTADMIN,
@@ -25,10 +29,10 @@ GRANT ROLE QUORVANE_DEMO_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS QUORVANE_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Underwriting Submission Intelligence example';
+  COMMENT = 'Underwriting Submission Intelligence example [snow-packs:underwriting-submission-intelligence@2026-11]';
 GRANT OWNERSHIP ON WAREHOUSE QUORVANE_WH TO ROLE QUORVANE_DEMO_ROLE;
 
-CREATE DATABASE IF NOT EXISTS UNDERWRITING_SUBMISSION_DEMO COMMENT = 'Underwriting Submission Intelligence example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS UNDERWRITING_SUBMISSION_DEMO COMMENT = 'Underwriting Submission Intelligence example (synthetic data) [snow-packs:underwriting-submission-intelligence@2026-11]';
 GRANT OWNERSHIP ON DATABASE UNDERWRITING_SUBMISSION_DEMO TO ROLE QUORVANE_DEMO_ROLE;
 
 -- Cortex AI functions, Cortex Search, Cortex Analyst, and Cortex Agents.
@@ -46,8 +50,8 @@ GRANT USAGE ON INTEGRATION QUORVANE_GIT_API TO ROLE QUORVANE_DEMO_ROLE;
 USE ROLE QUORVANE_DEMO_ROLE;
 USE WAREHOUSE QUORVANE_WH;
 USE DATABASE UNDERWRITING_SUBMISSION_DEMO;
-CREATE SCHEMA IF NOT EXISTS UW  COMMENT = 'Submissions, documents, extraction, scoring';
-CREATE SCHEMA IF NOT EXISTS APP COMMENT = 'Underwriter decisions and AI drafts written by the app';
+CREATE SCHEMA IF NOT EXISTS UW  COMMENT = 'Submissions, documents, extraction, scoring [snow-packs:underwriting-submission-intelligence@2026-11]';
+CREATE SCHEMA IF NOT EXISTS APP COMMENT = 'Underwriter decisions and AI drafts written by the app [snow-packs:underwriting-submission-intelligence@2026-11]';
 USE SCHEMA UW;
 
 -- 2. Load synthetic files from the repository ----------------------------------
@@ -347,3 +351,7 @@ CREATE OR REPLACE TABLE APP.AI_DRAFTS (
 SELECT appetite, COUNT(*) AS submissions, ROUND(AVG(fit_score), 1) AS avg_fit FROM SUBMISSION_SCORES GROUP BY 1 ORDER BY 1;
 SELECT submission_id, insured_name, fit_score, fifo_position, appetite, missing_items, appetite_reasons
 FROM SUBMISSION_SCORES ORDER BY fit_score DESC LIMIT 10;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

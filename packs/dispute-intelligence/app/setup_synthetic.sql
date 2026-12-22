@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"dispute-intelligence","version":"2026-11","event":"setup","script":"app/setup_synthetic.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Chargeback & Dispute Intelligence — setup_synthetic.sql  (sample mode: no listing)
 -- ----------------------------------------------------------------------------
@@ -16,10 +20,12 @@
 --   DISPUTE_SV (semantic view), DISPUTE_REPORTS, DISPUTE_DATA_SOURCE_INFO, DISPUTE_AGENT.
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS SNOWPACK_DISPUTE_INTEL;
+CREATE DATABASE IF NOT EXISTS SNOWPACK_DISPUTE_INTEL
+  COMMENT = 'Snow Packs: Chargeback & Dispute Intelligence (database) [snow-packs:dispute-intelligence@2026-11]';
 CREATE SCHEMA IF NOT EXISTS SNOWPACK_DISPUTE_INTEL.CORE
-  COMMENT = 'Chargeback & Dispute Intelligence: card dispute / chargeback benchmarking';
-CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_DISPUTE_INTEL_WH WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE;
+  COMMENT = 'Chargeback & Dispute Intelligence: card dispute / chargeback benchmarking [snow-packs:dispute-intelligence@2026-11]';
+CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_DISPUTE_INTEL_WH WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE
+  COMMENT = 'Snow Packs: Chargeback & Dispute Intelligence (warehouse) [snow-packs:dispute-intelligence@2026-11]';
 USE WAREHOUSE SNOWPACK_DISPUTE_INTEL_WH;
 USE SCHEMA SNOWPACK_DISPUTE_INTEL.CORE;
 
@@ -230,3 +236,7 @@ CREATE OR REPLACE AGENT DISPUTE_AGENT
     DisputeIntelligence:
       semantic_view: SNOWPACK_DISPUTE_INTEL.CORE.DISPUTE_SV
   $$;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

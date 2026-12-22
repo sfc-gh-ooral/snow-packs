@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"cross-border-fx","version":"2026-11","event":"setup","script":"app/setup_synthetic.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Cross-Border & FX — setup_synthetic.sql  (TRY mode: no listing needed)
 -- ----------------------------------------------------------------------------
@@ -21,10 +25,13 @@
 --   CROSS_BORDER_REPORTS, CROSS_BORDER_DATA_SOURCE_INFO, CROSS_BORDER_AGENT.
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS SNOWPACK_CROSS_BORDER_FX;
-CREATE SCHEMA IF NOT EXISTS SNOWPACK_CROSS_BORDER_FX.CORE;
+CREATE DATABASE IF NOT EXISTS SNOWPACK_CROSS_BORDER_FX
+  COMMENT = 'Snow Packs: Cross-Border & FX (database) [snow-packs:cross-border-fx@2026-11]';
+CREATE SCHEMA IF NOT EXISTS SNOWPACK_CROSS_BORDER_FX.CORE
+  COMMENT = 'Snow Packs: Cross-Border & FX (schema) [snow-packs:cross-border-fx@2026-11]';
 CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_CROSS_BORDER_FX_WH
-  WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE;
+  WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE
+  COMMENT = 'Snow Packs: Cross-Border & FX (warehouse) [snow-packs:cross-border-fx@2026-11]';
 USE WAREHOUSE SNOWPACK_CROSS_BORDER_FX_WH;
 USE SCHEMA SNOWPACK_CROSS_BORDER_FX.CORE;
 
@@ -194,3 +201,7 @@ CREATE OR REPLACE AGENT CROSS_BORDER_AGENT
     CrossBorderFX:
       semantic_view: SNOWPACK_CROSS_BORDER_FX.CORE.CROSS_BORDER_SV
   $$;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

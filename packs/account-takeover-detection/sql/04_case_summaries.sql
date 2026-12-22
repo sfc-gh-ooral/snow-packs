@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"account-takeover-detection","version":"2026-11","event":"demo","script":"sql/04_case_summaries.sql"}';
+-- [/snow-packs:tracking]
 -- Account Takeover Detection: Cortex AI_COMPLETE drafts a case summary for the top alerts.
 -- Runs once for the top 20 alerts and stores the results, so model cost stays small and bounded.
 -- If this model is not available to your account, run SHOW CORTEX BASE MODELS and pick another.
@@ -37,3 +41,7 @@ SELECT customer_id, alert_rank, CURRENT_TIMESTAMP() AS generated_at,
     || facts
   ), '" ') AS case_summary  -- the model sometimes wraps its answer in quotes
 FROM facts;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"loss-triangle-suite","version":"2026-11","event":"demo","script":"sql/cortex-agent.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Cortex Agent — Loss Triangle Actuarial Assistant
 -- ============================================================================
@@ -164,3 +168,7 @@ FROM (
 LATERAL FLATTEN(input => r.resp:content) f
 WHERE f.value:type::STRING = 'text'
 LIMIT 1;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

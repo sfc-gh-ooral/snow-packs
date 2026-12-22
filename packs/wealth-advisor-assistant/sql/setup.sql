@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"wealth-advisor-assistant","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Wealth Advisor Assistant: Snowflake setup
 -- Synthetic data only. Illustrative logic; not investment, tax, or compliance advice.
@@ -38,10 +42,10 @@ GRANT ROLE WAA_SUPERVISOR TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS WAA_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Wealth Advisor Assistant example';
+  COMMENT = 'Wealth Advisor Assistant example [snow-packs:wealth-advisor-assistant@2026-11]';
 GRANT OWNERSHIP ON WAREHOUSE WAA_WH TO ROLE WAA_DEMO_ROLE;
 
-CREATE DATABASE IF NOT EXISTS WEALTH_ADVISOR_DEMO COMMENT = 'Wealth Advisor Assistant example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS WEALTH_ADVISOR_DEMO COMMENT = 'Wealth Advisor Assistant example (synthetic data) [snow-packs:wealth-advisor-assistant@2026-11]';
 GRANT OWNERSHIP ON DATABASE WEALTH_ADVISOR_DEMO TO ROLE WAA_DEMO_ROLE;
 
 -- Cortex AI functions, Cortex Agents, and Cortex Search for the owner and personas.
@@ -65,8 +69,8 @@ GRANT USAGE ON INTEGRATION WAA_GIT_API TO ROLE WAA_DEMO_ROLE;
 USE ROLE WAA_DEMO_ROLE;
 USE WAREHOUSE WAA_WH;
 USE DATABASE WEALTH_ADVISOR_DEMO;
-CREATE SCHEMA IF NOT EXISTS BOOK COMMENT = 'Advisor book of business (synthetic)';
-CREATE SCHEMA IF NOT EXISTS APP  COMMENT = 'App-written records: AI interaction log, advisor actions';
+CREATE SCHEMA IF NOT EXISTS BOOK COMMENT = 'Advisor book of business (synthetic) [snow-packs:wealth-advisor-assistant@2026-11]';
+CREATE SCHEMA IF NOT EXISTS APP  COMMENT = 'App-written records: AI interaction log, advisor actions [snow-packs:wealth-advisor-assistant@2026-11]';
 USE SCHEMA BOOK;
 
 -- 2a. Load the synthetic CSVs from the public repository ---------------------
@@ -524,3 +528,7 @@ USE ROLE WAA_ADVISOR_B;  SELECT 'Advisor B' AS persona, COUNT(*) AS households F
 USE ROLE WAA_BRANCH_MGR; SELECT 'Branch manager' AS persona, COUNT(*) AS households FROM BOOK.HOUSEHOLDS;
 USE ROLE WAA_DEMO_ROLE;
 SELECT action_type, COUNT(*) FROM BOOK.NEXT_BEST_ACTIONS WHERE advisor_id = 'ADV001' GROUP BY 1 ORDER BY 1;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"workforce-intelligence","version":"2026-11","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Workforce Intelligence: cleanup
 -- Drops everything sql/setup.sql created. Dropping the database removes its
@@ -17,3 +21,7 @@ DROP ROLE IF EXISTS WORKFORCE_DEMO_ROLE;
 
 -- If you registered a key pair only for this example, also run:
 -- ALTER USER <YOUR_USER> UNSET RSA_PUBLIC_KEY_2;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"insurance-sales-agent","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Insurance Sales Performance Agent: Snowflake setup
 --
@@ -22,11 +26,12 @@ USE ROLE ACCOUNTADMIN;
 -- ---------------------------------------------------------------------------
 CREATE WAREHOUSE IF NOT EXISTS INSURANCE_SALES_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Insurance Sales Performance Agent example (synthetic data)';
+  COMMENT = 'Insurance Sales Performance Agent example (synthetic data) [snow-packs:insurance-sales-agent@2026-11]';
 
 CREATE DATABASE IF NOT EXISTS INSURANCE_SALES_DB
-  COMMENT = 'Insurance Sales Performance Agent example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS INSURANCE_SALES_DB.SALES;
+  COMMENT = 'Insurance Sales Performance Agent example (synthetic data) [snow-packs:insurance-sales-agent@2026-11]';
+CREATE SCHEMA IF NOT EXISTS INSURANCE_SALES_DB.SALES
+  COMMENT = 'Snow Packs: Insurance Sales Performance Agent (schema) [snow-packs:insurance-sales-agent@2026-11]';
 
 -- INSURANCE_SALES_DEMO_ROLE: the app's role. Sees every territory (regional
 -- director view). INSURANCE_SALES_REP_ROLE: a field rep who sees only the
@@ -410,3 +415,7 @@ SELECT 'DEALERS' AS T, COUNT(*) AS N FROM DEALERS UNION ALL
 SELECT 'CONTRACTS_SOLD', COUNT(*) FROM CONTRACTS_SOLD UNION ALL
 SELECT 'CLAIMS', COUNT(*) FROM CLAIMS UNION ALL
 SELECT 'DEALER_PRODUCT_MONTHLY', COUNT(*) FROM DEALER_PRODUCT_MONTHLY;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

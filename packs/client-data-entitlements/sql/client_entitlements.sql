@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"client-data-entitlements","version":"2026-11","event":"demo","script":"sql/client_entitlements.sql"}';
+-- [/snow-packs:tracking]
 /*
 ================================================================================
  CLIENT DATA ENTITLEMENTS FOR WEALTH MANAGEMENT - DEMO SCRIPT
@@ -45,11 +49,14 @@ SET demo_role = 'ACCOUNTADMIN';
 USE ROLE IDENTIFIER($demo_role);
 
 CREATE WAREHOUSE IF NOT EXISTS ENT_WH
-    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: Client Data Entitlements (warehouse) [snow-packs:client-data-entitlements@2026-11]';
 USE WAREHOUSE ENT_WH;
 
-CREATE OR REPLACE DATABASE ENT_DEMO_DB;
-CREATE SCHEMA IF NOT EXISTS ENT_DEMO_DB.WEALTH;
+CREATE OR REPLACE DATABASE ENT_DEMO_DB
+  COMMENT = 'Snow Packs: Client Data Entitlements (database) [snow-packs:client-data-entitlements@2026-11]';
+CREATE SCHEMA IF NOT EXISTS ENT_DEMO_DB.WEALTH
+  COMMENT = 'Snow Packs: Client Data Entitlements (schema) [snow-packs:client-data-entitlements@2026-11]';
 USE SCHEMA ENT_DEMO_DB.WEALTH;
 
 -- [step:roles]
@@ -514,3 +521,7 @@ USE ROLE IDENTIFIER($demo_role);
 -- If you created the least-privilege role, an administrator removes it:
 -- USE ROLE ACCOUNTADMIN;
 -- DROP ROLE IF EXISTS ENT_DEMO_ROLE;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

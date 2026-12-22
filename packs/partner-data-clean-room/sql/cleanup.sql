@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"partner-data-clean-room","version":"2026-12","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Partner Data Clean Room: cleanup
 -- Removes everything sql/setup.sql created. Safe to run more than once.
@@ -18,3 +22,7 @@ SHOW SHARES LIKE 'PDCR%';
 SHOW DATABASES LIKE 'PARTNER_CLEAN_ROOM_DEMO';
 SHOW WAREHOUSES LIKE 'PDCR_WH';
 SHOW ROLES LIKE 'PDCR%';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

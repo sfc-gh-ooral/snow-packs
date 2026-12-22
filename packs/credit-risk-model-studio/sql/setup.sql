@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"credit-risk-model-studio","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Credit Risk Model Studio: Snowflake setup
 -- Synthetic data and an illustrative default model only. Not a validated credit
@@ -46,12 +50,16 @@ GRANT EXECUTE TASK ON ACCOUNT TO ROLE CREDIT_RISK_STUDIO_ROLE;           -- run 
 USE ROLE SYSADMIN;
 CREATE WAREHOUSE IF NOT EXISTS CREDIT_RISK_STUDIO_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Credit Risk Model Studio example';
-CREATE DATABASE IF NOT EXISTS CREDIT_RISK_STUDIO COMMENT = 'Credit Risk Model Studio example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS CREDIT_RISK_STUDIO.RAW;
-CREATE SCHEMA IF NOT EXISTS CREDIT_RISK_STUDIO.FEATURES;
-CREATE SCHEMA IF NOT EXISTS CREDIT_RISK_STUDIO.ML;
-CREATE SCHEMA IF NOT EXISTS CREDIT_RISK_STUDIO.APP;
+  COMMENT = 'Credit Risk Model Studio example [snow-packs:credit-risk-model-studio@2026-11]';
+CREATE DATABASE IF NOT EXISTS CREDIT_RISK_STUDIO COMMENT = 'Credit Risk Model Studio example (synthetic data) [snow-packs:credit-risk-model-studio@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CREDIT_RISK_STUDIO.RAW
+  COMMENT = 'Snow Packs: Credit Risk Model Studio (schema) [snow-packs:credit-risk-model-studio@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CREDIT_RISK_STUDIO.FEATURES
+  COMMENT = 'Snow Packs: Credit Risk Model Studio (schema) [snow-packs:credit-risk-model-studio@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CREDIT_RISK_STUDIO.ML
+  COMMENT = 'Snow Packs: Credit Risk Model Studio (schema) [snow-packs:credit-risk-model-studio@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CREDIT_RISK_STUDIO.APP
+  COMMENT = 'Snow Packs: Credit Risk Model Studio (schema) [snow-packs:credit-risk-model-studio@2026-11]';
 
 GRANT USAGE, OPERATE ON WAREHOUSE CREDIT_RISK_STUDIO_WH TO ROLE CREDIT_RISK_STUDIO_ROLE;
 GRANT USAGE ON DATABASE CREDIT_RISK_STUDIO TO ROLE CREDIT_RISK_STUDIO_ROLE;
@@ -579,3 +587,7 @@ GROUP BY 1;
 SELECT COUNT(*) AS ACTIVE_LOANS, ROUND(SUM(BALANCE), 2) AS BALANCE FROM PORTFOLIO_ACTIVE;
 SELECT MONTH, PSI FROM PSI_BY_MONTH WHERE FEATURE = 'UTILIZATION' ORDER BY MONTH;
 SELECT MODEL_VERSION, PAYLOAD:oot:auc::FLOAT AS OOT_AUC FROM CREDIT_RISK_STUDIO.ML.MODEL_EVAL;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

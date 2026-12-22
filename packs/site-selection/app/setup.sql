@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"site-selection","version":"2026-11","event":"setup","script":"app/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Geographic Expansion & Site Selection — setup.sql  (DEPLOY mode: real category demand)
 -- ----------------------------------------------------------------------------
@@ -20,14 +24,17 @@
 -- ============================================================================
 
 -- 0a. Dedicated, isolated home: database, schema, and warehouse ---------------
-CREATE DATABASE IF NOT EXISTS SNOWPACK_SITE_SELECTION;
-CREATE SCHEMA IF NOT EXISTS SNOWPACK_SITE_SELECTION.CORE;
-CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_SITE_SELECTION_WH WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE;
+CREATE DATABASE IF NOT EXISTS SNOWPACK_SITE_SELECTION
+  COMMENT = 'Snow Packs: Geographic Expansion & Site Selection (database) [snow-packs:site-selection@2026-11]';
+CREATE SCHEMA IF NOT EXISTS SNOWPACK_SITE_SELECTION.CORE
+  COMMENT = 'Snow Packs: Geographic Expansion & Site Selection (schema) [snow-packs:site-selection@2026-11]';
+CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_SITE_SELECTION_WH WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE
+  COMMENT = 'Snow Packs: Geographic Expansion & Site Selection (warehouse) [snow-packs:site-selection@2026-11]';
 USE WAREHOUSE SNOWPACK_SITE_SELECTION_WH;
 USE SCHEMA SNOWPACK_SITE_SELECTION.CORE;
 
 CREATE SCHEMA IF NOT EXISTS SNOWPACK_SITE_SELECTION.CORE
-  COMMENT = 'Geographic Expansion & Site Selection: metro x category white-space / expansion benchmarking';
+  COMMENT = 'Geographic Expansion & Site Selection: metro x category white-space / expansion benchmarking [snow-packs:site-selection@2026-11]';
 USE SCHEMA SNOWPACK_SITE_SELECTION.CORE;
 
 -- 0. Type-switch drops: CATEGORY_DEMAND is a VIEW here but a TABLE in
@@ -233,3 +240,7 @@ CREATE OR REPLACE AGENT SITE_SELECTION_AGENT
     SiteSelection:
       semantic_view: SNOWPACK_SITE_SELECTION.CORE.SITE_SELECTION_SV
   $$;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

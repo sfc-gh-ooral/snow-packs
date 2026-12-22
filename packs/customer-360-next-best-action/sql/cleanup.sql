@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"customer-360-next-best-action","version":"2026-11","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Customer 360 and Next Best Action: cleanup
 -- Drops everything sql/setup.sql created: the database (tables, views, Dynamic
@@ -16,3 +20,7 @@ DROP ROLE IF EXISTS C360_ROLE;
 SHOW DATABASES LIKE 'CUSTOMER_360_NBA';
 SHOW WAREHOUSES LIKE 'C360_WH';
 SHOW ROLES LIKE 'C360%';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]
