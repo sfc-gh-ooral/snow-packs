@@ -16,7 +16,7 @@ For catalog additions, follow [CONTRIBUTING.md](../CONTRIBUTING.md), complete ev
 - [ ] No customer names, logos, data, identifiers, identifiable business logic, or secrets (including history, screenshots, and URLs).
 - [ ] Named owner and last-reviewed date are present.
 - [ ] Validation notes include test dates and environments; limitations, costs, and cleanup are documented.
-- [ ] One `packs.json` entry and the matching README catalog row are added/updated.
+- [ ] One `packs.json` entry and its industry/vertical metadata are added or updated.
 - [ ] Links were verified while signed out; restricted links are labeled and enforce access at the destination.
 - [ ] `demoUrl` is empty if no hosted example exists; no temporary login URLs are included.
 - [ ] Pack licensing and disclaimer are documented.

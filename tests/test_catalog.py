@@ -684,15 +684,19 @@ class CatalogTests(unittest.TestCase):
                 offsets = self.page.evaluate("() => [...document.querySelectorAll('.available-card')].map(card => Math.round(card.querySelector('h3').getBoundingClientRect().top - card.getBoundingClientRect().top))")
                 self.assertEqual(len(set(offsets)), 1, offsets)
 
-    def test_readme_catalog_matches_json(self):
+    def test_readme_summarizes_verticals_without_duplicating_the_pack_catalog(self):
         readme = (ROOT / "README.md").read_text()
-        for pack in self.published:
-            rows = [line for line in readme.splitlines() if line.startswith("|") and f'**{pack["title"]}' in line]
-            self.assertEqual(len(rows), 1)
-            for field in ["industry", "function", "pagesUrl", "repoUrl"]:
-                self.assertIn(pack[field], rows[0])
-            if pack.get("workInProgress"):
-                self.assertIn("Work in progress", rows[0])
+        verticals = json.loads((ROOT / "verticals.json").read_text())
+        self.assertIn("| Vertical | Status | Industries | Catalog |", readme)
+        for vertical_id, vertical in verticals.items():
+            self.assertIn(vertical["title"], readme)
+            # The vertical's own name is not repeated as one of its industries (same rule as the home page card).
+            self.assertIn(", ".join(i for i in vertical["industries"] if i != vertical["title"]), readme)
+            self.assertIn(f"https://sfc-gh-ooral.github.io/snow-packs/{vertical_id}/", readme)
+            self.assertIn("Live" if vertical["status"] == "live" else "Coming soon", readme)
+        self.assertNotIn("[Local example setup]", readme)
+        self.assertNotIn("The Loss Triangle, Contact Driver,", readme)
+        self.assertNotIn("**48 packs", readme)
         self.assertTrue((ROOT / ".nojekyll").exists())
 
 
