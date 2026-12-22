@@ -277,6 +277,48 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(page.evaluate("document.documentElement.scrollWidth > document.documentElement.clientWidth"), False)
             self.assertEqual((failures, errors), ([], []))
 
+    def test_coming_soon_pages_use_their_card_colour_and_stay_readable_in_both_themes(self):
+        tokens_js = """() => { const s = getComputedStyle(document.body); const g = n => s.getPropertyValue(n).trim();
+            return {accent: g('--accent'), navy: g('--navy'), blue: g('--blue'), bg: g('--bg'), card: g('--card'), surface: g('--surface'),
+                    tag: g('--tag'), text: g('--text'), muted: g('--muted'),
+                    front: getComputedStyle(document.querySelector('.stack-front')).backgroundColor,
+                    mark: getComputedStyle(document.querySelector('.mark')).backgroundColor}; }"""
+
+        def lum(hex_):
+            hex_ = hex_.lstrip("#")
+            r, g, b = (int(hex_[i:i + 2], 16) / 255 for i in (0, 2, 4))
+            lin = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+        def contrast(a, b):
+            x, y = sorted((lum(a), lum(b)), reverse=True)
+            return (x + 0.05) / (y + 0.05)
+
+        rgb = lambda value: "#" + "".join(f"{int(float(n)):02x}" for n in re.findall(r"[\d.]+", value)[:3])
+        soon = {k: v for k, v in self.verticals.items() if v["status"] == "soon"}
+        self.assertTrue(soon)
+        finserv_page, _, _ = self.open("finserv/")
+        finserv_accent = finserv_page.evaluate(tokens_js)["accent"]
+        for scheme in ("light", "dark"):
+            accents = {}
+            for vid, vertical in soon.items():
+                page, failures, errors = self.open(f"{vid}/", 1440, scheme)
+                t = page.evaluate(tokens_js)
+                where = f"{vid} {scheme}"
+                if scheme == "light":
+                    self.assertEqual(t["blue"].lower(), vertical["color"].lower(), f"{where}: accent colour is the card colour")
+                self.assertNotEqual(t["accent"], finserv_accent, f"{where}: still the Financial Services blue")
+                self.assertEqual(rgb(t["mark"]), "#29b5e8", f"{where}: the logo stays Snowflake Blue")
+                self.assertEqual(rgb(t["front"]), t["navy"].lower(), where)
+                for name, (fg, bg, need) in {"accent on page": (t["accent"], t["bg"], 4.5), "accent on card": (t["accent"], t["card"], 4.5),
+                                             "accent on surface": (t["accent"], t["surface"], 4.5), "accent on tag": (t["accent"], t["tag"], 4.5),
+                                             "white on button": ("#ffffff", t["navy"], 4.5), "text on page": (t["text"], t["bg"], 7),
+                                             "muted on page": (t["muted"], t["bg"], 4.5)}.items():
+                    self.assertGreaterEqual(contrast(fg, bg), need, f"{where}: {name} {fg} on {bg} = {contrast(fg, bg):.2f}")
+                self.assertEqual((failures, errors), ([], []), where)
+                accents[vid] = t["accent"]
+            self.assertEqual(len(set(accents.values())), len(accents), f"{scheme}: every vertical page has its own accent: {accents}")
+
     def test_footer_license_link_resolves_from_every_page(self):
         for path in ["", *[f"{vid}/" for vid in self.verticals]]:
             page, _, _ = self.open(path)
