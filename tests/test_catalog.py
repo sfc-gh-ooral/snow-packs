@@ -690,7 +690,8 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("| Vertical | Status | Industries | Catalog |", readme)
         for vertical_id, vertical in verticals.items():
             self.assertIn(vertical["title"], readme)
-            self.assertIn(", ".join(vertical["industries"]), readme)
+            # The vertical's own name is not repeated as one of its industries (same rule as the home page card).
+            self.assertIn(", ".join(i for i in vertical["industries"] if i != vertical["title"]), readme)
             self.assertIn(f"https://sfc-gh-ooral.github.io/snow-packs/{vertical_id}/", readme)
             self.assertIn("Live" if vertical["status"] == "live" else "Coming soon", readme)
         self.assertNotIn("[Local example setup]", readme)

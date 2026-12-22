@@ -12,7 +12,7 @@ Packs are tagged by **industry**; industries are grouped into broader **vertical
 
 | Vertical | Status | Industries | Catalog |
 | --- | --- | --- | --- |
-| **Financial Services** | Live | Banking, Payments, Financial Services, Insurance, Wealth Management, Capital Markets, Asset Management | [Open catalog](https://sfc-gh-ooral.github.io/snow-packs/finserv/) |
+| **Financial Services** | Live | Banking, Payments, Insurance, Wealth Management, Capital Markets, Asset Management | [Open catalog](https://sfc-gh-ooral.github.io/snow-packs/finserv/) |
 | **Energy and Utilities** | Coming soon | Energy, Utilities, Oil and Gas | [Open catalog](https://sfc-gh-ooral.github.io/snow-packs/energy/) |
 | **Healthcare and Life Sciences** | Coming soon | Healthcare, Life Sciences, Pharma | [Open catalog](https://sfc-gh-ooral.github.io/snow-packs/hcls/) |
 | **Manufacturing and Industrial** | Coming soon | Manufacturing, Industrial, Automotive | [Open catalog](https://sfc-gh-ooral.github.io/snow-packs/manufacturing/) |
