@@ -56,6 +56,8 @@ body.home-root .mark { background: #29b5e8; }  /* the logo stays Snowflake Blue 
 .industry-tile.is-live:hover .collage img:nth-child(1) { transform: rotate(-6deg) translateY(-4px); }
 .industry-tile.is-live:hover .collage img:nth-child(3) { transform: rotate(7deg) translateY(-4px); }
 
+.industries-others .live-cta { background: color-mix(in srgb, var(--tile) 80%, #000); }
+
 /* Coming-soon page art */
 .soon-art .soon-icon { width: 44px; height: 44px; color: var(--blue); margin: 14px 0 6px; }
 

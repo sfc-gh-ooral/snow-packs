@@ -73,6 +73,91 @@ def copy_docs(pack, dest):
     shutil.copytree(root, dest, ignore=shutil.ignore_patterns(*ignore))
 
 
+def _rgb(hex_):
+    hex_ = hex_.lstrip("#")
+    return tuple(int(hex_[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def _hex(rgb):
+    return "#" + "".join(f"{max(0, min(255, round(c))):02x}" for c in rgb)
+
+
+def _tint(tile, base, amount):
+    """`base` with `amount` (0 to 1) of the vertical's colour mixed in."""
+    a, b = _rgb(base), _rgb(tile)
+    return _hex(tuple(x * (1 - amount) + y * amount for x, y in zip(a, b)))
+
+
+def _luminance(hex_):
+    def lin(c):
+        c /= 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(c) for c in _rgb(hex_))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _contrast(a, b):
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _shift(color, target, against, need):
+    """Move `color` toward `target` (black or white) until it has `need`:1 contrast against every colour in `against`."""
+    for step in range(0, 101):
+        candidate = _tint(target, color, step / 100)
+        if all(_contrast(candidate, other) >= need for other in against):
+            return candidate
+    return target
+
+
+def palette(tile):
+    """Colour tokens for a vertical's pages, derived from its card colour, in light and dark.
+    Text colours are shifted until they reach WCAG AA (4.5:1) against the backgrounds they sit on."""
+    white, black = "#ffffff", "#000000"
+    light = {"surface": _tint(tile, white, .06), "line": _tint(tile, white, .22), "tag": _tint(tile, white, .12),
+             "tint": _tint(tile, white, .14)}
+    light["accent"] = _shift(tile, black, [white, light["surface"], light["tag"]], 4.8)
+    light["navy"] = _shift(tile, black, [white], 5.0)
+    light["blue"] = tile
+    light["art"] = _tint(tile, white, .65)
+    light["back"], light["middle"] = _tint(tile, white, .30), _tint(tile, white, .15)
+    light["back_line"], light["middle_line"] = _tint(tile, white, .45), _tint(tile, white, .35)
+    dark = {"bg": _tint(tile, black, .12), "surface": _tint(tile, black, .17), "card": _tint(tile, black, .21),
+            "line": _tint(tile, black, .34), "tag": _tint(tile, black, .30), "tint": _tint(tile, black, .26)}
+    backgrounds = [dark["bg"], dark["surface"], dark["card"], dark["tag"]]
+    dark["accent"] = _shift(tile, white, backgrounds, 6.0)
+    dark["navy"] = light["navy"]
+    dark["blue"] = _shift(tile, white, [dark["bg"]], 3.0)
+    dark["art"] = light["art"]
+    dark["back"], dark["middle"] = _tint(tile, black, .55), _tint(tile, black, .42)
+    dark["back_line"], dark["middle_line"] = _tint(tile, white, .30), _tint(tile, white, .38)
+    return light, dark
+
+
+def palette_css(tile):
+    light, dark = palette(tile)
+
+    def tokens(c, with_bg):
+        names = {"--surface": "surface", "--line": "line", "--tag": "tag", "--hero-tint": "tint", "--accent": "accent",
+                 "--navy": "navy", "--blue": "blue", "--art-light": "art"}
+        if with_bg:
+            names.update({"--bg": "bg", "--card": "card"})
+        return " ".join(f"{name}: {c[key]};" for name, key in names.items())
+
+    def art(c):
+        return (f"body.soon-page .stack-back {{ background: {c['back']}; border-color: {c['back_line']}; }} "
+                f"body.soon-page .stack-middle {{ background: {c['middle']}; border-color: {c['middle_line']}; }}")
+
+    return (f"body.soon-page {{ {tokens(light, False)} }}\n"
+            f"{art(light)}\n"
+            "body.soon-page .stack-front { background: var(--navy); border-color: color-mix(in srgb, var(--navy) 80%, #fff); }\n"
+            "body.soon-page .mark { background: #29b5e8; }\n"
+            "body.soon-page .art-label, body.soon-page .art-bottom i, body.soon-page .soon-icon { color: var(--art-light); }\n"
+            "body.soon-page .art-hex { background: var(--art-light); }\n"
+            "body.soon-page .art-divider { border-top-color: color-mix(in srgb, var(--navy) 60%, #fff); }\n"
+            f"@media (prefers-color-scheme: dark) {{ body.soon-page {{ {tokens(dark, True)} }} {art(dark)} }}")
+
+
 def esc(text):
     return html.escape(str(text), quote=True)
 
@@ -145,7 +230,8 @@ def soon_page(soon_html, index_html, packs, verticals, vid):
     tiles = "".join(tile_html(k, v, packs, "../", collage) for k, v in others)
     values = {"{{ID}}": vid, "{{TITLE}}": esc(vertical["title"]), "{{TAGLINE}}": esc(vertical["tagline"]),
               "{{BLURB}}": esc(vertical["blurb"]), "{{COLOR}}": esc(vertical["color"]), "{{ICON}}": esc(vertical["icon"]),
-              "{{SHORT_UPPER}}": esc(vertical["short"].upper())}
+              "{{SHORT_UPPER}}": esc(vertical["short"].upper()),
+              "{{PALETTE}}": palette_css(vertical["color"]), "{{NAVY}}": palette(vertical["color"])[0]["navy"]}
     page = soon_html
     for key, value in values.items():
         page = page.replace(key, value)
