@@ -183,7 +183,7 @@ In `BUILD-GUIDE.md`, in the pack folder root (`packs/<id>/`):
 - [ ] Checked the hosted example signed out: every script and stylesheet loads (no 404s) and the app renders.
 - [ ] Met every item in [Design and polish](#design-and-polish).
 - [ ] `.github/CODEOWNERS` has a `/packs/<id>/` line with at least two Snowflake employees.
-- [ ] The pull request adds the pack folder, the CODEOWNERS line, the `packs.json` entry, 2 to 8 card images, the README catalog row, and the updated counts in `tests/test_catalog.py`.
+- [ ] The pull request adds the pack folder, the CODEOWNERS line, the `packs.json` entry, 2 to 8 card images, and updated counts in `tests/test_catalog.py`.
 - [ ] If the pack's industry was coming soon, its vertical in `verticals.json` is now `live`.
 
 ## 11. Add your pack to the catalog
@@ -194,7 +194,6 @@ A new pack is **one pull request** to [snow-packs](https://github.com/sfc-gh-oor
 2. The `/packs/<id>/` line in `.github/CODEOWNERS` (see section 2).
 3. One object in [`packs.json`](packs.json) using the schema below.
 4. **2 to 8 card preview screenshots** of your app's key screens (main dashboard first), saved as `assets/packs/<id>-1.jpg`, `<id>-2.jpg`, and so on: 16:10, 960×600, ideally under 100 KB each, with alt text in `packs.json`. Readers see them in a carousel when they hover or tap **Preview** on your card (cards with a `demoUrl` show **Try it!** instead) and in the pack's details. They live in this repository, so the catalog never loads outside images.
-5. One matching row in the **Catalog** table in [`README.md`](README.md).
 6. The updated hard-coded counts in `tests/test_catalog.py`, as earlier pack additions did.
 7. If your industry is coming soon, its vertical flipped to `live` in [`verticals.json`](verticals.json).
 
@@ -202,7 +201,7 @@ Pull requests run the catalog tests plus a build and checks for only the pack fo
 
 Before you open the pull request, serve the site locally with `python3 -m http.server 8000 --bind 127.0.0.1` and check search, filters, empty results, keyboard navigation, narrow layout, and both color schemes. In the pull request, complete the checklist and note any skipped **Should** items or limitations.
 
-**One JSON entry updates the catalog:** cards, filters, counts, and search. The README table is a separate human-readable mirror because GitHub Markdown cannot render `packs.json`.
+**One JSON entry updates the pack catalog:** cards, filters, counts, and search. The README links readers to the interactive catalog and summarizes the verticals.
 
 Not ready to build yet? Use [the proposal form](https://github.com/sfc-gh-ooral/snow-packs/issues/new?template=pack-proposal.md).
 
