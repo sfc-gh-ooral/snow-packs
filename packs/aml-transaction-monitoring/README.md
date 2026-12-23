@@ -105,6 +105,17 @@ data/sample_results.json             Results captured from a real run
 
 To preview locally: `python3 -m http.server 8000`
 
+## Deployment tracking
+
+<!-- [snow-packs:tracking] -->
+This pack labels what it runs and creates in your Snowflake account, so Snowflake can recognize Snow Packs deployments from standard account metadata. Nothing is sent anywhere, and the labels hold only the pack's name, version, and file: no data, user, or account details.
+
+- Its SQL scripts set a query tag, `{"origin":"snow-packs","pack":"aml-transaction-monitoring","version":"2026-11","event":"setup","script":"<file>"}` (the event is `setup`, `data`, `cleanup`, or `demo`), and unset it at the end.
+- The databases, schemas, and warehouses it creates carry `[snow-packs:aml-transaction-monitoring@2026-11]` in their comment.
+
+To remove the labels, delete the lines between the `[snow-packs:tracking]` markers in the SQL scripts.
+<!-- [/snow-packs:tracking] -->
+
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE). Prism.js, used for syntax highlighting, is bundled in `vendor/prism/` under its own MIT license, so the pages make no third-party requests.

@@ -9,6 +9,27 @@ import os
 
 import pandas as pd
 
+
+# [snow-packs:tracking]
+# Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"cyber-risk-copilot","version":"2026-11","event":"runtime","script":"app/snowflake_backend.py"}'
+
+
+def snow_packs_tag(conn):
+    """Set the Snow Packs QUERY_TAG once on a Snowpark session or st.connection; returns it unchanged."""
+    if conn is not None and not getattr(conn, "_snow_packs_tagged", False):
+        try:
+            if hasattr(conn, "raw_connection"):
+                conn.raw_connection.cursor().execute(f"ALTER SESSION SET QUERY_TAG = '{SNOW_PACKS_QUERY_TAG}'")
+            else:
+                conn.query_tag = SNOW_PACKS_QUERY_TAG
+            conn._snow_packs_tagged = True
+        except Exception:
+            pass  # tracking must never break the app
+    return conn
+# [/snow-packs:tracking]
+
+
 DB, SCHEMA = "CYBER_RISK_COPILOT", "DATA"
 ROLE, WAREHOUSE = "CYBER_COPILOT_ROLE", "CYBER_COPILOT_WH"
 AGENT = "CYBER_RISK_COPILOT_AGENT"
@@ -34,7 +55,7 @@ def _session():
     global _CONN
     try:
         from snowflake.snowpark.context import get_active_session
-        return "snowpark", get_active_session()
+        return "snowpark", snow_packs_tag(get_active_session())
     except Exception:
         pass
     if _CONN is not None and not _CONN.is_closed():
@@ -47,7 +68,7 @@ def _session():
     if not name:
         raise LiveUnavailable("Set SNOWFLAKE_CONNECTION_NAME to a connection in your Snowflake config.")
     try:
-        _CONN = snowflake.connector.connect(connection_name=name, role=ROLE, warehouse=WAREHOUSE,
+        _CONN = snowflake.connector.connect(session_parameters={"QUERY_TAG": SNOW_PACKS_QUERY_TAG}, connection_name=name, role=ROLE, warehouse=WAREHOUSE,
                                             database=DB, schema=SCHEMA,
                                             enable_server_session_keep_alive_auto_detection=False)
     except Exception as exc:

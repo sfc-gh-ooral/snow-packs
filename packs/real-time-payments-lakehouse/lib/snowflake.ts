@@ -2,6 +2,11 @@
 // Every statement uses bind variables; nothing user-supplied is concatenated into SQL.
 import snowflake from 'snowflake-sdk';
 
+// [snow-packs:tracking]
+// Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"real-time-payments-lakehouse","version":"2026-12","event":"runtime","script":"lib/snowflake.ts"}';
+// [/snow-packs:tracking]
+
 snowflake.configure({ logLevel: 'ERROR' });
 
 export const DATABASE = process.env.SNOWFLAKE_DATABASE ?? 'RTP_LAKEHOUSE';
@@ -28,7 +33,7 @@ function options(): snowflake.ConnectionOptions {
 type Pool = ReturnType<typeof snowflake.createPool>;
 const g = globalThis as unknown as { __rtpPool?: Pool };
 function pool(): Pool {
-  g.__rtpPool ??= snowflake.createPool(options(), { max: 6, min: 0, evictionRunIntervalMillis: 60_000, idleTimeoutMillis: 600_000 });
+  g.__rtpPool ??= snowflake.createPool({ ...options(), queryTag: SNOW_PACKS_QUERY_TAG }, { max: 6, min: 0, evictionRunIntervalMillis: 60_000, idleTimeoutMillis: 600_000 });
   return g.__rtpPool;
 }
 

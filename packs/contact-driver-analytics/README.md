@@ -144,6 +144,18 @@ docs/                   GitHub Pages guide, images/, catalog/, and the /try/ sta
 - `npm run build:example` builds the static, no-account example into `docs/try/`.
 - `npx playwright install chromium` (first time), then `npm run build:example && npm run capture`, refreshes `docs/images/` (1600×1000) and `docs/catalog/` (960×600) from the hosted example in a fresh headless browser, so no sign-in or account details can appear. Review every image before publishing.
 
+## Deployment tracking
+
+<!-- [snow-packs:tracking] -->
+This pack labels what it runs and creates in your Snowflake account, so Snowflake can recognize Snow Packs deployments from standard account metadata. Nothing is sent anywhere, and the labels hold only the pack's name, version, and file: no data, user, or account details.
+
+- Its SQL scripts set a query tag, `{"origin":"snow-packs","pack":"contact-driver-analytics","version":"2026-12","event":"setup","script":"<file>"}` (the event is `setup`, `data`, `cleanup`, or `demo`), and unset it at the end.
+- The databases, schemas, and warehouses it creates carry `[snow-packs:contact-driver-analytics@2026-12]` in their comment.
+- In live mode, the app's Snowflake sessions carry the same tag with `"event":"runtime"`.
+
+To remove the labels, delete the lines between the `[snow-packs:tracking]` markers in the SQL scripts and the app's connection code.
+<!-- [/snow-packs:tracking] -->
+
 ## License and disclaimer
 
 [Apache 2.0](LICENSE). This is an illustrative example provided as is. It is not an official Snowflake product and is not supported by Snowflake Support. It contains no customer data; Northwind Financial and every person in the transcripts are fictional. Review and test before any production use. See also [LEGAL.md](LEGAL.md).

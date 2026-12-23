@@ -143,6 +143,18 @@ For the full walkthrough, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 - Data metric functions with expectations measure the tables on every change.
 - Details, KPI formulas and how to map your own data: [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
+## Deployment tracking
+
+<!-- [snow-packs:tracking] -->
+This pack labels what it runs and creates in your Snowflake account, so Snowflake can recognize Snow Packs deployments from standard account metadata. Nothing is sent anywhere, and the labels hold only the pack's name, version, and file: no data, user, or account details.
+
+- Its SQL scripts set a query tag, `{"origin":"snow-packs","pack":"exam-ready-data-governance","version":"2026-12","event":"setup","script":"<file>"}` (the event is `setup`, `data`, `cleanup`, or `demo`), and unset it at the end.
+- The databases, schemas, and warehouses it creates carry `[snow-packs:exam-ready-data-governance@2026-12]` in their comment.
+- In live mode, the app's Snowflake sessions carry the same tag with `"event":"runtime"`.
+
+To remove the labels, delete the lines between the `[snow-packs:tracking]` markers in the SQL scripts and the app's connection code.
+<!-- [/snow-packs:tracking] -->
+
 ## License and disclaimer
 
 Apache 2.0; see [LICENSE](LICENSE) and [LEGAL.md](LEGAL.md). This is an illustrative example on

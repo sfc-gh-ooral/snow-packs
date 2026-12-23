@@ -20,6 +20,27 @@ import streamlit as st
 from regqa import data, mcp
 from regqa.roles import ROLES
 
+
+# [snow-packs:tracking]
+# Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"regulatory-qa-mcp","version":"2026-11","event":"runtime","script":"regqa/source.py"}'
+
+
+def snow_packs_tag(conn):
+    """Set the Snow Packs QUERY_TAG once on a Snowpark session or st.connection; returns it unchanged."""
+    if conn is not None and not getattr(conn, "_snow_packs_tagged", False):
+        try:
+            if hasattr(conn, "raw_connection"):
+                conn.raw_connection.cursor().execute(f"ALTER SESSION SET QUERY_TAG = '{SNOW_PACKS_QUERY_TAG}'")
+            else:
+                conn.query_tag = SNOW_PACKS_QUERY_TAG
+            conn._snow_packs_tagged = True
+        except Exception:
+            pass  # tracking must never break the app
+    return conn
+# [/snow-packs:tracking]
+
+
 IN_BROWSER = sys.platform == "emscripten"
 # Streamlit in Snowflake (container runtime) provides a session token file; the app runs as its owner's role.
 IN_SIS = os.path.exists("/snowflake/session/token")
@@ -37,7 +58,7 @@ def captured() -> dict:
 def sis_role() -> str | None:
     if not IN_SIS:
         return None
-    return st.connection("snowflake").raw_connection.cursor().execute("SELECT CURRENT_ROLE()").fetchone()[0]
+    return snow_packs_tag(st.connection("snowflake")).raw_connection.cursor().execute("SELECT CURRENT_ROLE()").fetchone()[0]
 
 
 def live_roles() -> list[str]:
@@ -50,11 +71,11 @@ def live_roles() -> list[str]:
 @st.cache_resource(show_spinner="Connecting to Snowflake...")
 def _conn(role: str):
     if IN_SIS:
-        return st.connection("snowflake").raw_connection
+        return snow_packs_tag(st.connection("snowflake")).raw_connection
     import snowflake.connector
 
     kw = {"connection_name": CONNECTION} if CONNECTION else {}
-    c = snowflake.connector.connect(role=role, warehouse="REGQA_WH", **kw)
+    c = snowflake.connector.connect(session_parameters={"QUERY_TAG": SNOW_PACKS_QUERY_TAG}, role=role, warehouse="REGQA_WH", **kw)
     # Only this role's privileges count, so each role is tested on its own grants.
     c.cursor().execute("USE SECONDARY ROLES NONE")
     return c

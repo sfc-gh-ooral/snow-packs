@@ -5,6 +5,11 @@ import snowflake from 'snowflake-sdk';
 import type { SalesSource } from './sales-data';
 import type { AgentAnswer, Chart, DealerDetail, DealerRow, MetricDefinition, Overview, Pair, Persona, Scope, VisitBrief } from './types';
 
+// [snow-packs:tracking]
+// Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"insurance-sales-agent","version":"2026-11","event":"runtime","script":"lib/snowflake.ts"}';
+// [/snow-packs:tracking]
+
 snowflake.configure({ logLevel: 'ERROR' });
 
 const ROLE: Record<Persona, string> = {
@@ -24,7 +29,7 @@ function connect(persona: Persona): Promise<snowflake.Connection> {
   const existing = pool.get(persona);
   if (existing) return existing;
   const p = new Promise<snowflake.Connection>((resolve, reject) => {
-    const conn = snowflake.createConnection({
+    const conn = snowflake.createConnection({ ...{
       account: process.env.SNOWFLAKE_ACCOUNT!,
       username: process.env.SNOWFLAKE_USERNAME!,
       authenticator: 'SNOWFLAKE_JWT',
@@ -34,7 +39,7 @@ function connect(persona: Persona): Promise<snowflake.Connection> {
       database: process.env.SNOWFLAKE_DATABASE ?? 'INSURANCE_SALES_DB',
       schema: process.env.SNOWFLAKE_SCHEMA ?? 'SALES',
       clientSessionKeepAlive: true,
-    });
+    }, queryTag: SNOW_PACKS_QUERY_TAG });
     conn.connect((err) => (err ? reject(new Error(`Snowflake connection failed: ${err.message}`)) : resolve(conn)));
   });
   p.catch(() => pool.delete(persona));

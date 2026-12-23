@@ -2,6 +2,11 @@
 // Every statement uses bind variables; nothing user-supplied is concatenated into SQL.
 import snowflake from 'snowflake-sdk';
 
+// [snow-packs:tracking]
+// Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"identity-governance-hygiene","version":"2026-12","event":"runtime","script":"lib/snowflake.ts"}';
+// [/snow-packs:tracking]
+
 snowflake.configure({ logLevel: 'ERROR' });
 
 export const ROLE = process.env.SNOWFLAKE_ROLE ?? 'IDENTITY_GOVERNANCE_HYGIENE_RUNTIME';
@@ -34,7 +39,7 @@ function run<T>(conn: snowflake.Connection, sqlText: string, binds?: snowflake.B
 }
 
 async function connect(): Promise<snowflake.Connection> {
-  const conn = snowflake.createConnection(config());
+  const conn = snowflake.createConnection({ ...config(), queryTag: SNOW_PACKS_QUERY_TAG });
   await new Promise<void>((resolve, reject) => conn.connect((err) => (err ? reject(err) : resolve())));
   // Only the app role counts, so the least-privilege grants in setup.sql are the whole story.
   await run(conn, 'USE SECONDARY ROLES NONE');

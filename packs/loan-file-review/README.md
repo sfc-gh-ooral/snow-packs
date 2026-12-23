@@ -151,6 +151,18 @@ docs/                GitHub Pages guide and DESIGN.md; docs/try/ is the hosted n
 
 Check the design tokens against WCAG AA with `node scripts/check-contrast.mjs`. Regenerate the data with `python3 scripts/generate_data.py` (needs reportlab). Rebuild the hosted example with `npm run build:example`. Refresh the sample data from a live deployment with `node scripts/capture-sample.mjs` while `npm run dev` runs in Live mode.
 
+## Deployment tracking
+
+<!-- [snow-packs:tracking] -->
+This pack labels what it runs and creates in your Snowflake account, so Snowflake can recognize Snow Packs deployments from standard account metadata. Nothing is sent anywhere, and the labels hold only the pack's name, version, and file: no data, user, or account details.
+
+- Its SQL scripts set a query tag, `{"origin":"snow-packs","pack":"loan-file-review","version":"2026-11","event":"setup","script":"<file>"}` (the event is `setup`, `data`, `cleanup`, or `demo`), and unset it at the end.
+- The databases, schemas, and warehouses it creates carry `[snow-packs:loan-file-review@2026-11]` in their comment.
+- In live mode, the app's Snowflake sessions carry the same tag with `"event":"runtime"`.
+
+To remove the labels, delete the lines between the `[snow-packs:tracking]` markers in the SQL scripts and the app's connection code.
+<!-- [/snow-packs:tracking] -->
+
 ## License
 
 Apache 2.0. See [LICENSE](LICENSE) and [LEGAL.md](LEGAL.md). This is an illustrative example provided as-is. It is not an official Snowflake product and isn't supported by Snowflake Support. It contains no customer data. Review and test before any production use.

@@ -2,6 +2,11 @@ import snowflake from 'snowflake-sdk';
 import { PERSONAS } from './personas';
 import type { PersonaId } from './types';
 
+// [snow-packs:tracking]
+// Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"workforce-intelligence","version":"2026-11","event":"runtime","script":"lib/snowflake.ts"}';
+// [/snow-packs:tracking]
+
 // Live mode: one connection per persona role, so masking, row access, and aggregation policies apply
 // exactly as they would for that person. Secondary roles are turned off so only the persona role counts.
 snowflake.configure({ logLevel: 'ERROR' });
@@ -13,12 +18,12 @@ export function isSnowflakeConfigured(): boolean {
 }
 
 function connect(role: string): Promise<snowflake.Connection> {
-  const conn = snowflake.createConnection({
+  const conn = snowflake.createConnection({ ...{
     account: process.env.SNOWFLAKE_ACCOUNT!, username: process.env.SNOWFLAKE_USERNAME!,
     authenticator: 'SNOWFLAKE_JWT', privateKeyPath: process.env.SNOWFLAKE_PRIVATE_KEY_PATH!,
     database: process.env.SNOWFLAKE_DATABASE, schema: process.env.SNOWFLAKE_SCHEMA ?? 'HR',
     warehouse: process.env.SNOWFLAKE_WAREHOUSE, role,
-  });
+  }, queryTag: SNOW_PACKS_QUERY_TAG });
   return new Promise((resolve, reject) => {
     conn.connect((err) => {
       if (err) return reject(new Error(`Snowflake connection failed for ${role}: ${err.message}`));
