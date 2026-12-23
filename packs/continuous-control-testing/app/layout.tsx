@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from 'next/font/google';
 import './globals.css';
 import Shell from '@/components/Shell';
+import SnowPacksContact from '@/components/SnowPacksContact'; // [snow-packs:contact]
 
 // Fonts are downloaded at build time and served with the app (no runtime CDN).
 const plex = IBM_Plex_Sans({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-plex' });
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${plex.variable} ${cond.variable} ${mono.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
-      <body><Shell>{children}</Shell></body>
+      <body><Shell>{children}</Shell><SnowPacksContact /></body>
     </html>
   );
 }

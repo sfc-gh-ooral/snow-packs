@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Bricolage_Grotesque, Figtree, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import Shell from '@/components/Shell';
+import SnowPacksContact from '@/components/SnowPacksContact'; // [snow-packs:contact]
 
 // Self-hosted at build time by next/font (SIL Open Font License); no font CDN at runtime.
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', display: 'swap' });
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${figtree.variable} ${bricolage.variable} ${jetbrains.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
-      <body><Shell>{children}</Shell></body>
+      <body><Shell>{children}</Shell><SnowPacksContact /></body>
     </html>
   );
 }

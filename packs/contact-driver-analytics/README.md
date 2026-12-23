@@ -144,6 +144,14 @@ docs/                   GitHub Pages guide, images/, catalog/, and the /try/ sta
 - `npm run build:example` builds the static, no-account example into `docs/try/`.
 - `npx playwright install chromium` (first time), then `npm run build:example && npm run capture`, refreshes `docs/images/` (1600×1000) and `docs/catalog/` (960×600) from the hosted example in a fresh headless browser, so no sign-in or account details can appear. Review every image before publishing.
 
+## Work on this with Snowflake
+
+<!-- [snow-packs:contact] -->
+Your Snowflake account team can explore this use case with you, map it to your own data, and build it with you.
+
+**[Email my account team](mailto:?subject=Snow%20Packs%3A%20Contact%20Driver%20Analytics&body=Hi%2C%0A%0AWe%27d%20like%20to%20talk%20with%20our%20Snowflake%20account%20team%20about%20the%20Contact%20Driver%20Analytics%20Snow%20Pack%3A%0Ahttps%3A%2F%2Fsfc-gh-ooral.github.io%2Fsnow-packs%2Fpacks%2Fcontact-driver-analytics%2F%0A%0AWhat%20we%27d%20like%20to%20do%20with%20it%3A%0A%0AWhere%20we%20are%20%28exploring%2C%20testing%20it%20in%20our%20account%2C%20or%20ready%20to%20build%20together%29%3A%0A%0AGood%20times%20to%20meet%3A%0A%0AThanks%2C)** (opens a pre-filled email you send from your own mail app). Not sure who your account team is? Email [oz.oral@snowflake.com](mailto:oz.oral@snowflake.com?subject=Snow%20Packs%3A%20Contact%20Driver%20Analytics&body=Hi%2C%0A%0AWe%27d%20like%20to%20talk%20with%20our%20Snowflake%20account%20team%20about%20the%20Contact%20Driver%20Analytics%20Snow%20Pack%3A%0Ahttps%3A%2F%2Fsfc-gh-ooral.github.io%2Fsnow-packs%2Fpacks%2Fcontact-driver-analytics%2F%0A%0AWhat%20we%27d%20like%20to%20do%20with%20it%3A%0A%0AWhere%20we%20are%20%28exploring%2C%20testing%20it%20in%20our%20account%2C%20or%20ready%20to%20build%20together%29%3A%0A%0AGood%20times%20to%20meet%3A%0A%0AThanks%2C) and we'll connect you.
+<!-- [/snow-packs:contact] -->
+
 ## Deployment tracking
 
 <!-- [snow-packs:tracking] -->

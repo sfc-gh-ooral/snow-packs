@@ -338,6 +338,32 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(pack["repoUrl"], TREE + pack["id"])
             self.assertTrue((ROOT / "packs" / pack["id"]).is_dir(), f"{pack['id']}: repoUrl folder missing")
 
+    def test_every_landing_page_ends_with_the_account_team_contact_panel(self):
+        for pack in self.published:
+            folder = pack["pagesUrl"].removeprefix(f"{BASE}/").strip("/")
+            page_html = (self.site / folder / "index.html").read_text(encoding="utf-8")
+            self.assertEqual(page_html.count('data-snow-packs="contact"'), 1, pack["id"])
+            self.assertIn("mailto:?subject=Snow%20Packs", page_html, pack["id"])
+            self.assertIn("mailto:oz.oral@snowflake.com?", page_html, pack["id"])
+        # The panel sits inside the page and reads well on a phone in both themes.
+        pack = self.published[0]
+        for scheme in ("light", "dark"):
+            page, _, _ = self.open(pack["pagesUrl"].removeprefix(f"{BASE}/"), width=375, scheme=scheme)
+            panel = page.locator('[data-snow-packs="contact"]')
+            self.assertTrue(panel.is_visible())
+            box = panel.bounding_box()
+            self.assertLessEqual(box["x"] + box["width"], 375)
+            self.assertEqual(page.evaluate("document.documentElement.scrollWidth <= innerWidth"), True)
+
+    def test_catalog_contact_copy_matches_contact_json(self):
+        source = json.loads((ROOT / "contact.json").read_text(encoding="utf-8"))
+        app = (ROOT / "app.js").read_text(encoding="utf-8")
+        for key in ("fallbackEmail", "heading", "summary", "button", "fallback", "subject"):
+            self.assertIn(f"{key}: {json.dumps(source[key])}", app, key)
+        for line in source["body"]:
+            self.assertIn(json.dumps(line), app, line)
+        self.assertTrue((self.site / "contact.json").is_file())
+
     def test_site_does_not_publish_pack_source_or_notes(self):
         for pack in sorted((self.site / "packs").iterdir()):
             marker = ROOT / "packs" / pack.name / ".pages-source"

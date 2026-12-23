@@ -118,6 +118,14 @@ For the full walkthrough, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
 Architecture, KPI formulas and the build walkthrough are in [BUILD-GUIDE.md](BUILD-GUIDE.md). Synthetic data and planted stories are in [data/README.md](data/README.md). Design choices are in [docs/DESIGN.md](docs/DESIGN.md).
 
+## Work on this with Snowflake
+
+<!-- [snow-packs:contact] -->
+Your Snowflake account team can explore this use case with you, map it to your own data, and build it with you.
+
+**[Email my account team](mailto:?subject=Snow%20Packs%3A%20Customer%20360%20and%20Next%20Best%20Action&body=Hi%2C%0A%0AWe%27d%20like%20to%20talk%20with%20our%20Snowflake%20account%20team%20about%20the%20Customer%20360%20and%20Next%20Best%20Action%20Snow%20Pack%3A%0Ahttps%3A%2F%2Fsfc-gh-ooral.github.io%2Fsnow-packs%2Fpacks%2Fcustomer-360-next-best-action%2F%0A%0AWhat%20we%27d%20like%20to%20do%20with%20it%3A%0A%0AWhere%20we%20are%20%28exploring%2C%20testing%20it%20in%20our%20account%2C%20or%20ready%20to%20build%20together%29%3A%0A%0AGood%20times%20to%20meet%3A%0A%0AThanks%2C)** (opens a pre-filled email you send from your own mail app). Not sure who your account team is? Email [oz.oral@snowflake.com](mailto:oz.oral@snowflake.com?subject=Snow%20Packs%3A%20Customer%20360%20and%20Next%20Best%20Action&body=Hi%2C%0A%0AWe%27d%20like%20to%20talk%20with%20our%20Snowflake%20account%20team%20about%20the%20Customer%20360%20and%20Next%20Best%20Action%20Snow%20Pack%3A%0Ahttps%3A%2F%2Fsfc-gh-ooral.github.io%2Fsnow-packs%2Fpacks%2Fcustomer-360-next-best-action%2F%0A%0AWhat%20we%27d%20like%20to%20do%20with%20it%3A%0A%0AWhere%20we%20are%20%28exploring%2C%20testing%20it%20in%20our%20account%2C%20or%20ready%20to%20build%20together%29%3A%0A%0AGood%20times%20to%20meet%3A%0A%0AThanks%2C) and we'll connect you.
+<!-- [/snow-packs:contact] -->
+
 ## Deployment tracking
 
 <!-- [snow-packs:tracking] -->

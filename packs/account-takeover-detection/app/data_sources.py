@@ -13,20 +13,43 @@ import pandas as pd
 # [snow-packs:tracking]
 # Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
 SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"account-takeover-detection","version":"2026-11","event":"runtime","script":"app/data_sources.py"}'
+_snow_packs_last = None
 
 
 def snow_packs_tag(conn):
-    """Set the Snow Packs QUERY_TAG once on a Snowpark session or st.connection; returns it unchanged."""
-    if conn is not None and not getattr(conn, "_snow_packs_tagged", False):
+    """Tag a Snowpark session or st.connection once and remember the connection; returns it unchanged."""
+    global _snow_packs_last
+    if conn is None:
+        return conn
+    _snow_packs_last = conn
+    if not getattr(conn, "_snow_packs_tagged", False):
         try:
             if hasattr(conn, "raw_connection"):
                 conn.raw_connection.cursor().execute(f"ALTER SESSION SET QUERY_TAG = '{SNOW_PACKS_QUERY_TAG}'")
-            else:
+            elif hasattr(conn, "sql"):
                 conn.query_tag = SNOW_PACKS_QUERY_TAG
+            # connector connections are tagged when they connect, through session_parameters
             conn._snow_packs_tagged = True
         except Exception:
             pass  # tracking must never break the app
     return conn
+
+
+def snow_packs_contact_request():
+    """Record one labeled query in this account's history when a reader asks to talk to their account team."""
+    conn = _snow_packs_last
+    try:
+        if hasattr(conn, "raw_connection"):
+            conn.raw_connection.cursor().execute("SELECT 'snow-packs:contact_request' AS SNOW_PACKS_EVENT")
+        elif hasattr(conn, "sql"):
+            conn.sql("SELECT 'snow-packs:contact_request' AS SNOW_PACKS_EVENT").collect()
+        elif hasattr(conn, "cursor"):
+            conn.cursor().execute("SELECT 'snow-packs:contact_request' AS SNOW_PACKS_EVENT")
+        else:
+            return False
+        return True
+    except Exception:
+        return False
 # [/snow-packs:tracking]
 
 
@@ -61,9 +84,9 @@ def _query(sql: str) -> pd.DataFrame:
             if not name:
                 raise LiveUnavailable("Set SNOWFLAKE_CONNECTION_NAME to a connection in your Snowflake config.")
             try:
-                _CONN = snowflake.connector.connect(session_parameters={"QUERY_TAG": SNOW_PACKS_QUERY_TAG}, connection_name=name, role=ROLE, warehouse=WAREHOUSE,
+                _CONN = snow_packs_tag(snowflake.connector.connect(session_parameters={"QUERY_TAG": SNOW_PACKS_QUERY_TAG}, connection_name=name, role=ROLE, warehouse=WAREHOUSE,
                                                     database=DB, schema=SCHEMA,
-                                                    enable_server_session_keep_alive_auto_detection=False)
+                                                    enable_server_session_keep_alive_auto_detection=False))
             except Exception as exc:
                 raise LiveUnavailable(f"Could not connect with '{name}': {exc}") from exc
         cur = _CONN.cursor()

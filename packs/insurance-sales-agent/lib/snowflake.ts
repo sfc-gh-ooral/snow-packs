@@ -8,6 +8,31 @@ import type { AgentAnswer, Chart, DealerDetail, DealerRow, MetricDefinition, Ove
 // [snow-packs:tracking]
 // Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
 const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"insurance-sales-agent","version":"2026-11","event":"runtime","script":"lib/snowflake.ts"}';
+type SnowPacksConnection = { execute(options: { sqlText: string; complete: (err: unknown) => void }): unknown };
+type SnowPacksPool = { use<U>(fn: (connection: SnowPacksConnection) => Promise<U>): Promise<U> };
+let snowPacksTarget: unknown = null;
+function snowPacksRemember<T>(target: T): T {
+  snowPacksTarget = target;
+  return target;
+}
+/** Records one labeled query in this account's history when a reader asks to talk to their Snowflake account team. */
+export async function snowPacksContactRequest(): Promise<boolean> {
+  const run = (connection: SnowPacksConnection) => new Promise<boolean>((resolve) => {
+    try {
+      connection.execute({ sqlText: "SELECT 'snow-packs:contact_request' AS SNOW_PACKS_EVENT", complete: (err) => resolve(!err) });
+    } catch {
+      resolve(false);
+    }
+  });
+  try {
+    const target = snowPacksTarget as Partial<SnowPacksConnection & SnowPacksPool> | null;
+    if (target?.use) return await (target as SnowPacksPool).use(run);
+    if (target?.execute) return await run(target as SnowPacksConnection);
+  } catch {
+    // tracking must never break the app
+  }
+  return false;
+}
 // [/snow-packs:tracking]
 
 snowflake.configure({ logLevel: 'ERROR' });
@@ -29,7 +54,7 @@ function connect(persona: Persona): Promise<snowflake.Connection> {
   const existing = pool.get(persona);
   if (existing) return existing;
   const p = new Promise<snowflake.Connection>((resolve, reject) => {
-    const conn = snowflake.createConnection({ ...{
+    const conn = snowPacksRemember(snowflake.createConnection({ ...{
       account: process.env.SNOWFLAKE_ACCOUNT!,
       username: process.env.SNOWFLAKE_USERNAME!,
       authenticator: 'SNOWFLAKE_JWT',
@@ -39,7 +64,7 @@ function connect(persona: Persona): Promise<snowflake.Connection> {
       database: process.env.SNOWFLAKE_DATABASE ?? 'INSURANCE_SALES_DB',
       schema: process.env.SNOWFLAKE_SCHEMA ?? 'SALES',
       clientSessionKeepAlive: true,
-    }, queryTag: SNOW_PACKS_QUERY_TAG });
+    }, queryTag: SNOW_PACKS_QUERY_TAG }));
     conn.connect((err) => (err ? reject(new Error(`Snowflake connection failed: ${err.message}`)) : resolve(conn)));
   });
   p.catch(() => pool.delete(persona));

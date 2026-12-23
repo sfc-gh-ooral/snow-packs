@@ -5,6 +5,31 @@ import snowflake from 'snowflake-sdk';
 // [snow-packs:tracking]
 // Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
 const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"identity-governance-hygiene","version":"2026-12","event":"runtime","script":"lib/snowflake.ts"}';
+type SnowPacksConnection = { execute(options: { sqlText: string; complete: (err: unknown) => void }): unknown };
+type SnowPacksPool = { use<U>(fn: (connection: SnowPacksConnection) => Promise<U>): Promise<U> };
+let snowPacksTarget: unknown = null;
+function snowPacksRemember<T>(target: T): T {
+  snowPacksTarget = target;
+  return target;
+}
+/** Records one labeled query in this account's history when a reader asks to talk to their Snowflake account team. */
+export async function snowPacksContactRequest(): Promise<boolean> {
+  const run = (connection: SnowPacksConnection) => new Promise<boolean>((resolve) => {
+    try {
+      connection.execute({ sqlText: "SELECT 'snow-packs:contact_request' AS SNOW_PACKS_EVENT", complete: (err) => resolve(!err) });
+    } catch {
+      resolve(false);
+    }
+  });
+  try {
+    const target = snowPacksTarget as Partial<SnowPacksConnection & SnowPacksPool> | null;
+    if (target?.use) return await (target as SnowPacksPool).use(run);
+    if (target?.execute) return await run(target as SnowPacksConnection);
+  } catch {
+    // tracking must never break the app
+  }
+  return false;
+}
 // [/snow-packs:tracking]
 
 snowflake.configure({ logLevel: 'ERROR' });
@@ -39,7 +64,7 @@ function run<T>(conn: snowflake.Connection, sqlText: string, binds?: snowflake.B
 }
 
 async function connect(): Promise<snowflake.Connection> {
-  const conn = snowflake.createConnection({ ...config(), queryTag: SNOW_PACKS_QUERY_TAG });
+  const conn = snowPacksRemember(snowflake.createConnection({ ...config(), queryTag: SNOW_PACKS_QUERY_TAG }));
   await new Promise<void>((resolve, reject) => conn.connect((err) => (err ? reject(err) : resolve())));
   // Only the app role counts, so the least-privilege grants in setup.sql are the whole story.
   await run(conn, 'USE SECONDARY ROLES NONE');

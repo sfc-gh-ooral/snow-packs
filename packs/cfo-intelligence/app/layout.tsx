@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Azeret_Mono, Hanken_Grotesk, Spectral } from 'next/font/google';
 import './globals.css';
 import Shell from '@/components/Shell';
+import SnowPacksContact from '@/components/SnowPacksContact'; // [snow-packs:contact]
 
 const hanken = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-hanken', display: 'swap' });
 const spectral = Spectral({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-spectral', display: 'swap' });
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${hanken.variable} ${spectral.variable} ${azeret.variable}`}>
-      <body><Shell>{children}</Shell></body>
+      <body><Shell>{children}</Shell><SnowPacksContact /></body>
     </html>
   );
 }

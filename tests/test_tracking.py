@@ -150,8 +150,8 @@ class RuntimeTagTests(unittest.TestCase):
 
     def test_node_connections_and_pools_get_query_tag(self):
         out = self.stamp_app(TS_APP, python=False)
-        self.assertIn("snowflake.createConnection({ ...config, queryTag: SNOW_PACKS_QUERY_TAG })", out)
-        self.assertIn("snowflake.createPool({ ...options(role), queryTag: SNOW_PACKS_QUERY_TAG }, { max: 4 })", out)
+        self.assertIn("snowPacksRemember(snowflake.createConnection({ ...config, queryTag: SNOW_PACKS_QUERY_TAG }))", out)
+        self.assertIn("snowPacksRemember(snowflake.createPool({ ...options(role), queryTag: SNOW_PACKS_QUERY_TAG }, { max: 4 }))", out)
         tag = json.loads(re.search(r"SNOW_PACKS_QUERY_TAG = '([^']+)'", out).group(1))
         self.assertEqual(tag, {"origin": "snow-packs", "pack": "example-pack", "version": "2026-12",
                                "event": "runtime", "script": "lib/snowflake.ts"})
@@ -162,7 +162,7 @@ class RuntimeTagTests(unittest.TestCase):
         out = self.stamp_app(PY_APP, python=True)
         self.assertIn("return snow_packs_tag(get_active_session())", out)
         self.assertIn('return snow_packs_tag(st.connection("snowflake"))', out)
-        self.assertIn('connect(session_parameters={"QUERY_TAG": SNOW_PACKS_QUERY_TAG}, connection_name=name', out)
+        self.assertIn('snow_packs_tag(snowflake.connector.connect(session_parameters={"QUERY_TAG": SNOW_PACKS_QUERY_TAG}, connection_name=name', out)
         self.assertLess(out.index("import streamlit"), out.index("SNOW_PACKS_QUERY_TAG ="))
         compile(out, "data.py", "exec")
 
@@ -174,9 +174,18 @@ class RuntimeTagTests(unittest.TestCase):
 
         class Session:
             query_tag = None
+
+            def sql(self, text):
+                self.ran = text
+                return self
+
+            def collect(self):
+                return []
         s = Session()
         self.assertIs(ns["snow_packs_tag"](s), s)
         self.assertEqual(json.loads(s.query_tag)["event"], "runtime")
+        self.assertTrue(ns["snow_packs_contact_request"]())
+        self.assertEqual(s.ran, "SELECT 'snow-packs:contact_request' AS SNOW_PACKS_EVENT")
 
         class Broken:
             @property
@@ -186,8 +195,12 @@ class RuntimeTagTests(unittest.TestCase):
             @query_tag.setter
             def query_tag(self, value):
                 raise RuntimeError("no")
+
+            def sql(self, text):
+                raise RuntimeError("no")
         b = Broken()
         self.assertIs(ns["snow_packs_tag"](b), b)
+        self.assertFalse(ns["snow_packs_contact_request"]())
 
     def test_runtime_stamping_twice_changes_nothing(self):
         for text, python in ((TS_APP, False), (PY_APP, True)):
@@ -230,6 +243,57 @@ class RuntimeTagTests(unittest.TestCase):
         self.assertIn("[snow-packs:example-pack@2027-01]", newer)
         self.assertNotIn("2026-12", newer)
         self.assertNotIn('"event":"runtime"', newer)
+
+
+class ContactTests(unittest.TestCase):
+    TITLE, URL = "Example Pack", "https://example.test/packs/example-pack/"
+
+    def test_mailto_is_prefilled_and_encoded(self):
+        from urllib.parse import parse_qs, urlsplit
+        link = st.contact.mailto(self.TITLE, self.URL)
+        self.assertTrue(link.startswith("mailto:?"))
+        query = parse_qs(urlsplit(link).query)
+        self.assertEqual(query["subject"], ["Snow Packs: Example Pack"])
+        self.assertIn(self.URL, query["body"][0])
+        self.assertNotIn(" ", link)
+        self.assertTrue(st.contact.mailto(self.TITLE, self.URL, "a@b.test").startswith("mailto:a@b.test?"))
+
+    def test_landing_panel_goes_before_the_footer_once(self):
+        page = "<html><body><main>x</main><footer>f</footer></body></html>"
+        once = st.contact.add_landing_panel(page, self.TITLE, self.URL)
+        self.assertLess(once.index('data-snow-packs="contact"'), once.index("<footer>"))
+        self.assertEqual(st.contact.add_landing_panel(once, self.TITLE, self.URL), once)
+        self.assertNotIn("<script", once)
+
+    def test_layout_renders_the_component_last_in_body_once(self):
+        layout = ("import type { Metadata } from 'next';\nimport './globals.css';\n\nexport default function Root({ children }) {\n"
+                  "  return (\n    <html>\n      <body>\n        {children}\n      </body>\n    </html>\n  );\n}\n")
+        once = st.stamp_layout_text(layout)
+        self.assertEqual(st.stamp_layout_text(once), once)
+        self.assertLess(once.index("import './globals.css'"), once.index("import SnowPacksContact"))
+        self.assertIn("        {children}\n        <SnowPacksContact />\n      </body>", once)
+        inline = st.stamp_layout_text("export default () => <html><body>{c}</body></html>;\n")
+        self.assertIn("{c}<SnowPacksContact /></body>", inline)
+
+    def test_component_and_route_are_generated_for_the_pack(self):
+        tsx = st.component_tsx(self.TITLE, self.URL)
+        self.assertTrue(tsx.startswith("'use client';"))
+        self.assertIn("fetch('/api/snow-packs-contact', { method: 'POST' })", tsx)
+        self.assertIn("if (!HOSTED)", tsx)
+        self.assertIn("Snow%20Packs%3A%20Example%20Pack", tsx)
+        route = st.route_ts("lib/snowflake.ts")
+        self.assertIn("import { snowPacksContactRequest } from '@/lib/snowflake';", route)
+
+    def test_streamlit_block_follows_set_page_config_and_compiles(self):
+        main = ('import streamlit as st\n\nst.set_page_config(\n    page_title="X",\n    layout="wide",\n)\n\n'
+                'with st.sidebar:\n    st.title("X")\n')
+        once = st.stamp_streamlit_text(main, self.TITLE, self.URL)
+        self.assertEqual(st.stamp_streamlit_text(once, self.TITLE, self.URL), once)
+        self.assertLess(once.index('layout="wide",\n)'), once.index("# [snow-packs:contact]"))
+        self.assertLess(once.index("_snow_packs_contact()\n"), once.index("with st.sidebar:"))
+        compile(once, "streamlit_app.py", "exec")
+        with self.assertRaises(ValueError):
+            st.stamp_streamlit_text("def main():\n    st.set_page_config()\n", self.TITLE, self.URL)
 
 
 if __name__ == "__main__":

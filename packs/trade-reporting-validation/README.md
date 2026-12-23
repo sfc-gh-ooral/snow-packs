@@ -157,6 +157,14 @@ sql/            setup.sql and cleanup.sql
 docs/           GitHub Pages guide and the hosted example in docs/try/
 ```
 
+## Work on this with Snowflake
+
+<!-- [snow-packs:contact] -->
+Your Snowflake account team can explore this use case with you, map it to your own data, and build it with you.
+
+**[Email my account team](mailto:?subject=Snow%20Packs%3A%20Regulatory%20Trade%20Reporting%20Validation&body=Hi%2C%0A%0AWe%27d%20like%20to%20talk%20with%20our%20Snowflake%20account%20team%20about%20the%20Regulatory%20Trade%20Reporting%20Validation%20Snow%20Pack%3A%0Ahttps%3A%2F%2Fsfc-gh-ooral.github.io%2Fsnow-packs%2Fpacks%2Ftrade-reporting-validation%2F%0A%0AWhat%20we%27d%20like%20to%20do%20with%20it%3A%0A%0AWhere%20we%20are%20%28exploring%2C%20testing%20it%20in%20our%20account%2C%20or%20ready%20to%20build%20together%29%3A%0A%0AGood%20times%20to%20meet%3A%0A%0AThanks%2C)** (opens a pre-filled email you send from your own mail app). Not sure who your account team is? Email [oz.oral@snowflake.com](mailto:oz.oral@snowflake.com?subject=Snow%20Packs%3A%20Regulatory%20Trade%20Reporting%20Validation&body=Hi%2C%0A%0AWe%27d%20like%20to%20talk%20with%20our%20Snowflake%20account%20team%20about%20the%20Regulatory%20Trade%20Reporting%20Validation%20Snow%20Pack%3A%0Ahttps%3A%2F%2Fsfc-gh-ooral.github.io%2Fsnow-packs%2Fpacks%2Ftrade-reporting-validation%2F%0A%0AWhat%20we%27d%20like%20to%20do%20with%20it%3A%0A%0AWhere%20we%20are%20%28exploring%2C%20testing%20it%20in%20our%20account%2C%20or%20ready%20to%20build%20together%29%3A%0A%0AGood%20times%20to%20meet%3A%0A%0AThanks%2C) and we'll connect you.
+<!-- [/snow-packs:contact] -->
+
 ## Deployment tracking
 
 <!-- [snow-packs:tracking] -->

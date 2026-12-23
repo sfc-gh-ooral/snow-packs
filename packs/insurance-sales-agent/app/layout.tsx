@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { AppStateProvider } from '@/components/AppState';
 import Shell from '@/components/Shell';
+import SnowPacksContact from '@/components/SnowPacksContact'; // [snow-packs:contact]
 
 export const metadata: Metadata = {
   title: 'Insurance Sales Performance Agent',
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AppStateProvider>
           <Shell>{children}</Shell>
         </AppStateProvider>
+        <SnowPacksContact />
       </body>
     </html>
   );

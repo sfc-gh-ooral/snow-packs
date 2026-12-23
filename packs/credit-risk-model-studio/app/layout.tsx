@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import { StudioProvider } from '@/components/Studio';
 import { TopBar } from '@/components/TopBar';
+import SnowPacksContact from '@/components/SnowPacksContact'; // [snow-packs:contact]
 
 export const metadata: Metadata = {
   title: 'Credit Risk Model Studio · Snowflake example',
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             supported by Snowflake Support. Fairness checks are illustrative.
           </footer>
         </StudioProvider>
+        <SnowPacksContact />
       </body>
     </html>
   );
