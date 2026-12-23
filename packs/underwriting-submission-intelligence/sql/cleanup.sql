@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"underwriting-submission-intelligence","version":"2026-11","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Underwriting Submission Intelligence: cleanup
 -- Drops everything sql/setup.sql created. The database drop removes its tables, views,
@@ -13,3 +17,7 @@ DROP WAREHOUSE IF EXISTS QUORVANE_WH;
 USE ROLE ACCOUNTADMIN;
 DROP INTEGRATION IF EXISTS QUORVANE_GIT_API;
 DROP ROLE IF EXISTS QUORVANE_DEMO_ROLE;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

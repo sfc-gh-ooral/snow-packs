@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"exam-ready-data-governance","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =====================================================================================
 -- Exam-Ready Data Governance: setup
 -- Builds a small synthetic bank warehouse (raw -> curated -> a large-exposures report),
@@ -23,7 +27,7 @@ CREATE ROLE IF NOT EXISTS EGOV_BRANCH_WEST_ROLE COMMENT = 'Persona: West region 
 CREATE ROLE IF NOT EXISTS EGOV_MARKETING_ROLE COMMENT = 'Persona: marketing analyst (should see no PII)';
 
 CREATE WAREHOUSE IF NOT EXISTS EGOV_WH WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Exam-Ready Data Governance';
+  COMMENT = 'Exam-Ready Data Governance [snow-packs:exam-ready-data-governance@2026-12]';
 GRANT USAGE ON WAREHOUSE EGOV_WH TO ROLE EGOV_DEMO_ROLE;
 GRANT USAGE ON WAREHOUSE EGOV_WH TO ROLE EGOV_COMPLIANCE_ROLE;
 GRANT USAGE ON WAREHOUSE EGOV_WH TO ROLE EGOV_RISK_ROLE;
@@ -64,11 +68,11 @@ GRANT ROLE EGOV_MARKETING_ROLE TO USER IDENTIFIER($setup_user);
 USE ROLE EGOV_DEMO_ROLE;
 USE SECONDARY ROLES NONE;
 USE WAREHOUSE EGOV_WH;
-CREATE OR REPLACE DATABASE EXAM_GOVERNANCE_DEMO COMMENT = 'Exam-Ready Data Governance (synthetic data)';
-CREATE SCHEMA EXAM_GOVERNANCE_DEMO.RAW COMMENT = 'Source feeds as loaded';
-CREATE SCHEMA EXAM_GOVERNANCE_DEMO.CURATED COMMENT = 'Conformed tables used by reporting';
-CREATE SCHEMA EXAM_GOVERNANCE_DEMO.REPORT COMMENT = 'Regulatory-style reports as filed';
-CREATE SCHEMA EXAM_GOVERNANCE_DEMO.GOV COMMENT = 'Tags, policies, checks and evidence';
+CREATE OR REPLACE DATABASE EXAM_GOVERNANCE_DEMO COMMENT = 'Exam-Ready Data Governance (synthetic data) [snow-packs:exam-ready-data-governance@2026-12]';
+CREATE SCHEMA EXAM_GOVERNANCE_DEMO.RAW COMMENT = 'Source feeds as loaded [snow-packs:exam-ready-data-governance@2026-12]';
+CREATE SCHEMA EXAM_GOVERNANCE_DEMO.CURATED COMMENT = 'Conformed tables used by reporting [snow-packs:exam-ready-data-governance@2026-12]';
+CREATE SCHEMA EXAM_GOVERNANCE_DEMO.REPORT COMMENT = 'Regulatory-style reports as filed [snow-packs:exam-ready-data-governance@2026-12]';
+CREATE SCHEMA EXAM_GOVERNANCE_DEMO.GOV COMMENT = 'Tags, policies, checks and evidence [snow-packs:exam-ready-data-governance@2026-12]';
 USE SCHEMA EXAM_GOVERNANCE_DEMO.GOV;
 
 -- The business clock is frozen so every run, screenshot and sample shows the same dates.
@@ -350,3 +354,7 @@ SELECT customer_id, ssn, dob FROM EXAM_GOVERNANCE_DEMO.CURATED.CUSTOMERS LIMIT 2
 USE ROLE EGOV_DEMO_ROLE;
 SELECT filing_id, counterparty_group, net_exposure, pct_of_tier1, above_threshold
 FROM EXAM_GOVERNANCE_DEMO.REPORT.REPORT_LARGE_EXPOSURES WHERE above_threshold ORDER BY filing_id;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

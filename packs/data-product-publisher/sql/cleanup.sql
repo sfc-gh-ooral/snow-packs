@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"data-product-publisher","version":"2026-12","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Data Product Publisher: cleanup
 -- Drops everything sql/setup.sql created. Dropping the database removes its schemas, tables,
@@ -22,3 +26,7 @@ SHOW SHARES LIKE 'DPP_%';
 SHOW DATABASES LIKE 'DATA_PRODUCT_DEMO';
 SHOW WAREHOUSES LIKE 'DPP_%';
 SHOW ROLES LIKE 'DPP_%';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

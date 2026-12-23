@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"claims-intake-assistant","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Claims Intake and Triage Assistant: Snowflake setup
 -- Synthetic data only. Illustrative logic; not claims-handling, legal, regulatory,
@@ -29,10 +33,10 @@ GRANT ROLE CLAIMS_INTAKE_DEMO_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS CLAIMS_INTAKE_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Claims Intake and Triage Assistant example';
+  COMMENT = 'Claims Intake and Triage Assistant example [snow-packs:claims-intake-assistant@2026-11]';
 GRANT OWNERSHIP ON WAREHOUSE CLAIMS_INTAKE_WH TO ROLE CLAIMS_INTAKE_DEMO_ROLE;
 
-CREATE DATABASE IF NOT EXISTS CLAIMS_INTAKE_DEMO COMMENT = 'Claims Intake and Triage Assistant example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS CLAIMS_INTAKE_DEMO COMMENT = 'Claims Intake and Triage Assistant example (synthetic data) [snow-packs:claims-intake-assistant@2026-11]';
 GRANT OWNERSHIP ON DATABASE CLAIMS_INTAKE_DEMO TO ROLE CLAIMS_INTAKE_DEMO_ROLE;
 
 -- Cortex AI functions and Cortex Search, and the right to run the pipeline task.
@@ -53,8 +57,8 @@ GRANT USAGE ON INTEGRATION CLAIMS_INTAKE_GIT_API TO ROLE CLAIMS_INTAKE_DEMO_ROLE
 USE ROLE CLAIMS_INTAKE_DEMO_ROLE;
 USE WAREHOUSE CLAIMS_INTAKE_WH;
 USE DATABASE CLAIMS_INTAKE_DEMO;
-CREATE SCHEMA IF NOT EXISTS CLAIMS COMMENT = 'Policies, claims, documents and AI pipeline output (synthetic)';
-CREATE SCHEMA IF NOT EXISTS APP    COMMENT = 'Adjuster decisions written by the app';
+CREATE SCHEMA IF NOT EXISTS CLAIMS COMMENT = 'Policies, claims, documents and AI pipeline output (synthetic) [snow-packs:claims-intake-assistant@2026-11]';
+CREATE SCHEMA IF NOT EXISTS APP    COMMENT = 'Adjuster decisions written by the app [snow-packs:claims-intake-assistant@2026-11]';
 USE SCHEMA CLAIMS;
 
 -- 2a. Reference tables from the public repository ----------------------------
@@ -404,3 +408,7 @@ SELECT tier, COUNT(*) AS claims FROM CLAIM_TRIAGE GROUP BY tier ORDER BY claims 
 SELECT c.story, c.claim_id, t.tier, f.estimate_mismatch, f.days_since_inception, f.prior_losses, f.medical_total
 FROM CLAIMS c JOIN CLAIM_TRIAGE t USING (claim_id) JOIN CLAIM_FACTS f USING (claim_id)
 WHERE c.story IS NOT NULL ORDER BY c.claim_id;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

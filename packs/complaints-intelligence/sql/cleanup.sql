@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"complaints-intelligence","version":"2026-11","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Complaints Intelligence: remove everything sql/setup.sql created.
 -- Run as a user that holds ACCOUNTADMIN. Touches nothing else.
@@ -16,3 +20,7 @@ SHOW DATABASES LIKE 'COMPLAINTS_INTEL_DEMO';
 SHOW WAREHOUSES LIKE 'CI_WH';
 SHOW INTEGRATIONS LIKE 'CI_GIT_API';
 SHOW ROLES LIKE 'CI_DEMO_ROLE';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

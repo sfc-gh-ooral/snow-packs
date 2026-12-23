@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"macro-stress-testing","version":"2026-11","event":"setup","script":"app/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Macro Stress Testing — setup.sql  (real-data mode: REAL macro indicators)
 -- ----------------------------------------------------------------------------
@@ -19,10 +23,13 @@
 -- ============================================================================
 
 -- Isolated environment (dedicated database, schema, and warehouse) --
-CREATE DATABASE IF NOT EXISTS SNOWPACK_MACRO_STRESS;
-CREATE SCHEMA IF NOT EXISTS SNOWPACK_MACRO_STRESS.CORE;
+CREATE DATABASE IF NOT EXISTS SNOWPACK_MACRO_STRESS
+  COMMENT = 'Snow Packs: Macro Stress Testing (database) [snow-packs:macro-stress-testing@2026-11]';
+CREATE SCHEMA IF NOT EXISTS SNOWPACK_MACRO_STRESS.CORE
+  COMMENT = 'Snow Packs: Macro Stress Testing (schema) [snow-packs:macro-stress-testing@2026-11]';
 CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_MACRO_STRESS_WH
-  WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE;
+  WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE
+  COMMENT = 'Snow Packs: Macro Stress Testing (warehouse) [snow-packs:macro-stress-testing@2026-11]';
 USE WAREHOUSE SNOWPACK_MACRO_STRESS_WH;
 USE SCHEMA SNOWPACK_MACRO_STRESS.CORE;
 
@@ -243,3 +250,7 @@ CREATE OR REPLACE AGENT MACRO_STRESS_AGENT
     MacroStress:
       semantic_view: SNOWPACK_MACRO_STRESS.CORE.MACRO_STRESS_SV
   $$;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

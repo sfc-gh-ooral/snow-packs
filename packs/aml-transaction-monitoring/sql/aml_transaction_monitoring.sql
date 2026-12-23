@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"aml-transaction-monitoring","version":"2026-11","event":"demo","script":"sql/aml_transaction_monitoring.sql"}';
+-- [/snow-packs:tracking]
 /*
 ================================================================================
  AML TRANSACTION MONITORING - DEMO SCRIPT
@@ -50,11 +54,14 @@ SET demo_role = 'ACCOUNTADMIN';
 USE ROLE IDENTIFIER($demo_role);
 
 CREATE WAREHOUSE IF NOT EXISTS AML_WH
-    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
+    WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: AML Transaction Monitoring (warehouse) [snow-packs:aml-transaction-monitoring@2026-11]';
 USE WAREHOUSE AML_WH;
 
-CREATE OR REPLACE DATABASE AML_DEMO_DB;
-CREATE SCHEMA IF NOT EXISTS AML_DEMO_DB.MONITORING;
+CREATE OR REPLACE DATABASE AML_DEMO_DB
+  COMMENT = 'Snow Packs: AML Transaction Monitoring (database) [snow-packs:aml-transaction-monitoring@2026-11]';
+CREATE SCHEMA IF NOT EXISTS AML_DEMO_DB.MONITORING
+  COMMENT = 'Snow Packs: AML Transaction Monitoring (schema) [snow-packs:aml-transaction-monitoring@2026-11]';
 USE SCHEMA AML_DEMO_DB.MONITORING;
 
 -- [step:reference]
@@ -535,3 +542,7 @@ ALTER DYNAMIC TABLE AML_ALERTS SUSPEND;
 -- If you created the least-privilege role, an administrator removes it:
 -- USE ROLE ACCOUNTADMIN;
 -- DROP ROLE IF EXISTS AML_DEMO_ROLE;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

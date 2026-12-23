@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"regulatory-change-tracker","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Regulatory Change Tracker: Snowflake setup
 -- Synthetic data only. Fictional regulators, rules and firm. Illustrative logic;
@@ -69,10 +73,10 @@ GRANT ROLE REG_CHANGE_DEMO_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS REG_CHANGE_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Regulatory Change Tracker example';
+  COMMENT = 'Regulatory Change Tracker example [snow-packs:regulatory-change-tracker@2026-11]';
 GRANT OWNERSHIP ON WAREHOUSE REG_CHANGE_WH TO ROLE REG_CHANGE_DEMO_ROLE;
 
-CREATE DATABASE IF NOT EXISTS REG_CHANGE_DEMO COMMENT = 'Regulatory Change Tracker example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS REG_CHANGE_DEMO COMMENT = 'Regulatory Change Tracker example (synthetic data) [snow-packs:regulatory-change-tracker@2026-11]';
 GRANT OWNERSHIP ON DATABASE REG_CHANGE_DEMO TO ROLE REG_CHANGE_DEMO_ROLE;
 
 -- Cortex AI functions, Cortex Search and Cortex Agents, and the right to run the pipeline task.
@@ -93,8 +97,8 @@ GRANT USAGE ON INTEGRATION REG_CHANGE_GIT_API TO ROLE REG_CHANGE_DEMO_ROLE;
 USE ROLE REG_CHANGE_DEMO_ROLE;
 USE WAREHOUSE REG_CHANGE_WH;
 USE DATABASE REG_CHANGE_DEMO;
-CREATE SCHEMA IF NOT EXISTS RCT COMMENT = 'Notices, policy library, controls and AI pipeline output (synthetic)';
-CREATE SCHEMA IF NOT EXISTS APP COMMENT = 'Decisions and gap updates written by the app';
+CREATE SCHEMA IF NOT EXISTS RCT COMMENT = 'Notices, policy library, controls and AI pipeline output (synthetic) [snow-packs:regulatory-change-tracker@2026-11]';
+CREATE SCHEMA IF NOT EXISTS APP COMMENT = 'Decisions and gap updates written by the app [snow-packs:regulatory-change-tracker@2026-11]';
 USE SCHEMA RCT;
 
 -- 2a. Reference tables from the public repository ----------------------------
@@ -426,3 +430,7 @@ $$;
 SELECT COUNT(*) AS notices, COUNT_IF(ai_applicable) AS applicable, COUNT_IF(NOT ai_applicable) AS not_applicable FROM NOTICES;
 SELECT verdict, COUNT(*) AS obligations FROM OBLIGATION_MAP GROUP BY verdict ORDER BY obligations DESC;
 SELECT gap_id, notice_id, obligation_id, gap_type, owner_team, due_date FROM GAPS WHERE source = 'AI mapping' ORDER BY gap_id;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

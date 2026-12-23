@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"trade-reporting-validation","version":"2026-11","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Regulatory Trade Reporting Validation: remove everything sql/setup.sql created.
 -- Run as a user that holds ACCOUNTADMIN. Touches nothing else.
@@ -16,3 +20,7 @@ SHOW DATABASES LIKE 'TRADE_REPORTING_DEMO';
 SHOW WAREHOUSES LIKE 'TRV_WH';
 SHOW INTEGRATIONS LIKE 'TRV_GIT_API';
 SHOW ROLES LIKE 'TRV_DEMO_ROLE';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

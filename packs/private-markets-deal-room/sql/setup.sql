@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"private-markets-deal-room","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Private Markets Deal Room: setup
 -- Runs top to bottom in one Snowsight worksheet (no find-and-replace) as ACCOUNTADMIN,
@@ -25,10 +29,10 @@ GRANT ROLE PMDR_DEMO_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS PMDR_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Private Markets Deal Room example';
+  COMMENT = 'Private Markets Deal Room example [snow-packs:private-markets-deal-room@2026-12]';
 GRANT OWNERSHIP ON WAREHOUSE PMDR_WH TO ROLE PMDR_DEMO_ROLE;
 
-CREATE DATABASE IF NOT EXISTS PRIVATE_MARKETS_DEMO COMMENT = 'Private Markets Deal Room example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS PRIVATE_MARKETS_DEMO COMMENT = 'Private Markets Deal Room example (synthetic data) [snow-packs:private-markets-deal-room@2026-12]';
 GRANT OWNERSHIP ON DATABASE PRIVATE_MARKETS_DEMO TO ROLE PMDR_DEMO_ROLE;
 
 -- Cortex AI functions, Cortex Search, Cortex Analyst, and Cortex Agents.
@@ -46,8 +50,8 @@ GRANT USAGE ON INTEGRATION PMDR_GIT_API TO ROLE PMDR_DEMO_ROLE;
 USE ROLE PMDR_DEMO_ROLE;
 USE WAREHOUSE PMDR_WH;
 USE DATABASE PRIVATE_MARKETS_DEMO;
-CREATE SCHEMA IF NOT EXISTS DEALS COMMENT = 'Funds, holdings, pipeline, documents, extraction, monitoring';
-CREATE SCHEMA IF NOT EXISTS APP   COMMENT = 'Documents uploaded through the app and their extraction results';
+CREATE SCHEMA IF NOT EXISTS DEALS COMMENT = 'Funds, holdings, pipeline, documents, extraction, monitoring [snow-packs:private-markets-deal-room@2026-12]';
+CREATE SCHEMA IF NOT EXISTS APP   COMMENT = 'Documents uploaded through the app and their extraction results [snow-packs:private-markets-deal-room@2026-12]';
 USE SCHEMA DEALS;
 
 -- 2. Load synthetic files from the repository ----------------------------------
@@ -434,3 +438,7 @@ SELECT * FROM EXTRACTION_ACCURACY;
 SELECT company_name, fund_id, covenant_status, plan_status, net_leverage, max_net_leverage, last_q_ebitda_vs_plan_pct, prior_q_ebitda_vs_plan_pct
 FROM COMPANY_MONITOR ORDER BY severity_rank, company_name;
 SELECT fund_name, called_musd, distributed_musd, nav_musd, dpi, tvpi, net_irr_pct FROM FUND_METRICS ORDER BY fund_id;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

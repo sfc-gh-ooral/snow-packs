@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"loan-file-review","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Mortgage Loan File Review: Snowflake setup
 -- Synthetic data only. Illustrative logic; not underwriting, credit, legal, regulatory,
@@ -29,10 +33,10 @@ GRANT ROLE LOAN_REVIEW_DEMO_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS LOAN_REVIEW_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Mortgage Loan File Review example';
+  COMMENT = 'Mortgage Loan File Review example [snow-packs:loan-file-review@2026-11]';
 GRANT OWNERSHIP ON WAREHOUSE LOAN_REVIEW_WH TO ROLE LOAN_REVIEW_DEMO_ROLE;
 
-CREATE DATABASE IF NOT EXISTS LOAN_REVIEW_DEMO COMMENT = 'Mortgage Loan File Review example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS LOAN_REVIEW_DEMO COMMENT = 'Mortgage Loan File Review example (synthetic data) [snow-packs:loan-file-review@2026-11]';
 GRANT OWNERSHIP ON DATABASE LOAN_REVIEW_DEMO TO ROLE LOAN_REVIEW_DEMO_ROLE;
 
 -- Cortex AI functions and Cortex Search, and the right to run the pipeline task.
@@ -53,8 +57,8 @@ GRANT USAGE ON INTEGRATION LOAN_REVIEW_GIT_API TO ROLE LOAN_REVIEW_DEMO_ROLE;
 USE ROLE LOAN_REVIEW_DEMO_ROLE;
 USE WAREHOUSE LOAN_REVIEW_WH;
 USE DATABASE LOAN_REVIEW_DEMO;
-CREATE SCHEMA IF NOT EXISTS LOANS COMMENT = 'Loans, borrower documents, conditions and AI pipeline output (synthetic)';
-CREATE SCHEMA IF NOT EXISTS APP   COMMENT = 'Processor and QC decisions written by the app';
+CREATE SCHEMA IF NOT EXISTS LOANS COMMENT = 'Loans, borrower documents, conditions and AI pipeline output (synthetic) [snow-packs:loan-file-review@2026-11]';
+CREATE SCHEMA IF NOT EXISTS APP   COMMENT = 'Processor and QC decisions written by the app [snow-packs:loan-file-review@2026-11]';
 USE SCHEMA LOANS;
 
 -- 2a. Reference tables from the public repository ----------------------------
@@ -470,3 +474,7 @@ SELECT check_name, status, COUNT(*) AS loans FROM LOAN_CHECKS GROUP BY 1, 2 ORDE
 SELECT l.story, c.loan_id, c.check_name, c.application_value, c.document_value, c.detail
 FROM LOANS l JOIN LOAN_CHECKS c USING (loan_id)
 WHERE l.story IS NOT NULL AND (c.status = 'Fail' OR l.story = 'clean') ORDER BY c.loan_id, c.check_id;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"reconciliation-exceptions-agent","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Reconciliation and Exceptions Agent: Snowflake setup
 -- Synthetic data and illustrative logic only. Not an accounting system of
@@ -50,11 +54,14 @@ GRANT USAGE ON INTEGRATION RECON_AGENT_GIT_API TO ROLE RECON_AGENT_ROLE;
 USE ROLE SYSADMIN;
 CREATE WAREHOUSE IF NOT EXISTS RECON_AGENT_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Reconciliation and Exceptions Agent example';
-CREATE DATABASE IF NOT EXISTS RECON_AGENT COMMENT = 'Reconciliation and Exceptions Agent example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS RECON_AGENT.RAW;
-CREATE SCHEMA IF NOT EXISTS RECON_AGENT.RECON;
-CREATE SCHEMA IF NOT EXISTS RECON_AGENT.APP;
+  COMMENT = 'Reconciliation and Exceptions Agent example [snow-packs:reconciliation-exceptions-agent@2026-11]';
+CREATE DATABASE IF NOT EXISTS RECON_AGENT COMMENT = 'Reconciliation and Exceptions Agent example (synthetic data) [snow-packs:reconciliation-exceptions-agent@2026-11]';
+CREATE SCHEMA IF NOT EXISTS RECON_AGENT.RAW
+  COMMENT = 'Snow Packs: Reconciliation and Exceptions Agent (schema) [snow-packs:reconciliation-exceptions-agent@2026-11]';
+CREATE SCHEMA IF NOT EXISTS RECON_AGENT.RECON
+  COMMENT = 'Snow Packs: Reconciliation and Exceptions Agent (schema) [snow-packs:reconciliation-exceptions-agent@2026-11]';
+CREATE SCHEMA IF NOT EXISTS RECON_AGENT.APP
+  COMMENT = 'Snow Packs: Reconciliation and Exceptions Agent (schema) [snow-packs:reconciliation-exceptions-agent@2026-11]';
 
 GRANT USAGE, OPERATE ON WAREHOUSE RECON_AGENT_WH TO ROLE RECON_AGENT_ROLE;
 GRANT USAGE ON DATABASE RECON_AGENT TO ROLE RECON_AGENT_ROLE;
@@ -511,3 +518,7 @@ UNION ALL SELECT '(2) month-end sweep timing breaks', COUNT(*)::STRING FROM BREA
 UNION ALL SELECT '(3) FX rounding break type', MAX(BREAK_TYPE) FROM BREAK_QUEUE WHERE COUNTERPARTY = 'Quillmere Asset Partners'
 UNION ALL SELECT '(4) confirm net for T7004418', MAX(FIELDS:net_settlement_amount::STRING) FROM RECON_AGENT.RECON.CONFIRM_FIELDS WHERE TRADE_ID = 'T7004418'
 UNION ALL SELECT '(5) aging break reassignments', MAX(REASSIGNMENTS)::STRING FROM BREAK_QUEUE WHERE COUNTERPARTY ILIKE 'Ferrisford%';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

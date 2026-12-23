@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"merchant-risk","version":"2026-11","event":"cleanup","script":"app/teardown.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Merchant Risk & Underwriting — teardown.sql
 -- ----------------------------------------------------------------------------
@@ -10,3 +14,7 @@
 
 DROP DATABASE IF EXISTS SNOWPACK_MERCHANT_RISK;
 DROP WAREHOUSE IF EXISTS SNOWPACK_MERCHANT_RISK_WH;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

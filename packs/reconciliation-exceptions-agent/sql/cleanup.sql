@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"reconciliation-exceptions-agent","version":"2026-11","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Reconciliation and Exceptions Agent: cleanup. Drops everything sql/setup.sql
 -- created: the database (tables, stages, Git repository, dynamic tables,
@@ -23,3 +27,7 @@ DROP WAREHOUSE IF EXISTS RECON_AGENT_WH;
 USE ROLE ACCOUNTADMIN;
 DROP INTEGRATION IF EXISTS RECON_AGENT_GIT_API;
 DROP ROLE IF EXISTS RECON_AGENT_ROLE;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

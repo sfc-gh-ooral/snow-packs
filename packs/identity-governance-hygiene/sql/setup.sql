@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"identity-governance-hygiene","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Identity Governance Hygiene: setup
 -- Run the whole script in one session (Snowsight worksheet: Run All) as a user with ACCOUNTADMIN.
@@ -31,10 +35,10 @@ GRANT USAGE ON INTEGRATION IDENTITY_GOVERNANCE_HYGIENE_GIT_API TO ROLE SYSADMIN;
 USE ROLE SYSADMIN;
 CREATE WAREHOUSE IF NOT EXISTS IDENTITY_GOVERNANCE_HYGIENE_WH
   WITH WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Identity Governance Hygiene example (synthetic data)';
-CREATE DATABASE IF NOT EXISTS IDENTITY_GOVERNANCE_HYGIENE_DB COMMENT = 'Identity Governance Hygiene example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS IDENTITY_GOVERNANCE_HYGIENE_DB.CORE COMMENT = 'Identities, access, sign-in methods, and remediation findings';
-CREATE SCHEMA IF NOT EXISTS IDENTITY_GOVERNANCE_HYGIENE_DB.AUDIT COMMENT = 'Human review decisions written by the app';
+  COMMENT = 'Identity Governance Hygiene example (synthetic data) [snow-packs:identity-governance-hygiene@2026-12]';
+CREATE DATABASE IF NOT EXISTS IDENTITY_GOVERNANCE_HYGIENE_DB COMMENT = 'Identity Governance Hygiene example (synthetic data) [snow-packs:identity-governance-hygiene@2026-12]';
+CREATE SCHEMA IF NOT EXISTS IDENTITY_GOVERNANCE_HYGIENE_DB.CORE COMMENT = 'Identities, access, sign-in methods, and remediation findings [snow-packs:identity-governance-hygiene@2026-12]';
+CREATE SCHEMA IF NOT EXISTS IDENTITY_GOVERNANCE_HYGIENE_DB.AUDIT COMMENT = 'Human review decisions written by the app [snow-packs:identity-governance-hygiene@2026-12]';
 
 USE DATABASE IDENTITY_GOVERNANCE_HYGIENE_DB;
 USE SCHEMA CORE;
@@ -256,3 +260,7 @@ GRANT USAGE ON AGENT IDENTITY_GOVERNANCE_HYGIENE_DB.CORE.IDENTITY_GOVERNANCE_AGE
 SELECT (SELECT COUNT(*) FROM IDENTITIES) AS identities, (SELECT COUNT(*) FROM ASSIGNMENTS) AS assignments, (SELECT COUNT(*) FROM REMEDIATION_PROPOSALS) AS proposals;
 SELECT use_case, findings, open_count FROM USE_CASE_SUMMARY ORDER BY use_case;
 SHOW AGENTS IN SCHEMA IDENTITY_GOVERNANCE_HYGIENE_DB.CORE;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

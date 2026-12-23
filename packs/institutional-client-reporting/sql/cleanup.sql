@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"institutional-client-reporting","version":"2026-12","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Institutional Client Reporting: cleanup
 -- Drops everything sql/setup.sql created. Dropping the database removes its schemas, tables,
@@ -27,3 +31,7 @@ SHOW SHARES LIKE 'ICR_%';
 SHOW DATABASES LIKE 'INSTITUTIONAL_REPORTING_DEMO';
 SHOW WAREHOUSES LIKE 'ICR_%';
 SHOW ROLES LIKE 'ICR_%';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"real-time-payments-lakehouse","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- Real-Time Payments Lakehouse: setup
 -- Run top to bottom in a Snowsight worksheet as ACCOUNTADMIN (about 2 minutes on an XSMALL warehouse).
 -- Creates one database, one XSMALL warehouse and one least-privilege role. Synthetic data only.
@@ -21,10 +25,10 @@ GRANT ROLE RTP_LAKEHOUSE_ROLE TO ROLE SYSADMIN;
 
 CREATE WAREHOUSE IF NOT EXISTS RTP_LAKEHOUSE_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Real-Time Payments Lakehouse example';
+  COMMENT = 'Real-Time Payments Lakehouse example [snow-packs:real-time-payments-lakehouse@2026-12]';
 GRANT OWNERSHIP ON WAREHOUSE RTP_LAKEHOUSE_WH TO ROLE RTP_LAKEHOUSE_ROLE COPY CURRENT GRANTS;
 
-CREATE DATABASE IF NOT EXISTS RTP_LAKEHOUSE COMMENT = 'Real-Time Payments Lakehouse example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS RTP_LAKEHOUSE COMMENT = 'Real-Time Payments Lakehouse example (synthetic data) [snow-packs:real-time-payments-lakehouse@2026-12]';
 GRANT OWNERSHIP ON DATABASE RTP_LAKEHOUSE TO ROLE RTP_LAKEHOUSE_ROLE COPY CURRENT GRANTS;
 
 -- Alerts (serverless) and Cortex AI
@@ -35,8 +39,8 @@ GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE RTP_LAKEHOUSE_ROLE;
 USE ROLE RTP_LAKEHOUSE_ROLE;
 USE WAREHOUSE RTP_LAKEHOUSE_WH;
 USE DATABASE RTP_LAKEHOUSE;
-CREATE SCHEMA IF NOT EXISTS RAW COMMENT = 'Streamed payment events (Iceberg) and reference tables';
-CREATE SCHEMA IF NOT EXISTS APP COMMENT = 'Dynamic Tables, detectors, incidents, semantic view and agent';
+CREATE SCHEMA IF NOT EXISTS RAW COMMENT = 'Streamed payment events (Iceberg) and reference tables [snow-packs:real-time-payments-lakehouse@2026-12]';
+CREATE SCHEMA IF NOT EXISTS APP COMMENT = 'Dynamic Tables, detectors, incidents, semantic view and agent [snow-packs:real-time-payments-lakehouse@2026-12]';
 USE SCHEMA RAW;
 
 -- --------------------------------------------------------------------------
@@ -510,3 +514,7 @@ ALTER ALERT PAYMENT_BREACH_ALERT RESUME;
 
 SELECT RULE_ID, SUBJECT, WINDOW_START, WINDOW_END, ROUND(PEAK_METRIC, 3) AS PEAK, AFFECTED_MERCHANTS
 FROM INCIDENTS ORDER BY WINDOW_START;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

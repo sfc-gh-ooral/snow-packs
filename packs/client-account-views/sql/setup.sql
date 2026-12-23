@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"client-account-views","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =====================================================================================
 -- Client Account Views at App Speed: Snowflake setup
 -- Serves advisor account pages (summary, holdings, activity, performance) straight from
@@ -27,12 +31,12 @@ USE ROLE CAV_DEMO_ROLE;
 
 CREATE WAREHOUSE IF NOT EXISTS CAV_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Client Account Views example: data generation, dynamic table refresh, fallback';
+  COMMENT = 'Client Account Views example: data generation, dynamic table refresh, fallback [snow-packs:client-account-views@2026-11]';
 
-CREATE DATABASE IF NOT EXISTS CLIENT_VIEWS_DEMO COMMENT = 'Client Account Views example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS CLIENT_VIEWS_DEMO.RAW COMMENT = 'Analytics-side source tables';
-CREATE SCHEMA IF NOT EXISTS CLIENT_VIEWS_DEMO.SERVING COMMENT = 'Serving tables built from RAW';
-CREATE SCHEMA IF NOT EXISTS CLIENT_VIEWS_DEMO.REPORTING_COPY COMMENT = 'Simulated duplicate path: a nightly copy as a separate reporting database would hold it';
+CREATE DATABASE IF NOT EXISTS CLIENT_VIEWS_DEMO COMMENT = 'Client Account Views example (synthetic data) [snow-packs:client-account-views@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CLIENT_VIEWS_DEMO.RAW COMMENT = 'Analytics-side source tables [snow-packs:client-account-views@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CLIENT_VIEWS_DEMO.SERVING COMMENT = 'Serving tables built from RAW [snow-packs:client-account-views@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CLIENT_VIEWS_DEMO.REPORTING_COPY COMMENT = 'Simulated duplicate path: a nightly copy as a separate reporting database would hold it [snow-packs:client-account-views@2026-11]';
 USE WAREHOUSE CAV_WH;
 USE SCHEMA CLIENT_VIEWS_DEMO.RAW;
 
@@ -207,3 +211,7 @@ WHERE s.N <> COALESCE(c.N, 0);
 -- Quick check
 SELECT COUNT(*) AS accounts FROM SERVING.ACCOUNT_SUMMARY_IT;
 SELECT * FROM REPORTING_COPY.RECON_BREAKS ORDER BY ACCOUNT_ID;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

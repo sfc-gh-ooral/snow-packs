@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"trade-reporting-validation","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Regulatory Trade Reporting Validation (CAT and CAIS): Snowflake setup
 -- Synthetic data only (fictional broker-dealer "Northwind Securities"). Schemas and error
@@ -28,10 +32,10 @@ GRANT ROLE TRV_DEMO_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS TRV_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Trade Reporting Validation example';
+  COMMENT = 'Trade Reporting Validation example [snow-packs:trade-reporting-validation@2026-11]';
 GRANT OWNERSHIP ON WAREHOUSE TRV_WH TO ROLE TRV_DEMO_ROLE;
 
-CREATE DATABASE IF NOT EXISTS TRADE_REPORTING_DEMO COMMENT = 'Trade Reporting Validation example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS TRADE_REPORTING_DEMO COMMENT = 'Trade Reporting Validation example (synthetic data) [snow-packs:trade-reporting-validation@2026-11]';
 GRANT OWNERSHIP ON DATABASE TRADE_REPORTING_DEMO TO ROLE TRV_DEMO_ROLE;
 
 -- Cortex AI functions and Cortex Search.
@@ -54,8 +58,8 @@ GRANT USAGE ON INTEGRATION TRV_GIT_API TO ROLE TRV_DEMO_ROLE;
 USE ROLE TRV_DEMO_ROLE;
 USE WAREHOUSE TRV_WH;
 USE DATABASE TRADE_REPORTING_DEMO;
-CREATE SCHEMA IF NOT EXISTS SRC COMMENT = 'Books, reporting feed, submissions, and regulator feedback (synthetic)';
-CREATE SCHEMA IF NOT EXISTS RPT COMMENT = 'Validation pipeline, repair workflow, and evidence';
+CREATE SCHEMA IF NOT EXISTS SRC COMMENT = 'Books, reporting feed, submissions, and regulator feedback (synthetic) [snow-packs:trade-reporting-validation@2026-11]';
+CREATE SCHEMA IF NOT EXISTS RPT COMMENT = 'Validation pipeline, repair workflow, and evidence [snow-packs:trade-reporting-validation@2026-11]';
 
 -- 2a. Load the synthetic data ---------------------------------------------------
 USE SCHEMA SRC;
@@ -276,3 +280,7 @@ CREATE OR REPLACE CORTEX SEARCH SERVICE SPEC_FAQ_SEARCH
 -- Done. Quick checks:
 SELECT rule_id, COUNT(*) failures FROM RPT.CHECK_FAILURES GROUP BY 1 ORDER BY 1;
 SELECT series, COUNT_IF(is_anomaly) anomalies FROM RPT.ANOMALY_RESULTS GROUP BY 1 ORDER BY 1;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

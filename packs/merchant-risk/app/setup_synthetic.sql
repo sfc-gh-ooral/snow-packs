@@ -1,8 +1,15 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"merchant-risk","version":"2026-11","event":"setup","script":"app/setup_synthetic.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Isolated setup: dedicated database, schema, and warehouse for this Snow Pack.
-CREATE DATABASE IF NOT EXISTS SNOWPACK_MERCHANT_RISK;
-CREATE SCHEMA IF NOT EXISTS SNOWPACK_MERCHANT_RISK.CORE;
-CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_MERCHANT_RISK_WH WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE;
+CREATE DATABASE IF NOT EXISTS SNOWPACK_MERCHANT_RISK
+  COMMENT = 'Snow Packs: Merchant Risk & Underwriting (database) [snow-packs:merchant-risk@2026-11]';
+CREATE SCHEMA IF NOT EXISTS SNOWPACK_MERCHANT_RISK.CORE
+  COMMENT = 'Snow Packs: Merchant Risk & Underwriting (schema) [snow-packs:merchant-risk@2026-11]';
+CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_MERCHANT_RISK_WH WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE
+  COMMENT = 'Snow Packs: Merchant Risk & Underwriting (warehouse) [snow-packs:merchant-risk@2026-11]';
 USE WAREHOUSE SNOWPACK_MERCHANT_RISK_WH;
 USE SCHEMA SNOWPACK_MERCHANT_RISK.CORE;
 -- ============================================================================
@@ -27,7 +34,7 @@ USE SCHEMA SNOWPACK_MERCHANT_RISK.CORE;
 -- ============================================================================
 
 CREATE SCHEMA IF NOT EXISTS SNOWPACK_MERCHANT_RISK.CORE
-  COMMENT = 'Merchant Risk & Underwriting Snow Pack';
+  COMMENT = 'Merchant Risk & Underwriting Snow Pack [snow-packs:merchant-risk@2026-11]';
 USE SCHEMA SNOWPACK_MERCHANT_RISK.CORE;
 
 -- 0. Type-switch drops (CFPB backdrop is a TABLE here, a VIEW in setup.sql) ----
@@ -221,3 +228,7 @@ CREATE OR REPLACE AGENT MERCHANT_RISK_AGENT
     MerchantRisk:
       semantic_view: SNOWPACK_MERCHANT_RISK.CORE.MERCHANT_RISK_SV
   $$;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

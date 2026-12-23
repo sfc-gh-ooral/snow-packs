@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"customer-360-next-best-action","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Customer 360 and Next Best Action: Snowflake setup
 -- Synthetic data, illustrative scores. Not a credit, marketing-compliance or
@@ -50,8 +54,8 @@ GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE C360_MARKETING_ROLE;
 USE ROLE SYSADMIN;
 CREATE WAREHOUSE IF NOT EXISTS C360_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Customer 360 and Next Best Action example';
-CREATE DATABASE IF NOT EXISTS CUSTOMER_360_NBA COMMENT = 'Customer 360 and Next Best Action example (synthetic data)';
+  COMMENT = 'Customer 360 and Next Best Action example [snow-packs:customer-360-next-best-action@2026-11]';
+CREATE DATABASE IF NOT EXISTS CUSTOMER_360_NBA COMMENT = 'Customer 360 and Next Best Action example (synthetic data) [snow-packs:customer-360-next-best-action@2026-11]';
 GRANT OWNERSHIP ON DATABASE CUSTOMER_360_NBA TO ROLE C360_ROLE COPY CURRENT GRANTS;
 GRANT USAGE, OPERATE ON WAREHOUSE C360_WH TO ROLE C360_ROLE;
 GRANT USAGE ON WAREHOUSE C360_WH TO ROLE C360_BANKER_ROLE;
@@ -60,10 +64,14 @@ GRANT USAGE ON WAREHOUSE C360_WH TO ROLE C360_MARKETING_ROLE;
 -- Masking policies are applied by the schema owner (C360_ROLE); no account-level grant needed.
 USE ROLE C360_ROLE;
 USE WAREHOUSE C360_WH;
-CREATE SCHEMA IF NOT EXISTS CUSTOMER_360_NBA.RAW;
-CREATE SCHEMA IF NOT EXISTS CUSTOMER_360_NBA.FEATURES;
-CREATE SCHEMA IF NOT EXISTS CUSTOMER_360_NBA.ML;
-CREATE SCHEMA IF NOT EXISTS CUSTOMER_360_NBA.APP;
+CREATE SCHEMA IF NOT EXISTS CUSTOMER_360_NBA.RAW
+  COMMENT = 'Snow Packs: Customer 360 and Next Best Action (schema) [snow-packs:customer-360-next-best-action@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CUSTOMER_360_NBA.FEATURES
+  COMMENT = 'Snow Packs: Customer 360 and Next Best Action (schema) [snow-packs:customer-360-next-best-action@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CUSTOMER_360_NBA.ML
+  COMMENT = 'Snow Packs: Customer 360 and Next Best Action (schema) [snow-packs:customer-360-next-best-action@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CUSTOMER_360_NBA.APP
+  COMMENT = 'Snow Packs: Customer 360 and Next Best Action (schema) [snow-packs:customer-360-next-best-action@2026-11]';
 USE SCHEMA CUSTOMER_360_NBA.RAW;
 
 -- --------------------------------------------------------------------------
@@ -1018,3 +1026,7 @@ GRANT USAGE ON MODEL CUSTOMER_360_NBA.ML.PROPENSITY_MODEL TO ROLE C360_BANKER_RO
 GRANT USAGE ON MODEL CUSTOMER_360_NBA.ML.PROPENSITY_MODEL TO ROLE C360_MARKETING_ROLE;
 
 SELECT 'Setup complete' AS STATUS, (SELECT COUNT(*) FROM CUSTOMER_360_NBA.APP.V_NBA_QUEUE) AS QUEUE_ROWS;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

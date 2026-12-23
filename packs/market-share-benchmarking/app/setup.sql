@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"market-share-benchmarking","version":"2026-11","event":"setup","script":"app/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Market Share & Vertical Benchmarking — setup.sql  (DEPLOY mode: real market data)
 -- ----------------------------------------------------------------------------
@@ -13,10 +17,12 @@
 -- Run setup_synthetic.sql instead for a no-listing TRY.
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS SNOWPACK_MARKET_SHARE;
+CREATE DATABASE IF NOT EXISTS SNOWPACK_MARKET_SHARE
+  COMMENT = 'Snow Packs: Market Share & Vertical Benchmarking (database) [snow-packs:market-share-benchmarking@2026-11]';
 CREATE SCHEMA IF NOT EXISTS SNOWPACK_MARKET_SHARE.CORE
-  COMMENT = 'Market Share & Vertical Benchmarking: merchant-category market-share benchmarking';
-CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_MARKET_SHARE_WH WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE;
+  COMMENT = 'Market Share & Vertical Benchmarking: merchant-category market-share benchmarking [snow-packs:market-share-benchmarking@2026-11]';
+CREATE WAREHOUSE IF NOT EXISTS SNOWPACK_MARKET_SHARE_WH WITH WAREHOUSE_SIZE='XSMALL' AUTO_SUSPEND=60 AUTO_RESUME=TRUE INITIALLY_SUSPENDED=TRUE
+  COMMENT = 'Snow Packs: Market Share & Vertical Benchmarking (warehouse) [snow-packs:market-share-benchmarking@2026-11]';
 USE WAREHOUSE SNOWPACK_MARKET_SHARE_WH;
 USE SCHEMA SNOWPACK_MARKET_SHARE.CORE;
 
@@ -137,3 +143,7 @@ CREATE OR REPLACE AGENT MARKET_SHARE_AGENT
     MarketShare:
       semantic_view: SNOWPACK_MARKET_SHARE.CORE.MARKET_SHARE_SV
   $$;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

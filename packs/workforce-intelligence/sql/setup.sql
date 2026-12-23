@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"workforce-intelligence","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Workforce Intelligence with Governed HR Data: Snowflake setup
 -- Synthetic data and illustrative logic only. Not HR, legal, or compliance
@@ -49,8 +53,8 @@ GRANT ROLE WI_CHRO_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS WORKFORCE_INTEL_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Workforce Intelligence example';
-CREATE DATABASE IF NOT EXISTS WORKFORCE_INTEL_DB COMMENT = 'Workforce Intelligence example (synthetic data)';
+  COMMENT = 'Workforce Intelligence example [snow-packs:workforce-intelligence@2026-11]';
+CREATE DATABASE IF NOT EXISTS WORKFORCE_INTEL_DB COMMENT = 'Workforce Intelligence example (synthetic data) [snow-packs:workforce-intelligence@2026-11]';
 GRANT OWNERSHIP ON DATABASE WORKFORCE_INTEL_DB TO ROLE WORKFORCE_DEMO_ROLE COPY CURRENT GRANTS;
 GRANT USAGE, OPERATE ON WAREHOUSE WORKFORCE_INTEL_WH TO ROLE WORKFORCE_DEMO_ROLE;
 GRANT USAGE ON WAREHOUSE WORKFORCE_INTEL_WH TO ROLE WI_HRBP_ROLE;
@@ -79,7 +83,8 @@ GRANT USAGE ON INTEGRATION WI_GIT_API_INTEGRATION TO ROLE WORKFORCE_DEMO_ROLE;
 -- --------------------------------------------------------------------------
 USE ROLE WORKFORCE_DEMO_ROLE;
 USE WAREHOUSE WORKFORCE_INTEL_WH;
-CREATE SCHEMA IF NOT EXISTS WORKFORCE_INTEL_DB.HR;
+CREATE SCHEMA IF NOT EXISTS WORKFORCE_INTEL_DB.HR
+  COMMENT = 'Snow Packs: Workforce Intelligence (schema) [snow-packs:workforce-intelligence@2026-11]';
 USE SCHEMA WORKFORCE_INTEL_DB.HR;
 
 CREATE OR REPLACE TABLE EMPLOYEES (
@@ -525,3 +530,7 @@ USE ROLE WI_CHRO_ROLE;
 SELECT job_family, location, job_level, COUNT(*) AS active FROM V_WORKFORCE WHERE status = 'Active' GROUP BY 1, 2, 3 ORDER BY 4;
 USE ROLE WORKFORCE_DEMO_ROLE;
 SELECT job_family, job_level, n_female, n_male, adjusted_gap_pct FROM PAY_EQUITY_CELLS ORDER BY adjusted_gap_pct LIMIT 5;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

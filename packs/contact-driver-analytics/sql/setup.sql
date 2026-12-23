@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"contact-driver-analytics","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Contact Driver Analytics: Snowflake setup
 -- Synthetic data only (Northwind Financial is a fictional firm). Illustrative
@@ -38,9 +42,10 @@ USE SECONDARY ROLES ALL;
 
 CREATE WAREHOUSE IF NOT EXISTS CONTACT_DRIVER_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Contact Driver Analytics example';
-CREATE DATABASE IF NOT EXISTS CONTACT_DRIVER_EXAMPLE COMMENT = 'Contact Driver Analytics example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS CONTACT_DRIVER_EXAMPLE.ANALYTICS;
+  COMMENT = 'Contact Driver Analytics example [snow-packs:contact-driver-analytics@2026-12]';
+CREATE DATABASE IF NOT EXISTS CONTACT_DRIVER_EXAMPLE COMMENT = 'Contact Driver Analytics example (synthetic data) [snow-packs:contact-driver-analytics@2026-12]';
+CREATE SCHEMA IF NOT EXISTS CONTACT_DRIVER_EXAMPLE.ANALYTICS
+  COMMENT = 'Snow Packs: Contact Driver Analytics (schema) [snow-packs:contact-driver-analytics@2026-12]';
 
 USE WAREHOUSE CONTACT_DRIVER_WH;
 USE SCHEMA CONTACT_DRIVER_EXAMPLE.ANALYTICS;
@@ -526,3 +531,7 @@ FROM CONTACT_DRIVER_EXAMPLE.ANALYTICS.CALL_TRANSCRIPTS;
 SELECT CALL_REASON, ANY_VALUE(SENTIMENT_SCORE) AS sentiment, ANY_VALUE(AI_DRIVER) AS ai_driver,
        ANY_VALUE(AI_SUMMARY) AS ai_summary, COUNT(*) AS calls
 FROM CONTACT_DRIVER_EXAMPLE.ANALYTICS.CALL_TRANSCRIPTS GROUP BY 1 ORDER BY calls DESC;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

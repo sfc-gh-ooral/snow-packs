@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"cyber-remediation-prioritization","version":"2026-11","event":"demo","script":"sql/05_capacity_plan.sql"}';
+-- [/snow-packs:tracking]
 -- Cyber Remediation Prioritization: capacity planner query (read-only).
 -- Findings that fit a weekly hours budget, taken in risk order. Change $hours to your team's capacity.
 -- This SQL uses a running-total cut-off; the app also skips items that don't fit and keeps filling,
@@ -12,3 +16,7 @@ SELECT risk_rank, finding_id, title, service_name, severity, risk_score, effort_
 FROM FINDING_RISK
 QUALIFY SUM(effort_hours) OVER (ORDER BY risk_rank) <= $hours
 ORDER BY risk_rank;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

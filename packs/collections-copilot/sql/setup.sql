@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"collections-copilot","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Collections Prioritization Copilot: Snowflake setup
 -- Synthetic data and illustrative logic only. Not a production collections
@@ -43,11 +47,14 @@ GRANT EXECUTE TASK ON ACCOUNT TO ROLE COLLECTIONS_COPILOT_ROLE;           -- the
 USE ROLE SYSADMIN;
 CREATE WAREHOUSE IF NOT EXISTS COLLECTIONS_COPILOT_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Collections Prioritization Copilot example';
-CREATE DATABASE IF NOT EXISTS COLLECTIONS_COPILOT COMMENT = 'Collections Prioritization Copilot example (synthetic data)';
-CREATE SCHEMA IF NOT EXISTS COLLECTIONS_COPILOT.RAW;
-CREATE SCHEMA IF NOT EXISTS COLLECTIONS_COPILOT.ML;
-CREATE SCHEMA IF NOT EXISTS COLLECTIONS_COPILOT.APP;
+  COMMENT = 'Collections Prioritization Copilot example [snow-packs:collections-copilot@2026-11]';
+CREATE DATABASE IF NOT EXISTS COLLECTIONS_COPILOT COMMENT = 'Collections Prioritization Copilot example (synthetic data) [snow-packs:collections-copilot@2026-11]';
+CREATE SCHEMA IF NOT EXISTS COLLECTIONS_COPILOT.RAW
+  COMMENT = 'Snow Packs: Collections Prioritization Copilot (schema) [snow-packs:collections-copilot@2026-11]';
+CREATE SCHEMA IF NOT EXISTS COLLECTIONS_COPILOT.ML
+  COMMENT = 'Snow Packs: Collections Prioritization Copilot (schema) [snow-packs:collections-copilot@2026-11]';
+CREATE SCHEMA IF NOT EXISTS COLLECTIONS_COPILOT.APP
+  COMMENT = 'Snow Packs: Collections Prioritization Copilot (schema) [snow-packs:collections-copilot@2026-11]';
 
 GRANT USAGE, OPERATE ON WAREHOUSE COLLECTIONS_COPILOT_WH TO ROLE COLLECTIONS_COPILOT_ROLE;
 GRANT USAGE ON DATABASE COLLECTIONS_COPILOT TO ROLE COLLECTIONS_COPILOT_ROLE;
@@ -666,3 +673,7 @@ UNION ALL SELECT '(2) avg roll risk, 2+ broken promises vs others', (SELECT ROUN
 UNION ALL SELECT '(3) disaster forbearance eligible', COUNT(*)::STRING FROM TODAY_QUEUE WHERE DISASTER_ELIGIBLE
 UNION ALL SELECT '(4) flags on TR900001', ARRAY_TO_STRING(FLAGS, ', ') FROM TRANSCRIPT_QA WHERE TRANSCRIPT_ID = 'TR900001'
 UNION ALL SELECT 'transcripts flagged', COUNT_IF(ARRAY_SIZE(FLAGS) > 0)::STRING FROM TRANSCRIPT_QA;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

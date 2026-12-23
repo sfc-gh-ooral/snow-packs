@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"cyber-risk-copilot","version":"2026-11","event":"demo","script":"sql/03_semantic_view.sql"}';
+-- [/snow-packs:tracking]
 -- Cyber Risk Copilot: semantic view for Cortex Analyst.
 -- Reporting date is fixed at 2026-11-01 so results match the screenshots.
 USE ROLE CYBER_COPILOT_ROLE;
@@ -60,3 +64,7 @@ CREATE OR REPLACE SEMANTIC VIEW CYBER_POSTURE
   )
   COMMENT = 'Cyber posture: findings, assets, services and owners. Synthetic data.'
   AI_SQL_GENERATION 'Open findings means status Open or In Progress. Use the metrics open_findings, open_critical_findings and sla_breach_rate instead of rebuilding them. The reporting date is 2026-11-01. Round rates to 2 decimals.';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

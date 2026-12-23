@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"cfo-intelligence","version":"2026-12","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- CFO Intelligence: cleanup. Drops everything sql/setup.sql created: the
 -- database (tables, stage, Git repository, dynamic tables, procedure, row
@@ -24,3 +28,7 @@ DROP INTEGRATION IF EXISTS CFO_INTEL_GIT_API;
 DROP ROLE IF EXISTS CFO_INTEL_UK_ROLE;
 DROP ROLE IF EXISTS CFO_INTEL_ROLE;
 SELECT 'CFO Intelligence objects removed' AS STATUS;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

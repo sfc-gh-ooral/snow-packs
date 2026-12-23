@@ -25,6 +25,8 @@ jobs:
           python -m json.tool packs.json > /dev/null
           python -m json.tool verticals.json > /dev/null
           node --check app.js
+      - name: Deployment tracking (query tags and object comments) in every pack
+        run: python scripts/stamp_tracking.py --check
       - name: Install Playwright
         run: |
           python -m pip install --quiet playwright

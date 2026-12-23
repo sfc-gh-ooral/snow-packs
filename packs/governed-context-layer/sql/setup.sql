@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"governed-context-layer","version":"2026-11","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- One Answer Across Agents (governed context layer): Snowflake setup
 -- Synthetic data only. Illustrative logic; not production, regulatory, or compliance advice.
@@ -28,7 +32,7 @@ GRANT ROLE GCL_DEMO_ROLE TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS GCL_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Governed context layer example';
+  COMMENT = 'Governed context layer example [snow-packs:governed-context-layer@2026-11]';
 GRANT USAGE, OPERATE ON WAREHOUSE GCL_WH TO ROLE GCL_DEMO_ROLE;
 
 -- The only account-level privileges the example needs.
@@ -41,11 +45,11 @@ GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE GCL_DEMO_ROLE;
 -- -----------------------------------------------------------------------------
 USE ROLE GCL_DEMO_ROLE;
 USE WAREHOUSE GCL_WH;
-CREATE DATABASE IF NOT EXISTS GOVERNED_CONTEXT_DEMO COMMENT = 'Governed context layer example (synthetic data)';
+CREATE DATABASE IF NOT EXISTS GOVERNED_CONTEXT_DEMO COMMENT = 'Governed context layer example (synthetic data) [snow-packs:governed-context-layer@2026-11]';
 USE DATABASE GOVERNED_CONTEXT_DEMO;
-CREATE SCHEMA IF NOT EXISTS CORE    COMMENT = 'Synthetic brokerage and banking data';
-CREATE SCHEMA IF NOT EXISTS CONTEXT COMMENT = 'Business context: wiki pages, BI export, glossary, conflicts';
-CREATE SCHEMA IF NOT EXISTS AGENTS  COMMENT = 'Semantic views, search, agents, and the consistency eval';
+CREATE SCHEMA IF NOT EXISTS CORE    COMMENT = 'Synthetic brokerage and banking data [snow-packs:governed-context-layer@2026-11]';
+CREATE SCHEMA IF NOT EXISTS CONTEXT COMMENT = 'Business context: wiki pages, BI export, glossary, conflicts [snow-packs:governed-context-layer@2026-11]';
+CREATE SCHEMA IF NOT EXISTS AGENTS  COMMENT = 'Semantic views, search, agents, and the consistency eval [snow-packs:governed-context-layer@2026-11]';
 
 -- 2a. Synthetic data (seeded HASH logic: identical on every run) -------------------
 USE SCHEMA CORE;
@@ -592,3 +596,7 @@ CREATE OR REPLACE TASK NIGHTLY_CONSISTENCY_EVAL
 SELECT 'Setup complete' AS status,
        (SELECT COUNT_IF(status = 'OPEN' AND balance > 0) FROM GOVERNED_CONTEXT_DEMO.CORE.ACCOUNTS) AS funded_accounts,
        (SELECT COUNT_IF(status = 'OPEN' AND last_login_date > DATEADD(day, -90, '2026-11-15'::DATE)) FROM GOVERNED_CONTEXT_DEMO.CORE.ACCOUNTS) AS logged_in_90d;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

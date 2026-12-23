@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"soc-analyst-copilot","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- SOC Analyst Copilot: setup. Run top to bottom in one worksheet; no find-and-replace needed.
 -- Creates ONLY these objects (all removed by sql/cleanup.sql):
 --   Role       SOC_DEMO_ROLE   (least privilege for the example)
@@ -13,8 +17,10 @@
 USE ROLE ACCOUNTADMIN;
 CREATE ROLE IF NOT EXISTS SOC_DEMO_ROLE;
 CREATE WAREHOUSE IF NOT EXISTS SOC_DEMO_WH
-  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE;
-CREATE DATABASE IF NOT EXISTS SOC_COPILOT;
+  WAREHOUSE_SIZE = 'XSMALL' AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
+  COMMENT = 'Snow Packs: SOC Analyst Copilot (warehouse) [snow-packs:soc-analyst-copilot@2026-12]';
+CREATE DATABASE IF NOT EXISTS SOC_COPILOT
+  COMMENT = 'Snow Packs: SOC Analyst Copilot (database) [snow-packs:soc-analyst-copilot@2026-12]';
 GRANT USAGE, OPERATE ON WAREHOUSE SOC_DEMO_WH TO ROLE SOC_DEMO_ROLE;
 GRANT OWNERSHIP ON DATABASE SOC_COPILOT TO ROLE SOC_DEMO_ROLE COPY CURRENT GRANTS;
 GRANT DATABASE ROLE SNOWFLAKE.CORTEX_USER TO ROLE SOC_DEMO_ROLE;   -- Cortex Analyst, Search and Agents
@@ -25,7 +31,8 @@ GRANT ROLE SOC_DEMO_ROLE TO USER IDENTIFIER($me);
 -- The demo role owns the database, so it creates the schema. This keeps the script safe to re-run.
 USE ROLE SOC_DEMO_ROLE;
 USE WAREHOUSE SOC_DEMO_WH;
-CREATE SCHEMA IF NOT EXISTS SOC_COPILOT.DATA;
+CREATE SCHEMA IF NOT EXISTS SOC_COPILOT.DATA
+  COMMENT = 'Snow Packs: SOC Analyst Copilot (schema) [snow-packs:soc-analyst-copilot@2026-12]';
 USE SCHEMA SOC_COPILOT.DATA;
 
 CREATE OR REPLACE TABLE TEAMS (team_id STRING PRIMARY KEY, team_name STRING);
@@ -4904,3 +4911,7 @@ CREATE OR REPLACE AGENT SOC_ANALYST_AGENT
       title_column: "title"
       id_column: "doc_id"
   $$;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

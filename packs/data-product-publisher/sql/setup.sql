@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"data-product-publisher","version":"2026-12","event":"setup","script":"sql/setup.sql"}';
+-- [/snow-packs:tracking]
 -- =============================================================================
 -- Data Product Publisher: Snowflake setup
 -- Synthetic data only. "Northwind Data" (the provider), every issuer and every consumer
@@ -46,10 +50,10 @@ GRANT ROLE DPP_PREMIUM_CONSUMER  TO USER IDENTIFIER($my_user);
 
 CREATE WAREHOUSE IF NOT EXISTS DPP_WH
   WAREHOUSE_SIZE = XSMALL AUTO_SUSPEND = 60 AUTO_RESUME = TRUE INITIALLY_SUSPENDED = TRUE
-  COMMENT = 'Data Product Publisher example';
+  COMMENT = 'Data Product Publisher example [snow-packs:data-product-publisher@2026-12]';
 GRANT OWNERSHIP ON WAREHOUSE DPP_WH TO ROLE DPP_DEMO_ROLE;
 
-CREATE DATABASE IF NOT EXISTS DATA_PRODUCT_DEMO COMMENT = 'Data Product Publisher example: fictional provider Northwind Data (synthetic)';
+CREATE DATABASE IF NOT EXISTS DATA_PRODUCT_DEMO COMMENT = 'Data Product Publisher example: fictional provider Northwind Data (synthetic) [snow-packs:data-product-publisher@2026-12]';
 GRANT OWNERSHIP ON DATABASE DATA_PRODUCT_DEMO TO ROLE DPP_DEMO_ROLE;
 
 -- The provider team creates and manages its own shares.
@@ -69,9 +73,9 @@ GRANT USAGE ON WAREHOUSE DPP_WH TO ROLE DPP_BASIC_CONSUMER;
 GRANT USAGE ON WAREHOUSE DPP_WH TO ROLE DPP_STANDARD_CONSUMER;
 GRANT USAGE ON WAREHOUSE DPP_WH TO ROLE DPP_PREMIUM_CONSUMER;
 USE DATABASE DATA_PRODUCT_DEMO;
-CREATE SCHEMA IF NOT EXISTS SOURCE  COMMENT = 'Northwind Data internal tables (never shared directly)';
-CREATE SCHEMA IF NOT EXISTS PRODUCT COMMENT = 'The data product: secure views, policies and semantic view that the shares carry';
-CREATE SCHEMA IF NOT EXISTS OPS     COMMENT = 'Provider operations: catalog metadata, consumers, entitlements, usage, listing drafts';
+CREATE SCHEMA IF NOT EXISTS SOURCE  COMMENT = 'Northwind Data internal tables (never shared directly) [snow-packs:data-product-publisher@2026-12]';
+CREATE SCHEMA IF NOT EXISTS PRODUCT COMMENT = 'The data product: secure views, policies and semantic view that the shares carry [snow-packs:data-product-publisher@2026-12]';
+CREATE SCHEMA IF NOT EXISTS OPS     COMMENT = 'Provider operations: catalog metadata, consumers, entitlements, usage, listing drafts [snow-packs:data-product-publisher@2026-12]';
 USE SCHEMA SOURCE;
 
 -- A deterministic number in [0, 1) from any key.
@@ -578,3 +582,7 @@ USE ROLE DPP_PREMIUM_CONSUMER;
 SELECT 'Premium' AS tier, COUNT(*) AS price_rows, COUNT(vwap) AS vwap_values FROM DATA_PRODUCT_DEMO.PRODUCT.DAILY_PRICES;
 USE ROLE DPP_DEMO_ROLE;
 SELECT signal, subject, evidence FROM DATA_PRODUCT_DEMO.OPS.USAGE_SIGNALS ORDER BY sort_key, subject;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

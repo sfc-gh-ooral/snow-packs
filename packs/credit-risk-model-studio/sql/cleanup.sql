@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"credit-risk-model-studio","version":"2026-11","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- ============================================================================
 -- Credit Risk Model Studio: cleanup. Drops everything sql/setup.sql created:
 -- the database (tables, views, dynamic tables behind the feature views, the
@@ -14,3 +18,7 @@ DROP WAREHOUSE IF EXISTS CREDIT_RISK_STUDIO_WH;
 
 USE ROLE ACCOUNTADMIN;
 DROP ROLE IF EXISTS CREDIT_RISK_STUDIO_ROLE;
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]

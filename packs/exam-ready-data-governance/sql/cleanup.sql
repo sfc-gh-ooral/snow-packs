@@ -1,3 +1,7 @@
+-- [snow-packs:tracking]
+-- Snow Packs deployment tracking: tags this script's queries so the deployment shows in query history.
+ALTER SESSION SET QUERY_TAG = '{"origin":"snow-packs","pack":"exam-ready-data-governance","version":"2026-12","event":"cleanup","script":"sql/cleanup.sql"}';
+-- [/snow-packs:tracking]
 -- Exam-Ready Data Governance: cleanup. Removes everything sql/setup.sql created.
 -- Run as ACCOUNTADMIN. Safe to run more than once.
 USE ROLE ACCOUNTADMIN;
@@ -16,3 +20,7 @@ DROP ROLE IF EXISTS EGOV_DEMO_ROLE;
 SHOW DATABASES LIKE 'EXAM_GOVERNANCE_DEMO';
 SHOW WAREHOUSES LIKE 'EGOV_WH';
 SHOW ROLES LIKE 'EGOV_%';
+
+-- [snow-packs:tracking]
+ALTER SESSION UNSET QUERY_TAG;
+-- [/snow-packs:tracking]
