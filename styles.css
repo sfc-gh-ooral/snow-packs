@@ -227,6 +227,9 @@ a.owner-name { text-decoration: underline; text-underline-offset: 2px; }
 .drawer-section .feature-tags li { font-size: .72rem; padding: 4px 9px; }
 .coco-prompt { margin: 0 0 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: .78rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
 .drawer-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.drawer-contact .contact-button { display: inline-flex; margin: 4px 0 12px; }
+.drawer-contact .contact-fallback { font-size: .78rem; margin: 0; }
+.drawer-contact .contact-fallback a { overflow-wrap: anywhere; }
 .drawer-note { margin: 16px 0 0; font-size: .72rem; }
 .message-box { padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 24px; }
 .message-box > a { display: inline-block; margin: 12px; }.message-box p { font-size: .9rem; }.empty-state { text-align: center; }.empty-symbol { font-size: 2.5rem; color: var(--accent); }

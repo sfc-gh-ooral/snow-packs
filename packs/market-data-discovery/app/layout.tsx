@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import Shell from '@/components/Shell';
+import SnowPacksContact from '@/components/SnowPacksContact'; // [snow-packs:contact]
 
 // Self-hosted at build time by next/font (no font CDN at runtime). See docs/DESIGN.md.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${grotesk.variable} ${mono.variable}`} suppressHydrationWarning>
-      <body><Shell>{children}</Shell></body>
+      <body><Shell>{children}</Shell><SnowPacksContact /></body>
     </html>
   );
 }

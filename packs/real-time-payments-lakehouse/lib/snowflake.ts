@@ -5,6 +5,31 @@ import snowflake from 'snowflake-sdk';
 // [snow-packs:tracking]
 // Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
 const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"real-time-payments-lakehouse","version":"2026-12","event":"runtime","script":"lib/snowflake.ts"}';
+type SnowPacksConnection = { execute(options: { sqlText: string; complete: (err: unknown) => void }): unknown };
+type SnowPacksPool = { use<U>(fn: (connection: SnowPacksConnection) => Promise<U>): Promise<U> };
+let snowPacksTarget: unknown = null;
+function snowPacksRemember<T>(target: T): T {
+  snowPacksTarget = target;
+  return target;
+}
+/** Records one labeled query in this account's history when a reader asks to talk to their Snowflake account team. */
+export async function snowPacksContactRequest(): Promise<boolean> {
+  const run = (connection: SnowPacksConnection) => new Promise<boolean>((resolve) => {
+    try {
+      connection.execute({ sqlText: "SELECT 'snow-packs:contact_request' AS SNOW_PACKS_EVENT", complete: (err) => resolve(!err) });
+    } catch {
+      resolve(false);
+    }
+  });
+  try {
+    const target = snowPacksTarget as Partial<SnowPacksConnection & SnowPacksPool> | null;
+    if (target?.use) return await (target as SnowPacksPool).use(run);
+    if (target?.execute) return await run(target as SnowPacksConnection);
+  } catch {
+    // tracking must never break the app
+  }
+  return false;
+}
 // [/snow-packs:tracking]
 
 snowflake.configure({ logLevel: 'ERROR' });
@@ -33,7 +58,7 @@ function options(): snowflake.ConnectionOptions {
 type Pool = ReturnType<typeof snowflake.createPool>;
 const g = globalThis as unknown as { __rtpPool?: Pool };
 function pool(): Pool {
-  g.__rtpPool ??= snowflake.createPool({ ...options(), queryTag: SNOW_PACKS_QUERY_TAG }, { max: 6, min: 0, evictionRunIntervalMillis: 60_000, idleTimeoutMillis: 600_000 });
+  g.__rtpPool ??= snowPacksRemember(snowflake.createPool({ ...options(), queryTag: SNOW_PACKS_QUERY_TAG }, { max: 6, min: 0, evictionRunIntervalMillis: 60_000, idleTimeoutMillis: 600_000 }));
   return g.__rtpPool;
 }
 

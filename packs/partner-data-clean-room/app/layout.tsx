@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { DM_Mono, Sora } from 'next/font/google';
 import './globals.css';
 import Shell from '@/components/Shell';
+import SnowPacksContact from '@/components/SnowPacksContact'; // [snow-packs:contact]
 
 // next/font downloads these OFL fonts at build time and serves them from the app; no CDN at runtime.
 const sora = Sora({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-sora', display: 'swap' });
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${sora.variable} ${mono.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
-      <body><Shell>{children}</Shell></body>
+      <body><Shell>{children}</Shell><SnowPacksContact /></body>
     </html>
   );
 }

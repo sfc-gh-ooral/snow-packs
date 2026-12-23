@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Public_Sans, Source_Serif_4 } from 'next/font/google';
 import './globals.css';
 import Shell from '@/components/Shell';
+import SnowPacksContact from '@/components/SnowPacksContact'; // [snow-packs:contact]
 
 // next/font downloads these OFL fonts at build time and serves them from the app; no CDN at runtime.
 const publicSans = Public_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-public', display: 'swap' });
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${publicSans.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
-      <body><Shell>{children}</Shell></body>
+      <body><Shell>{children}</Shell><SnowPacksContact /></body>
     </html>
   );
 }

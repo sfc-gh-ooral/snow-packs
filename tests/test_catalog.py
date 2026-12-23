@@ -545,6 +545,25 @@ class CatalogTests(unittest.TestCase):
         dialog.wait_for(state="hidden")
         self.assertEqual(self.page.locator(".wip-card .title-button, .wip-card .details-link").count(), 0)
 
+    def test_drawer_offers_a_prefilled_email_to_the_account_team(self):
+        from urllib.parse import parse_qs, urlsplit
+        self.open()
+        pack = next(pack for pack in self.catalog if not pack.get("workInProgress"))
+        self.page.locator(f'[data-pack-id="{pack["id"]}"] .title-button').click()
+        dialog = self.page.locator("#pack-dialog")
+        dialog.wait_for(state="visible")
+        section = dialog.locator(".drawer-contact")
+        self.assertEqual(section.locator("h3").text_content(), "Work on this with Snowflake")
+        button = section.get_by_role("link", name=f'Email my account team about {pack["title"]} (opens your email app)')
+        href = button.get_attribute("href")
+        self.assertTrue(href.startswith("mailto:?"), href)
+        query = parse_qs(urlsplit(href).query)
+        self.assertEqual(query["subject"], [f'Snow Packs: {pack["title"]}'])
+        self.assertIn(pack["pagesUrl"], query["body"][0])
+        self.assertIsNone(button.get_attribute("target"))  # mail links stay in the tab
+        fallback = section.locator(".contact-fallback a").get_attribute("href")
+        self.assertTrue(fallback.startswith("mailto:oz.oral@snowflake.com?"), fallback)
+
     def test_drawer_copy_buttons(self):
         self.context.grant_permissions(["clipboard-read", "clipboard-write"])
         self.open()

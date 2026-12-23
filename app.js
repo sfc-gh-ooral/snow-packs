@@ -59,6 +59,44 @@
     return node;
   }
 
+  // Contact wording; contact.json is the source and tests/test_site.py checks this copy matches it.
+  const CONTACT = {
+    fallbackEmail: "oz.oral@snowflake.com",
+    heading: "Work on this with Snowflake",
+    summary: "Your Snowflake account team can explore this use case with you, map it to your own data, and build it with you.",
+    button: "Email my account team",
+    fallback: "Not sure who your account team is? Email {email} and we'll connect you.",
+    subject: "Snow Packs: {title}",
+    body: ["Hi,", "", "We'd like to talk with our Snowflake account team about the {title} Snow Pack:", "{url}", "",
+      "What we'd like to do with it:", "", "Where we are (exploring, testing it in our account, or ready to build together):", "",
+      "Good times to meet:", "", "Thanks,"],
+  };
+
+  // A pre-filled email the reader sends from their own mail app; nothing is collected by this site.
+  function contactMailto(pack, to = "") {
+    const fill = text => text.replaceAll("{title}", pack.title).replaceAll("{url}", pack.pagesUrl);
+    const query = `subject=${encodeURIComponent(fill(CONTACT.subject))}&body=${encodeURIComponent(CONTACT.body.map(fill).join("\n"))}`;
+    return `mailto:${to}?${query}`;
+  }
+
+  function mailLink(text, href, className, accessibleLabel) {
+    const node = element("a", className, text);
+    node.href = href;
+    node.setAttribute("aria-label", `${accessibleLabel || text} (opens your email app)`);
+    return node;
+  }
+
+  function contactSection(pack) {
+    const [before, after] = CONTACT.fallback.split("{email}");
+    const fallback = element("p", "contact-fallback");
+    fallback.append(before, mailLink(CONTACT.fallbackEmail, contactMailto(pack, CONTACT.fallbackEmail), "",
+      `Email ${CONTACT.fallbackEmail} about ${pack.title}`), after);
+    const block = section(CONTACT.heading, element("p", "", CONTACT.summary),
+      mailLink(CONTACT.button, contactMailto(pack), "button secondary contact-button", `${CONTACT.button} about ${pack.title}`), fallback);
+    block.classList.add("drawer-contact");
+    return block;
+  }
+
   function icon(path, className) {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
@@ -603,6 +641,7 @@
     const prompt = element("pre", "coco-prompt");
     prompt.textContent = cocoPrompt(pack);
     parts.push(section("Make it yours with Cortex Code", element("p", "", "Open Cortex Code and paste this prompt to get started:"), prompt, copyButton("Copy prompt", () => cocoPrompt(pack))));
+    parts.push(contactSection(pack));
     const actions = element("div", "drawer-actions");
     if (pack.demoUrl) actions.append(link("▶ Try it!", pack.demoUrl, "button primary", `Try ${pack.title}`));
     actions.append(

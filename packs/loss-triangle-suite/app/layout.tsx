@@ -3,6 +3,7 @@ import './globals.css';
 import { HOSTED_EXAMPLE } from '@/lib/hosted';
 import Sidebar from '@/components/Sidebar';
 import { ModeChip } from '@/components/ModeChip';
+import SnowPacksContact from '@/components/SnowPacksContact'; // [snow-packs:contact]
 
 export const metadata: Metadata = {
   title: 'Loss Triangle Analysis — Snowflake example',
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </header>
           {children}
         </main>
+        <SnowPacksContact />
       </body>
     </html>
   );

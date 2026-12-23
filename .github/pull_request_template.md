@@ -16,7 +16,7 @@ For catalog additions, follow [CONTRIBUTING.md](../CONTRIBUTING.md), complete ev
 - [ ] No customer names, logos, data, identifiers, identifiable business logic, or secrets (including history, screenshots, and URLs).
 - [ ] Named owner and last-reviewed date are present.
 - [ ] Validation notes include test dates and environments; limitations, costs, and cleanup are documented.
-- [ ] Ran `python scripts/stamp_tracking.py` after the last SQL or connection-code change: every script sets and unsets the Snow Packs query tag, every database, schema, and warehouse carries the `[snow-packs:<id>@<updated>]` comment marker, and every live-mode Snowflake connection carries the runtime tag.
+- [ ] Ran `python scripts/stamp_tracking.py` after the last SQL or connection-code change: every script sets and unsets the Snow Packs query tag, every database, schema, and warehouse carries the `[snow-packs:<id>@<updated>]` comment marker, and every live-mode Snowflake connection carries the runtime tag. The generated "Talk to Snowflake" contact (README, app, landing page) is present.
 - [ ] One `packs.json` entry and its industry/vertical metadata are added or updated.
 - [ ] Links were verified while signed out; restricted links are labeled and enforce access at the destination.
 - [ ] `demoUrl` is empty if no hosted example exists; no temporary login URLs are included.

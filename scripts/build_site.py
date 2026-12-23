@@ -25,8 +25,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import contact  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG_FILES = ["app.js", "styles.css", "home.css", "home.js", "packs.json", "verticals.json", "LICENSE", ".nojekyll"]
+CATALOG_FILES = ["app.js", "styles.css", "home.css", "home.js", "packs.json", "verticals.json", "contact.json", "LICENSE", ".nojekyll"]
 SITE_LIMIT_MB = 900  # GitHub Pages hard limit is 1 GB; fail early with some headroom
 SKIP_NAMES = {"DESIGN.md", "404.html"}  # pack docs that are not part of a published page
 
@@ -67,10 +70,15 @@ def publish_root(pack):
     return folder
 
 
-def copy_docs(pack, dest):
+def copy_docs(pack, dest, entry=None):
     root = publish_root(pack)
     ignore = SOURCE_IGNORE if root == pack else DOCS_IGNORE
     shutil.copytree(root, dest, ignore=shutil.ignore_patterns(*ignore))
+    if entry:
+        # Every published landing page ends with the same "talk to your Snowflake account team" panel.
+        page = dest / "index.html"
+        page.write_text(contact.add_landing_panel(page.read_text(encoding="utf-8"), entry["title"], entry["pagesUrl"]),
+                        encoding="utf-8")
 
 
 def _rgb(hex_):
@@ -289,13 +297,14 @@ def main():
         (out / vid / "index.html").write_text(page, encoding="utf-8")
 
     packs = sorted(path for path in (ROOT / "packs").glob("*") if path.is_dir())
+    entries = {entry["id"]: entry for entry in catalog}
     for pack in packs:
         if args.only and pack.name not in args.only:
             continue
         print(f"pack {pack.name}", flush=True)
         if not args.skip_builds:
             build_example(pack, base)
-        copy_docs(pack, out / "packs" / pack.name)
+        copy_docs(pack, out / "packs" / pack.name, entries.get(pack.name))
 
     size_mb = sum(f.stat().st_size for f in out.rglob("*") if f.is_file()) / 1e6
     print(f"site: {out}  size {size_mb:.1f} MB  packs {len(list((out / 'packs').glob('*')))}  verticals {list(verticals)}")

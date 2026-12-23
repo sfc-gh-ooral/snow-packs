@@ -3,6 +3,7 @@ import { Literata, Onest } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
 import { Shell } from '@/components/Shell';
+import SnowPacksContact from '@/components/SnowPacksContact'; // [snow-packs:contact]
 
 const literata = Literata({ subsets: ['latin'], variable: '--font-literata', weight: ['500', '600', '700'] });
 const onest = Onest({ subsets: ['latin'], variable: '--font-onest', weight: ['400', '500', '600', '700'] });
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${literata.variable} ${onest.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-      <body><Providers><Shell>{children}</Shell></Providers></body>
+      <body><Providers><Shell>{children}</Shell></Providers><SnowPacksContact /></body>
     </html>
   );
 }

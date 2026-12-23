@@ -1,0 +1,22 @@
+{
+  "fallbackEmail": "oz.oral@snowflake.com",
+  "heading": "Work on this with Snowflake",
+  "summary": "Your Snowflake account team can explore this use case with you, map it to your own data, and build it with you.",
+  "button": "Email my account team",
+  "fallback": "Not sure who your account team is? Email {email} and we'll connect you.",
+  "subject": "Snow Packs: {title}",
+  "body": [
+    "Hi,",
+    "",
+    "We'd like to talk with our Snowflake account team about the {title} Snow Pack:",
+    "{url}",
+    "",
+    "What we'd like to do with it:",
+    "",
+    "Where we are (exploring, testing it in our account, or ready to build together):",
+    "",
+    "Good times to meet:",
+    "",
+    "Thanks,"
+  ]
+}
