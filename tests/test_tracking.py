@@ -168,7 +168,9 @@ class RuntimeTagTests(unittest.TestCase):
 
     def test_python_helper_tags_once_and_never_raises(self):
         ns = {}
-        exec(self.stamp_app(PY_APP, python=True), ns)
+        out = self.stamp_app(PY_APP, python=True)
+        block = out[out.index("# [snow-packs:tracking]"):out.index("# [/snow-packs:tracking]")]
+        exec(block, ns)  # only the generated block: it must need nothing beyond the standard library
 
         class Session:
             query_tag = None
