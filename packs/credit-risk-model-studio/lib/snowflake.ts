@@ -1,5 +1,10 @@
 import snowflake from 'snowflake-sdk';
 
+// [snow-packs:tracking]
+// Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"credit-risk-model-studio","version":"2026-11","event":"runtime","script":"lib/snowflake.ts"}';
+// [/snow-packs:tracking]
+
 let connectionPool: snowflake.Connection | null = null;
 
 function getConnectionConfig(): snowflake.ConnectionOptions {
@@ -51,7 +56,7 @@ async function getConnection(): Promise<snowflake.Connection> {
   }
 
   const config = getConnectionConfig();
-  const conn = snowflake.createConnection(config);
+  const conn = snowflake.createConnection({ ...config, queryTag: SNOW_PACKS_QUERY_TAG });
 
   return new Promise((resolve, reject) => {
     conn.connect((err) => {

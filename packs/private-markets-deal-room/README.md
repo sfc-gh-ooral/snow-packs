@@ -104,6 +104,18 @@ For the full walkthrough, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 - A Cortex Agent answers questions with Cortex Analyst on the `DEAL_ROOM_SV` semantic view and Cortex Search over the documents.
 - Architecture, KPI formulas and data mapping are in [BUILD-GUIDE.md](BUILD-GUIDE.md). The synthetic data and planted stories are in [data/README.md](data/README.md).
 
+## Deployment tracking
+
+<!-- [snow-packs:tracking] -->
+This pack labels what it runs and creates in your Snowflake account, so Snowflake can recognize Snow Packs deployments from standard account metadata. Nothing is sent anywhere, and the labels hold only the pack's name, version, and file: no data, user, or account details.
+
+- Its SQL scripts set a query tag, `{"origin":"snow-packs","pack":"private-markets-deal-room","version":"2026-12","event":"setup","script":"<file>"}` (the event is `setup`, `data`, `cleanup`, or `demo`), and unset it at the end.
+- The databases, schemas, and warehouses it creates carry `[snow-packs:private-markets-deal-room@2026-12]` in their comment.
+- In live mode, the app's Snowflake sessions carry the same tag with `"event":"runtime"`.
+
+To remove the labels, delete the lines between the `[snow-packs:tracking]` markers in the SQL scripts and the app's connection code.
+<!-- [/snow-packs:tracking] -->
+
 ## License and disclaimer
 
 Apache 2.0, see [LICENSE](LICENSE). Fonts in `docs/fonts/` are under the SIL Open Font License. This is an illustrative example provided as-is. It is not an official Snowflake product and is not supported by Snowflake Support. All data is synthetic; review and test before any production use.

@@ -93,6 +93,18 @@ For the full walkthrough, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 - Ten secure views in `CLIENT` carry one row access policy: the firm role sees everything, a client role or a consumer reading through that client's share sees only its rows.
 - The app reads firm screens as `ICR_FIRM_ROLE` and client screens, questions and the delivery preview as the client's role. Details are in [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
+## Deployment tracking
+
+<!-- [snow-packs:tracking] -->
+This pack labels what it runs and creates in your Snowflake account, so Snowflake can recognize Snow Packs deployments from standard account metadata. Nothing is sent anywhere, and the labels hold only the pack's name, version, and file: no data, user, or account details.
+
+- Its SQL scripts set a query tag, `{"origin":"snow-packs","pack":"institutional-client-reporting","version":"2026-12","event":"setup","script":"<file>"}` (the event is `setup`, `data`, `cleanup`, or `demo`), and unset it at the end.
+- The databases, schemas, and warehouses it creates carry `[snow-packs:institutional-client-reporting@2026-12]` in their comment.
+- In live mode, the app's Snowflake sessions carry the same tag with `"event":"runtime"`.
+
+To remove the labels, delete the lines between the `[snow-packs:tracking]` markers in the SQL scripts and the app's connection code.
+<!-- [/snow-packs:tracking] -->
+
 ## License and disclaimer
 
 Apache 2.0, see [LICENSE](LICENSE). This is an illustrative example provided as-is, not an official Snowflake product, and not supported by Snowflake Support. It contains no customer data. Review and test before any production use.

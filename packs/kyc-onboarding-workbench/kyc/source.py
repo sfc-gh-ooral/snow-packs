@@ -18,6 +18,27 @@ import streamlit as st
 
 from kyc import data, logic
 
+
+# [snow-packs:tracking]
+# Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"kyc-onboarding-workbench","version":"2026-11","event":"runtime","script":"kyc/source.py"}'
+
+
+def snow_packs_tag(conn):
+    """Set the Snow Packs QUERY_TAG once on a Snowpark session or st.connection; returns it unchanged."""
+    if conn is not None and not getattr(conn, "_snow_packs_tagged", False):
+        try:
+            if hasattr(conn, "raw_connection"):
+                conn.raw_connection.cursor().execute(f"ALTER SESSION SET QUERY_TAG = '{SNOW_PACKS_QUERY_TAG}'")
+            else:
+                conn.query_tag = SNOW_PACKS_QUERY_TAG
+            conn._snow_packs_tagged = True
+        except Exception:
+            pass  # tracking must never break the app
+    return conn
+# [/snow-packs:tracking]
+
+
 IN_BROWSER = sys.platform == "emscripten"
 DB = "KYC_DEMO_DB.KYC"
 TABLES = ["COUNTRIES", "APPLICATIONS", "CORE_BANKING", "IDV_RESULTS", "DEVICE_SIGNALS",
@@ -26,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _conn():
-    return st.connection("snowflake")
+    return snow_packs_tag(st.connection("snowflake"))
 
 
 @st.cache_data(ttl=300, show_spinner=False)

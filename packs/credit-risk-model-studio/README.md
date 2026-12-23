@@ -144,6 +144,18 @@ docs/                GitHub Pages landing page, screenshots, and the hosted exam
 
 To rebuild the hosted example after UI changes, run `npm run build:example`. It writes a static export with `basePath /snow-packs/packs/credit-risk-model-studio/try` to `docs/try/`.
 
+## Deployment tracking
+
+<!-- [snow-packs:tracking] -->
+This pack labels what it runs and creates in your Snowflake account, so Snowflake can recognize Snow Packs deployments from standard account metadata. Nothing is sent anywhere, and the labels hold only the pack's name, version, and file: no data, user, or account details.
+
+- Its SQL scripts set a query tag, `{"origin":"snow-packs","pack":"credit-risk-model-studio","version":"2026-11","event":"setup","script":"<file>"}` (the event is `setup`, `data`, `cleanup`, or `demo`), and unset it at the end.
+- The databases, schemas, and warehouses it creates carry `[snow-packs:credit-risk-model-studio@2026-11]` in their comment.
+- In live mode, the app's Snowflake sessions carry the same tag with `"event":"runtime"`.
+
+To remove the labels, delete the lines between the `[snow-packs:tracking]` markers in the SQL scripts and the app's connection code.
+<!-- [/snow-packs:tracking] -->
+
 ## License and disclaimer
 
 Apache 2.0, see [LICENSE](LICENSE). This is an illustrative example provided as-is. It isn't an official Snowflake product and isn't supported by Snowflake Support. It contains no customer data. Review and test before any production use.

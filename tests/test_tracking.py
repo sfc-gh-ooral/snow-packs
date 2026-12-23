@@ -113,5 +113,122 @@ class StampTrackingTests(unittest.TestCase):
         self.assertTrue(any("CREATE DATABASE EX_DB" in p for p in problems), problems)
 
 
+TS_APP = """import 'server-only';
+import snowflake from 'snowflake-sdk';
+
+const config = { account: 'x' };
+export const one = snowflake.createConnection(config);
+export const pool = snowflake.createPool(options(role), { max: 4 });
+"""
+
+PY_APP = '''"""Data access."""
+from __future__ import annotations
+
+import os
+import streamlit as st
+
+
+def session():
+    from snowflake.snowpark.context import get_active_session
+    return get_active_session()
+
+
+def conn():
+    return st.connection("snowflake")
+
+
+def local(name):
+    import snowflake.connector
+    return snowflake.connector.connect(connection_name=name, role="R")
+'''
+
+
+class RuntimeTagTests(unittest.TestCase):
+    def stamp_app(self, text, python, version="2026-12"):
+        rel = "app/data.py" if python else "lib/snowflake.ts"
+        return st.stamp_app_text(text, rel, "example-pack", version, python)
+
+    def test_node_connections_and_pools_get_query_tag(self):
+        out = self.stamp_app(TS_APP, python=False)
+        self.assertIn("snowflake.createConnection({ ...config, queryTag: SNOW_PACKS_QUERY_TAG })", out)
+        self.assertIn("snowflake.createPool({ ...options(role), queryTag: SNOW_PACKS_QUERY_TAG }, { max: 4 })", out)
+        tag = json.loads(re.search(r"SNOW_PACKS_QUERY_TAG = '([^']+)'", out).group(1))
+        self.assertEqual(tag, {"origin": "snow-packs", "pack": "example-pack", "version": "2026-12",
+                               "event": "runtime", "script": "lib/snowflake.ts"})
+        self.assertLess(out.index("from 'snowflake-sdk'"), out.index("SNOW_PACKS_QUERY_TAG ="))
+        self.assertLess(out.index("SNOW_PACKS_QUERY_TAG ="), out.index("const config"))
+
+    def test_python_connector_snowpark_and_st_connection_are_tagged(self):
+        out = self.stamp_app(PY_APP, python=True)
+        self.assertIn("return snow_packs_tag(get_active_session())", out)
+        self.assertIn('return snow_packs_tag(st.connection("snowflake"))', out)
+        self.assertIn('connect(session_parameters={"QUERY_TAG": SNOW_PACKS_QUERY_TAG}, connection_name=name', out)
+        self.assertLess(out.index("import streamlit"), out.index("SNOW_PACKS_QUERY_TAG ="))
+        compile(out, "data.py", "exec")
+
+    def test_python_helper_tags_once_and_never_raises(self):
+        ns = {}
+        exec(self.stamp_app(PY_APP, python=True), ns)
+
+        class Session:
+            query_tag = None
+        s = Session()
+        self.assertIs(ns["snow_packs_tag"](s), s)
+        self.assertEqual(json.loads(s.query_tag)["event"], "runtime")
+
+        class Broken:
+            @property
+            def query_tag(self):
+                return None
+
+            @query_tag.setter
+            def query_tag(self, value):
+                raise RuntimeError("no")
+        b = Broken()
+        self.assertIs(ns["snow_packs_tag"](b), b)
+
+    def test_runtime_stamping_twice_changes_nothing(self):
+        for text, python in ((TS_APP, False), (PY_APP, True)):
+            once = self.stamp_app(text, python)
+            self.assertEqual(self.stamp_app(once, python), once)
+
+    def test_new_version_replaces_the_runtime_tag(self):
+        for text, python in ((TS_APP, False), (PY_APP, True)):
+            updated = self.stamp_app(self.stamp_app(text, python), python, version="2027-01")
+            self.assertIn('"version":"2027-01"', updated)
+            self.assertNotIn('"version":"2026-12"', updated)
+            self.assertEqual(updated.count("[snow-packs:tracking]"), 1)
+
+    def test_check_reports_an_untagged_connection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "packs" / "example-pack" / "lib" / "snowflake.ts"
+            path.parent.mkdir(parents=True)
+            path.write_text(TS_APP)
+            old_root, st.ROOT = st.ROOT, Path(tmp)
+            try:
+                missing = st.check_app_file(path, "example-pack", "2026-12")
+                st.stamp_app_file(path, "example-pack", "2026-12")
+                ok = st.check_app_file(path, "example-pack", "2026-12")
+                path.write_text(path.read_text() + "export const two = snowflake.createConnection(config);\n")
+                untagged = st.check_app_file(path, "example-pack", "2026-12")
+            finally:
+                st.ROOT = old_root
+        self.assertEqual(ok, [])
+        self.assertTrue(missing and "runtime tracking block" in missing[0], missing)
+        self.assertTrue(untagged and "not tagged" in untagged[0], untagged)
+
+    def test_readme_disclosure_goes_before_license_and_is_refreshed(self):
+        readme = "# Pack\n\nIntro.\n\n## License\n\nApache 2.0.\n"
+        once = st.stamp_readme_text(readme, "example-pack", "2026-12", runtime=True)
+        self.assertLess(once.index("## Deployment tracking"), once.index("## License"))
+        self.assertIn('"event":"runtime"', once)
+        self.assertEqual(st.stamp_readme_text(once, "example-pack", "2026-12", runtime=True), once)
+        newer = st.stamp_readme_text(once, "example-pack", "2027-01", runtime=False)
+        self.assertEqual(newer.count("## Deployment tracking"), 1)
+        self.assertIn("[snow-packs:example-pack@2027-01]", newer)
+        self.assertNotIn("2026-12", newer)
+        self.assertNotIn('"event":"runtime"', newer)
+
+
 if __name__ == "__main__":
     unittest.main()

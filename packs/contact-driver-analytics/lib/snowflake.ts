@@ -7,6 +7,11 @@ import {
   type ReasonSummaryRow, type SegmentRow, type Transcript, type TrendRow,
 } from "./contact-data";
 
+// [snow-packs:tracking]
+// Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"contact-driver-analytics","version":"2026-12","event":"runtime","script":"lib/snowflake.ts"}';
+// [/snow-packs:tracking]
+
 snowflake.configure({ logLevel: "ERROR" });
 
 export const CORTEX_MODEL = process.env.CORTEX_MODEL || "llama3.3-70b";
@@ -67,7 +72,7 @@ async function getConnection(): Promise<snowflake.Connection> {
   if (connection) connection.destroy(() => {});
 
   const config = getConfig();
-  const conn = snowflake.createConnection(config);
+  const conn = snowflake.createConnection({ ...config, queryTag: SNOW_PACKS_QUERY_TAG });
   const connect = (cb: (err: snowflake.SnowflakeError | undefined) => void) =>
     config.authenticator === "EXTERNALBROWSER" ? conn.connectAsync(cb) : conn.connect(cb);
   return new Promise((resolve, reject) => {

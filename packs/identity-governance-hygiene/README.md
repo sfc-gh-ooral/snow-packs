@@ -132,6 +132,18 @@ docs/                    GitHub Pages guide, DESIGN.md, screenshots, and the hos
 
 `npm test` runs the checks. `npm run build:example` rebuilds the hosted example in `docs/try/`, and `npm run capture` refreshes the screenshots from it. After changing the generator, semantic view, or agent instructions, rerun setup and `npm run export-sample` to re-record the Sample agent answers.
 
+## Deployment tracking
+
+<!-- [snow-packs:tracking] -->
+This pack labels what it runs and creates in your Snowflake account, so Snowflake can recognize Snow Packs deployments from standard account metadata. Nothing is sent anywhere, and the labels hold only the pack's name, version, and file: no data, user, or account details.
+
+- Its SQL scripts set a query tag, `{"origin":"snow-packs","pack":"identity-governance-hygiene","version":"2026-12","event":"setup","script":"<file>"}` (the event is `setup`, `data`, `cleanup`, or `demo`), and unset it at the end.
+- The databases, schemas, and warehouses it creates carry `[snow-packs:identity-governance-hygiene@2026-12]` in their comment.
+- In live mode, the app's Snowflake sessions carry the same tag with `"event":"runtime"`.
+
+To remove the labels, delete the lines between the `[snow-packs:tracking]` markers in the SQL scripts and the app's connection code.
+<!-- [/snow-packs:tracking] -->
+
 ## License and disclaimer
 
 Licensed under the [Apache License 2.0](LICENSE).

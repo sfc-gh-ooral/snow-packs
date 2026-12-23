@@ -118,6 +118,18 @@ For the full walkthrough, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
 Architecture, KPI formulas and the build walkthrough are in [BUILD-GUIDE.md](BUILD-GUIDE.md). Synthetic data and planted stories are in [data/README.md](data/README.md). Design choices are in [docs/DESIGN.md](docs/DESIGN.md).
 
+## Deployment tracking
+
+<!-- [snow-packs:tracking] -->
+This pack labels what it runs and creates in your Snowflake account, so Snowflake can recognize Snow Packs deployments from standard account metadata. Nothing is sent anywhere, and the labels hold only the pack's name, version, and file: no data, user, or account details.
+
+- Its SQL scripts set a query tag, `{"origin":"snow-packs","pack":"customer-360-next-best-action","version":"2026-11","event":"setup","script":"<file>"}` (the event is `setup`, `data`, `cleanup`, or `demo`), and unset it at the end.
+- The databases, schemas, and warehouses it creates carry `[snow-packs:customer-360-next-best-action@2026-11]` in their comment.
+- In live mode, the app's Snowflake sessions carry the same tag with `"event":"runtime"`.
+
+To remove the labels, delete the lines between the `[snow-packs:tracking]` markers in the SQL scripts and the app's connection code.
+<!-- [/snow-packs:tracking] -->
+
 ## License and disclaimer
 
 Apache 2.0; see [LICENSE](LICENSE). This is an illustrative example provided as-is. It isn't an official Snowflake product, isn't supported by Snowflake Support, and contains no customer data. Review and test before any production use.

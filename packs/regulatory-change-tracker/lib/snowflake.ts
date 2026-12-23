@@ -2,6 +2,11 @@
 // Every statement uses bind variables; nothing user-supplied is concatenated into SQL.
 import snowflake from 'snowflake-sdk';
 
+// [snow-packs:tracking]
+// Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"regulatory-change-tracker","version":"2026-11","event":"runtime","script":"lib/snowflake.ts"}';
+// [/snow-packs:tracking]
+
 snowflake.configure({ logLevel: 'ERROR' });
 
 const pool = new Map<string, Promise<snowflake.Connection>>();
@@ -28,7 +33,7 @@ function config(role: string): snowflake.ConnectionOptions {
 }
 
 async function connect(role: string): Promise<snowflake.Connection> {
-  const conn = snowflake.createConnection(config(role));
+  const conn = snowflake.createConnection({ ...config(role), queryTag: SNOW_PACKS_QUERY_TAG });
   await new Promise<void>((resolve, reject) => {
     const cb = (err: snowflake.SnowflakeError | undefined) => (err ? reject(err) : resolve());
     if (process.env.SNOWFLAKE_BROWSER_AUTH === 'true' && !process.env.SNOWFLAKE_PRIVATE_KEY_PATH && !process.env.SNOWFLAKE_TOKEN) conn.connectAsync(cb);

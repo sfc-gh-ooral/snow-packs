@@ -3,6 +3,11 @@
 import snowflake from 'snowflake-sdk';
 import { type Persona, PERSONAS } from '@/lib/types';
 
+// [snow-packs:tracking]
+// Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"cfo-intelligence","version":"2026-12","event":"runtime","script":"lib/snowflake.ts"}';
+// [/snow-packs:tracking]
+
 snowflake.configure({ logLevel: 'ERROR' });
 
 export const DATABASE = process.env.SNOWFLAKE_DATABASE ?? 'CFO_INTEL';
@@ -32,7 +37,7 @@ type Pool = ReturnType<typeof snowflake.createPool>;
 const g = globalThis as unknown as { __cfoPools?: Partial<Record<Persona, Pool>> };
 function pool(persona: Persona): Pool {
   g.__cfoPools ??= {};
-  g.__cfoPools[persona] ??= snowflake.createPool(options(persona), { max: 4, min: 0, evictionRunIntervalMillis: 60_000, idleTimeoutMillis: 600_000 });
+  g.__cfoPools[persona] ??= snowflake.createPool({ ...options(persona), queryTag: SNOW_PACKS_QUERY_TAG }, { max: 4, min: 0, evictionRunIntervalMillis: 60_000, idleTimeoutMillis: 600_000 });
   return g.__cfoPools[persona]!;
 }
 

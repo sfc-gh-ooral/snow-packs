@@ -2,6 +2,11 @@
 // Every statement uses bind variables; nothing user-supplied is concatenated into SQL.
 import snowflake from 'snowflake-sdk';
 
+// [snow-packs:tracking]
+// Snow Packs deployment tracking: tags this app's Snowflake queries so live use shows in query history.
+const SNOW_PACKS_QUERY_TAG = '{"origin":"snow-packs","pack":"client-account-views","version":"2026-11","event":"runtime","script":"lib/snowflake.ts"}';
+// [/snow-packs:tracking]
+
 snowflake.configure({ logLevel: 'ERROR' });
 
 export const INTERACTIVE_WH = process.env.SNOWFLAKE_WAREHOUSE ?? 'CAV_IWH';
@@ -33,7 +38,7 @@ const g = globalThis as unknown as { __cavPool?: Pool };
 function pool(): Pool {
   // One pool per server process (kept across dev hot reloads). Connections are reused, so
   // only the first call pays for authentication.
-  if (!g.__cavPool) g.__cavPool = snowflake.createPool(options(), { max: POOL_MAX, min: 0, evictionRunIntervalMillis: 60_000, idleTimeoutMillis: 600_000 });
+  if (!g.__cavPool) g.__cavPool = snowflake.createPool({ ...options(), queryTag: SNOW_PACKS_QUERY_TAG }, { max: POOL_MAX, min: 0, evictionRunIntervalMillis: 60_000, idleTimeoutMillis: 600_000 });
   return g.__cavPool;
 }
 
